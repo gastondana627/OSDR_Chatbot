@@ -9810,7 +9810,7 @@ init_osdrClient();
 // server/radarSnapshot.json
 var radarSnapshot_default = {
   schemaVersion: "1.2.0",
-  generatedAt: "2026-11-30T05:08:27.043Z",
+  generatedAt: "2026-11-30T20:38:47.578Z",
   currentMonthLabel: "Last 30 Days",
   currentQuarterLabel: "2026-Q4",
   previousQuarterLabel: "2026-Q3",
@@ -9868,7 +9868,7 @@ var radarSnapshot_default = {
       inScopeCount: 12,
       preOsdrCount: 9,
       liveOsdrCount: 3,
-      filteredOutNonSpaceCount: 5
+      filteredOutNonSpaceCount: 6
     },
     {
       id: "afshin-beheshti",
@@ -10076,7 +10076,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-11-25",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.348Z",
+        fetched_at: "2026-11-30T20:38:48.001Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10148,7 +10148,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-11-18",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.348Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10220,7 +10220,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-11-04",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.376Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10292,7 +10292,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-11-04",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.348Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10354,79 +10354,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-10-28",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.348Z",
-        source_type: "cached_snapshot"
-      }
-    },
-    {
-      studyId: "OSD-941",
-      title: "Spaceflight reshapes Alzheimer's disease\u2013associated molecular programs in human brain organoids",
-      organism: "Homo sapiens",
-      materialType: "Cells, Cultured",
-      assayMeasurement: "transcription profiling",
-      assayPlatform: "Illumina",
-      studyFactor: "Spaceflight     Genotype     Disease Condition",
-      mission: "SpaceX-30",
-      sourceSystem: "cgene",
-      releaseDate: "2026-10-26",
-      quarterLabel: "2026-Q4",
-      windowBucket: "month",
-      isRecentMonth: true,
-      subgroup: "Human",
-      sansRelevant: false,
-      osdrUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-941",
-      scopeVerified: true,
-      scopeMatchedBy: [
-        "NASA OSDR (cgene)"
-      ],
-      bestAnchor: {
-        studyId: "OSD-679",
-        title: "Head-down tilt as a model for intracranial and intraocular pressures and retinal changes during spaceflight: Eye / Ophthalmic Diagnostic Imaging",
-        totalScore: 58,
-        comparisonReadiness: "neuro-systemic comparator",
-        commonScientificAxis: "Spaceflight     Genotype     Disease Condition and Head-Down Tilt Hindlimb Unloading (14-90 days), CO2 Treatment, Reloading Comparative Adaptation Analysis",
-        whyChosen: "Spaceflight     Genotype     Disease Condition and Head-Down Tilt Hindlimb Unloading (14-90 days), CO2 Treatment, Reloading Comparative Adaptation Analysis (58/100 - hypothesis-generating only)",
-        comparabilityTier: "translational_mammalian",
-        comparabilityLabel: "Mammalian CNS Comparator (Non-Ocular Tissue)"
-      },
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Cross-Tissue Contrast: OSD-941 \xD7 OSD-679",
-          detail: "Mammalian CNS Comparator (Non-Ocular Tissue): run 4-tab Evidence Audit, zero-shared-animals guardrail check, and Schema Contract JSON export against anchor OSD-679 (rubric 58/100).",
-          command: "/awg compare OSD-941 OSD-679"
-        },
-        {
-          kind: "use_now",
-          title: "Inspect Metadata & Experimental Factors for OSD-941",
-          detail: "Ask the RAG assistant to summarize organism, tissue scope, assay platform, and sample constraints grounded strictly in OSD-941.",
-          prompt: "Summarize the verified metadata, organism, tissues, assays, and experimental design for OSD-941, and note whether it relates to retinal or SANS spaceflight mechanisms."
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] Curate Human Cross-Study Prior Hook",
-          detail: "Register OSD-941 ortholog / pathway tags in the animal-disjoint CV schema contract builder for multi-mission validation.",
-          extensionTarget: "server/awg.ts + server/studyManifests.ts"
-        }
-      ],
-      studyRecord: {
-        study_id: "OSD-941",
-        title: "Spaceflight reshapes Alzheimer's disease\u2013associated molecular programs in human brain organoids",
-        description: "Spaceflight provides a unique environment to study neural responses relevant to neurodegenerative diseases. Here, human cortical organoids derived from induced pluripotent stem cells (iPSCs) that carry familial Alzheimer's disease (fAD) mutations in APP (p.V717G), PSEN1 (p.M233L), and PSEN2 (p.N141I) were cultivated at the International Space Station (ISS) alongside isogenic controls for 40 days. Multi-omic profiling, integrating transcriptomics, proteomics, and metabolic analyses, revealed a coordinated shift in neuronal and cellular states during spaceflight. AD-derived organoids showed altered glycolytic activity and altered lactate-to-malate ratios, consistent with metabolic and mitochondrial remodeling. Spaceflight was also associated with changes in amyloid-beta (AB) processing and tau phosphorylation, although the magnitude and direction of these responses varied across genetic backgrounds. Pathway analysis identified increased synaptic and neurotransmission-related signatures, particularly those associated with GABAergic and glutamatergic signaling. Integrative analysis further revealed convergent programs involving RNA processing, chromatin organization, cytoskeletal dynamics, and cellular stress responses. Proteomic and multi-omic analyses also identified changes in RNA-binding proteins, including CIRBP, consistent with altered post-transcriptional regulatory networks under spaceflight conditions. Collectively, these exploratory findings indicate that spaceflight reshapes neuronal and metabolic regulation in human brain organoids, revealing coordinated molecular responses relevant to AD biology.",
-        organism: "Homo sapiens",
-        material_type: "Cells, Cultured",
-        assay_measurement: "transcription profiling",
-        assay_platform: "Illumina",
-        assay_technology: "RNA Sequencing (RNA-Seq)",
-        study_factor: "Spaceflight     Genotype     Disease Condition",
-        mission: "SpaceX-30",
-        flight_program: "International Space Station (ISS)",
-        publication_title: "Spaceflight accelerates Alzheimer\u2019s disease\u2013associated molecular programs in human brain organoids",
-        publication_authors: "Natalia C. S. Moreira  Luisa B. V. Coelho  Luiz P. Petroski  Stephanie S. Almeida  Luiza P. M. Gaudio  Livia L. Nascimento  Jeong-Hee Lee  Stevens Rehen  Blake Tsu  Juliana de S da G Fischer  Paulo C Carvalho  Aline M. A. Martins  Roberto H. Herai       Alysson R. Muotri",
-        managing_center: "NASA Ames Research Center",
-        release_date: "2026-10-26",
-        file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.348Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10488,7 +10416,7 @@ var radarSnapshot_default = {
         managing_center: "Marshall Space Flight Center (MSFC)",
         release_date: "2026-10-21",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10550,7 +10478,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-10-21",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10612,7 +10540,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-09-28",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.376Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10684,7 +10612,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-09-21",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10746,7 +10674,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-09-17",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10808,7 +10736,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-08-14",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10881,7 +10809,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.377Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10954,7 +10882,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.377Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11027,7 +10955,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.377Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11099,7 +11027,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-06-16",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.377Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11161,7 +11089,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-06-09",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11233,7 +11161,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-27",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.377Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11295,7 +11223,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-05-21",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11357,7 +11285,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-05-20",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.377Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11429,7 +11357,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-19",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.377Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11501,7 +11429,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-15",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11563,7 +11491,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-05-11",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11635,7 +11563,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-08",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.377Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11707,7 +11635,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-04-29",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.377Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11769,7 +11697,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-04-28",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11841,7 +11769,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-03-03",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11913,7 +11841,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-03-03",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11985,7 +11913,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-02-26",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.377Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12057,7 +11985,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12129,7 +12057,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12201,7 +12129,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12273,7 +12201,79 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.349Z",
+        fetched_at: "2026-11-30T20:38:48.002Z",
+        source_type: "cached_snapshot"
+      }
+    },
+    {
+      studyId: "OSD-904",
+      title: "MicroRNAs shape mouse age-independent tissue adaptation to spaceflight via ECM and developmental pathways - Subcutaneous Adipose Tissue (SCAT) data",
+      organism: "Mus musculus",
+      materialType: "subcutaneous adipose tissue",
+      assayMeasurement: "transcription profiling     transcription profiling",
+      assayPlatform: "BGISEQ-500     Illumina",
+      studyFactor: "Spaceflight     Euthanasia Location     Dissection Condition     Age",
+      mission: "SpaceX-16",
+      sourceSystem: "cgene",
+      releaseDate: "2026-02-13",
+      quarterLabel: "2026-Q1",
+      windowBucket: "archive",
+      isRecentMonth: false,
+      subgroup: "Animal",
+      sansRelevant: false,
+      osdrUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-904",
+      scopeVerified: true,
+      scopeMatchedBy: [
+        "NASA OSDR (cgene)"
+      ],
+      bestAnchor: {
+        studyId: "OSD-583",
+        title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
+        totalScore: 70,
+        comparisonReadiness: "systemic spaceflight comparator",
+        commonScientificAxis: "Spaceflight     Euthanasia Location     Dissection Condition     Age and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis",
+        whyChosen: "Spaceflight     Euthanasia Location     Dissection Condition     Age and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
+        comparabilityTier: "translational_mammalian",
+        comparabilityLabel: "Mammalian Spaceflight Comparator (Non-Ocular Tissue)"
+      },
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Cross-Tissue Contrast: OSD-904 \xD7 OSD-583",
+          detail: "Mammalian Spaceflight Comparator (Non-Ocular Tissue): run 4-tab Evidence Audit, zero-shared-animals guardrail check, and Schema Contract JSON export against anchor OSD-583 (rubric 70/100).",
+          command: "/awg compare OSD-904 OSD-583"
+        },
+        {
+          kind: "use_now",
+          title: "Inspect Metadata & Experimental Factors for OSD-904",
+          detail: "Ask the RAG assistant to summarize organism, tissue scope, assay platform, and sample constraints grounded strictly in OSD-904.",
+          prompt: "Summarize the verified metadata, organism, tissues, assays, and experimental design for OSD-904, and note whether it relates to retinal or SANS spaceflight mechanisms."
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] Curate Animal Cross-Study Prior Hook",
+          detail: "Register OSD-904 ortholog / pathway tags in the animal-disjoint CV schema contract builder for multi-mission validation.",
+          extensionTarget: "server/awg.ts + server/studyManifests.ts"
+        }
+      ],
+      studyRecord: {
+        study_id: "OSD-904",
+        title: "MicroRNAs shape mouse age-independent tissue adaptation to spaceflight via ECM and developmental pathways - Subcutaneous Adipose Tissue (SCAT) data",
+        description: "As human space exploration accelerates, understanding the organism-wide molecular effects of longer spaceflight in mammals becomes increasingly critical. Non-coding RNAs like miRNAs are key to regulating this landscape. We thus analyzed 686 small RNA samples of mice from 13 solid organs at 3 and 8 months of age, after at least 3 weeks on the ISS and compared them to earth-bound controls. We observed significant spaceflight effects in systemic tissue remodeling pathways along the Fat-Liver-Pancreas axis and in heart, brain, spleen and thymus. The MIR-17/92 and MIR-1/133 families drive distinct molecular changes through specific gene targeting. Age-dependent changes, smaller in magnitude compared to age-independent changes, primarily involved tissue remodeling through MIR-8, MIR-154 and MIR-15 families in MAT, pancreas, and diaphragm. Our findings provide evidence on how spaceflight regulates mammalian gene expression in preparation for interplanetary spaceflight. We sequenced 686 samples across 13 organs of young (3 months) and middle-aged (8 months) mice that were sent to the ISS (Flight). We compared them against mice living in standard conditions (Vivarium Ground Control) and mice living in an environment matched to ISS conditions (Habitat Ground Control). We euthanized mice at two time-points (matching timelines for controls and flight mice), one before returning to earth (TERM) and one after (LAR) in order to distinguish spaceflight-induced effects from the reentry-induced stress.",
+        organism: "Mus musculus",
+        material_type: "subcutaneous adipose tissue",
+        assay_measurement: "transcription profiling     transcription profiling",
+        assay_platform: "BGISEQ-500     Illumina",
+        assay_technology: "miRNA Sequencing     single-cell RNA sequencing",
+        study_factor: "Spaceflight     Euthanasia Location     Dissection Condition     Age",
+        mission: "SpaceX-16",
+        flight_program: "International Space Station (ISS)",
+        publication_title: "MiRNAs shape mouse age-independent tissue adaptation to spaceflight via ECM and developmental pathways.",
+        publication_authors: "Grandke F  Rishik S  Wagner V  Engel A  Ludwig N  Calcuttawala K  Kern F  Keller V  Krawczyk M  Stodieck L  Ferguson V  Roberts A  Meese E  Schaum N  Quake S  Wyss-Coray T  Keller A.",
+        managing_center: "Kennedy Space Center (KSC)",
+        release_date: "2026-02-13",
+        file_count: 0,
+        fetched_at: "2026-11-30T20:38:48.002Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12346,7 +12346,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-02-04",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.649Z",
+        fetched_at: "2026-11-30T20:38:48.443Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12408,7 +12408,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2025-12-22",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.377Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12470,7 +12470,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2025-12-22",
         file_count: 0,
-        fetched_at: "2026-11-30T05:08:27.578Z",
+        fetched_at: "2026-11-30T20:38:48.377Z",
         source_type: "cached_snapshot"
       }
     }
@@ -16576,7 +16576,7 @@ var radarSnapshot_default = {
   scopeAudit: {
     totalWorksScanned: 343,
     inScopeCount: 99,
-    filteredOutNonSpaceCount: 61,
+    filteredOutNonSpaceCount: 62,
     filterDescription: "Strictly scoped to NASA OSDR, GeneLab AWG, Space Biology, microgravity, space radiation, SOMA, and SANS domains."
   }
 };
