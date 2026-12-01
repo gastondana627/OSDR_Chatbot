@@ -189,9 +189,24 @@ function runBrainAwgTests() {
       assert.ok(promptText.includes("#2612"), `${name} must reference Exosome biomarkers #2612`);
       assert.ok(promptText.includes("EC-01..EC-06"), `${name} must reference EC-01..EC-06`);
       assert.ok(
-        promptText.includes("10.5281/zenodo.24439497"),
-        `${name} must reference Zenodo DOI 10.5281/zenodo.24439497`
+        promptText.includes("10.5281/zenodo.24587171"),
+        `${name} must reference Zenodo DOI 10.5281/zenodo.24587171`
       );
+      assert.ok(
+        promptText.includes("10.5281/zenodo.24439496"),
+        `${name} must reference Zenodo Concept DOI 10.5281/zenodo.24439496`
+      );
+      for (const attr of [
+        "Omar Rafael Perez Gallardo",
+        "OMROS LAB",
+        "0009-0008-8328-6978",
+        "RR-10 Directional Fragility Benchmark",
+        "PDR",
+        "EC-02/EC-03",
+        "10,000-permutation shuffled-pair null",
+      ]) {
+        assert.ok(promptText.includes(attr), `${name} must attribute '${attr}'`);
+      }
       assert.ok(promptText.includes("q < 0.05"), `${name} must enforce FDR q < 0.05 cross-study guardrail`);
       assert.ok(
         promptText.toLowerCase().includes("illustrative demo"),
@@ -201,7 +216,19 @@ function runBrainAwgTests() {
 
     const helpText = createAwgHelpMessage();
     assert.ok(helpText.includes("/brain-awg"), "AWG help message must document /brain-awg");
-    assert.ok(helpText.includes("10.5281/zenodo.24439497"), "AWG help must cite Zenodo DOI");
+    assert.ok(helpText.includes("10.5281/zenodo.24587171"), "AWG help must cite Zenodo DOI");
+    assert.ok(helpText.includes("10.5281/zenodo.24439496"), "AWG help must cite Zenodo Concept DOI");
+    for (const attr of [
+      "Omar Rafael Perez Gallardo",
+      "OMROS LAB",
+      "0009-0008-8328-6978",
+      "RR-10 Directional Fragility Benchmark",
+      "PDR",
+      "EC-02/EC-03",
+      "10,000-permutation shuffled-pair null",
+    ]) {
+      assert.ok(helpText.includes(attr), `AWG help must attribute '${attr}'`);
+    }
     console.log("  ✔ System prompts briefed on Brain AWG Explorer and RR-10 v1.1 EC-01..EC-06 guardrails");
   }
 

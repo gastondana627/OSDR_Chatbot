@@ -1098,7 +1098,7 @@ export default function BrainAwgOrdinationExplorer({ onBackToChat }) {
           <strong>CLI Adapter:</strong> <code>python scripts/skbio_to_3d.py --counts counts.csv --metadata meta.csv --out ordination.json</code>
         </p>
         <p>
-          <strong>Epistemic Guardrails (RR-10 v1.1 EC-01..EC-06, Zenodo DOI 10.5281/zenodo.24439497):</strong>{" "}
+          <strong>Epistemic Guardrails (RR-10 v1.1 EC-01..EC-06, Zenodo DOI 10.5281/zenodo.24587171, Concept DOI 10.5281/zenodo.24439496):</strong>{" "}
           Illustrative demos are strictly separated from empirical NASA OSDR cohorts. Never assert single-study directional gene calls when multi-study OSDR contrasts disagree at FDR q &lt; 0.05. ·{" "}
           <span className="brain-license-inline">MIT License · Open Source v1.0.0</span>
         </p>

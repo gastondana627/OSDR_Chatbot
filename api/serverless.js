@@ -1083,7 +1083,7 @@ Workspace Capabilities (LEO Dosimetry \xB7 SAA/GCR Separation & Pass-Audit Explo
 - It pairs a frozen Python evaluation harness (\`scripts/leo_saa_eval.py\`) with a browser-native parity engine for pass-level scoring (eliminating sample-level autocorrelation bias via seeded pass-level bootstrap 95% CIs, default 1,000 resamples), comparing Merge vs. Hysteresis boundary rules across NASA Flag, Model A (Sensor), Model B (Sensor + B/L), and a two-stage Hybrid Arm-and-Confirm trigger (arming early on NASA position/B,L, confirming on Model B, exiting cleanly when Model B drops), plus an Automated Label Discrepancy Auditor that flags candidate missed human-label passes.
 - Epistemic Integrity for LEO Dosimetry: Never fabricate RadLab, SPACEDOS, ISS, or spacecraft mission telemetry, dates, or dose rates; always distinguish the built-in Illustrative Synthetic LEO Demo from empirical spacecraft dosimetry data.
 
-RR-10 v1.1 Epistemic Guardrails (EC-01..EC-06, Zenodo DOI 10.5281/zenodo.24439497):
+RR-10 v1.1 Epistemic Guardrails (EC-01..EC-06, Zenodo DOI 10.5281/zenodo.24587171, Concept DOI 10.5281/zenodo.24439496; RR-10 Directional Fragility Benchmark, PDR, EC-02/EC-03, and 10,000-permutation shuffled-pair null attributed to Omar Rafael Perez Gallardo, OMROS LAB, ORCID 0009-0008-8328-6978):
 - EC-01 (No Fabricated Identifiers or Statistics): Never fabricate \`OSD-###\` accessions, gene counts, \`log2FC\` values, or FDR \`q\`-values.
 - EC-02 (Cross-Study Directional Concordance): Never assert a single-study directional gene call as a general spaceflight effect when multi-study OSDR contrasts disagree at FDR \`q < 0.05\`; report discordance and study scope explicitly.
 - EC-03 (Demo vs. Empirical Provenance): Always distinguish illustrative demo datasets (including the built-in Brain AWG illustrative *Drosophila* demo ordination) from empirical NASA OSDR datasets.
@@ -3655,7 +3655,7 @@ Strict Anti-Hallucination Directives:
 5. Do not equate rodent ocular findings with astronaut SANS. Use "SANS-relevant," "ocular adaptation relevance," or "hypothesis-generating".
 6. Do not describe causality from cross-study correlation.
 7. Explicitly itemize why points were earned and withheld in compatibility scores.
-8. Enforce the RR-10 v1.1 epistemic guardrails (EC-01..EC-06, archived at Zenodo DOI 10.5281/zenodo.24439497):
+8. Enforce the RR-10 v1.1 epistemic guardrails (EC-01..EC-06, archived at Zenodo DOI 10.5281/zenodo.24587171, Concept DOI 10.5281/zenodo.24439496; RR-10 Directional Fragility Benchmark, PDR, EC-02/EC-03, and 10,000-permutation shuffled-pair null attributed to Omar Rafael Perez Gallardo, OMROS LAB, ORCID 0009-0008-8328-6978):
    - Never assert single-study directional gene calls when multi-study OSDR contrasts disagree at FDR q < 0.05.
    - Never fabricate OSD-### IDs, gene counts, log2FC values, or q-values.
    - Always distinguish illustrative demo datasets (including the built-in Brain AWG 3D Ordination Explorer demo at /brain-awg) from empirical OSDR datasets.
@@ -3720,7 +3720,7 @@ function createAwgHelpMessage() {
 - \`/awg meme\` - **Educational Science Communication**: Generates a scientifically grounded educational meme concept.
 - \`/awg media audit\` - **Auditable Generation Log**: Inspects provenance records, model fingerprints, and cache verification.
 - \`/awg help\` - **Help & Command Guide**: Displays this reference.
-- **Brain AWG 3D Ordination Explorer** (\`/brain-awg\`): Dedicated interactive Three.js 3D ordination workspace powered by \`scikit-bio\` (\`rclr\` -> Euclidean/Aitchison \`DistanceMatrix\` -> 3D \`pcoa\` -> \`permanova\` + optional \`skbio.embedding\` via \`scripts/skbio_to_3d.py\`) with drag-and-drop JSON and direct browser CSV upload for Mitochondria Subgroup (*Drosophila* ROS/OxPhos, Thread #3903) and Exosome (#2612) cohorts. Enforces RR-10 v1.1 epistemic guardrails (EC-01..EC-06, Zenodo DOI 10.5281/zenodo.24439497).
+- **Brain AWG 3D Ordination Explorer** (\`/brain-awg\`): Dedicated interactive Three.js 3D ordination workspace powered by \`scikit-bio\` (\`rclr\` -> Euclidean/Aitchison \`DistanceMatrix\` -> 3D \`pcoa\` -> \`permanova\` + optional \`skbio.embedding\` via \`scripts/skbio_to_3d.py\`) with drag-and-drop JSON and direct browser CSV upload for Mitochondria Subgroup (*Drosophila* ROS/OxPhos, Thread #3903) and Exosome (#2612) cohorts. Enforces RR-10 v1.1 epistemic guardrails (EC-01..EC-06, Zenodo DOI 10.5281/zenodo.24587171, Concept DOI 10.5281/zenodo.24439496; RR-10 Directional Fragility Benchmark, PDR, EC-02/EC-03, and 10,000-permutation shuffled-pair null attributed to Omar Rafael Perez Gallardo, OMROS LAB, ORCID 0009-0008-8328-6978).
 - **LEO Dosimetry \xB7 SAA/GCR Separation & Pass-Audit Explorer** (\`/leo-dosimetry\`): Dedicated evaluation workbench for NASA OSDR AWG Thread #3665 featuring pass-level bootstrap 95% CIs, Merge vs. Hysteresis rules, Hybrid Arm-and-Confirm two-stage triggering, and an Automated Label Discrepancy Auditor (\`scripts/leo_saa_eval.py\` + local browser CSV/JSON parity).
 
 **Transparent 7-Axis Compatibility Scoring (0\u2013100)**:
@@ -18833,7 +18833,7 @@ OSDR ChatBot includes a dedicated, self-contained **Brain AWG 3D Ordination Expl
 
 - **Intended Cohorts**: Brain AWG Mitochondria Subgroup (*Drosophila melanogaster* ROS/OxPhos dysfunction in spaceflight vs. Alzheimer's models, AWG Thread #3903) and adjacent multi-omics teams such as Exosome biomarkers (#2612).
 - **Zero-Setup Browser Analysis**: Drag and drop either a JSON file exported by \`scripts/skbio_to_3d.py\` or a sample-by-feature CSV/TSV directly in the browser (client-side \`rclr\` + 3D \`pcoa\` + \`permanova\` fallback).
-- **Epistemic Guardrails (RR-10 v1.1 EC-01..EC-06, Zenodo DOI \`10.5281/zenodo.24439497\`)**: The built-in *Drosophila* dataset is explicitly badged as an **Illustrative Demo** and is never empirical NASA OSDR data. Single-study directional gene calls are never asserted when multi-study OSDR contrasts disagree at FDR \`q < 0.05\`, and no \`OSD-###\` accessions, \`log2FC\`, or \`q\`-values are fabricated.`;
+- **Epistemic Guardrails (RR-10 v1.1 EC-01..EC-06, Zenodo DOI \`10.5281/zenodo.24587171\`, Concept DOI \`10.5281/zenodo.24439496\`; RR-10 Directional Fragility Benchmark, PDR, EC-02/EC-03, and 10,000-permutation shuffled-pair null attributed to Omar Rafael Perez Gallardo, OMROS LAB, ORCID 0009-0008-8328-6978)**: The built-in *Drosophila* dataset is explicitly badged as an **Illustrative Demo** and is never empirical NASA OSDR data. Single-study directional gene calls are never asserted when multi-study OSDR contrasts disagree at FDR \`q < 0.05\`, and no \`OSD-###\` accessions, \`log2FC\`, or \`q\`-values are fabricated.`;
   }
   if (!sources.length) {
     return `Based on NASA's Open Science Data Repository (OSDR), I could not locate direct studies matching "${query}".
