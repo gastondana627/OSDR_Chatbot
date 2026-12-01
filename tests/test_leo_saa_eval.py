@@ -186,3 +186,127 @@ def test_tsv_timestamp_utc_and_cli_execution(tmp_path: Path) -> None:
     parsed = json.loads(out_json.read_text(encoding="utf-8"))
     _assert_valid_eval_schema(parsed)
     assert parsed["rules"]["hysteresis"]["scoreboard"]["hybrid"]["f1"] == 1.0
+
+
+def test_signed_ocsvm_autodetect_thresholds_and_hysteresis_noise_suppression(tmp_path: Path) -> None:
+    """v1.1: Raw signed One-Class SVM (-decision_function) auto-detects signed mode (+0.20/-0.10, merge 0.0)."""
+    csv_path = tmp_path / "signed_svm_passes.csv"
+    lines = ["pass_id,timestamp_utc,flux,b_field,l_shell,nasa_flag,model_a,model_b,human_label"]
+    # PASS_01: true SAA pass with signed scores (-1.4 normal -> +2.1 SAA) + NASA early arm & exit tail
+    for i in range(30):
+        t = f"2020-11-04T00:{i:02d}:00Z"
+        in_hum = 10 <= i <= 18
+        in_nasa = 8 <= i <= 23
+        in_ml = 11 <= i <= 18
+        b_nt = 20500.0 if in_nasa else 36000.0
+        l_val = 1.45 if in_nasa else 3.8
+        flux = 12.5 if in_hum else 0.14
+        ma = 1.95 if in_ml else -1.35
+        mb = 2.15 if in_ml else -1.40
+        lines.append(f"PASS_01,{t},{flux},{b_nt},{l_val},{int(in_nasa)},{ma},{mb},{int(in_hum)}")
+
+    # PASS_02: quiet GCR pass with a brief +0.08 signed noise bump (>= 0.0 merge, < 0.20 hyst enter)
+    for i in range(30):
+        t = f"2020-11-04T02:{i:02d}:00Z"
+        bump = 12 <= i <= 15
+        ma = 0.08 if bump else -1.45
+        mb = 0.09 if bump else -1.50
+        lines.append(f"PASS_02,{t},0.16,38500.0,3.9,0,{ma},{mb},0")
+
+    csv_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    res = evaluator.evaluate_leo_file(csv_path, bootstrap_resamples=200, seed=42)
+    _assert_valid_eval_schema(res)
+    assert res["schema_version"] == "1.1.0"
+    assert res["summary"]["score_mode"] == "signed"
+    assert res["summary"]["detected_score_mode"] == "signed"
+    assert res["summary"]["b_field_unit"] == "nT"
+    assert res["summary"]["b_field_normalized_to_ut"] is True
+    assert res["summary"]["nasa_box_diagnostics"]["nasa_flag_strict_agreement_pct"] == 100.0
+
+    # Active thresholds match signed defaults
+    assert res["rules"]["hysteresis"]["parameters"]["enter_threshold"] == 0.2
+    assert res["rules"]["hysteresis"]["parameters"]["exit_threshold"] == -0.1
+    assert res["rules"]["merge"]["parameters"]["threshold"] == 0.0
+
+    # Hysteresis (+0.20/-0.10) suppresses the +0.09 GCR noise spike -> 0 FP, F1=1.0
+    # Merge (0.00) catches the +0.09 bump as 1 FP!
+    hyst_hy = res["rules"]["hysteresis"]["scoreboard"]["hybrid"]
+    merge_hy = res["rules"]["merge"]["scoreboard"]["hybrid"]
+    assert hyst_hy["tp"] == 1 and hyst_hy["fp"] == 0 and hyst_hy["f1"] == 1.0
+    assert hyst_hy["entry_lead_lag_min"] == -2.0  # Exact NASA arm (2 min early), not premature B<=27.5 arm!
+    assert hyst_hy["exit_lag_min"] == 0.0
+    assert merge_hy["fp"] == 1 and merge_hy["f1"] < hyst_hy["f1"]
+
+    # Custom CLI threshold override test
+    out_json = tmp_path / "custom_signed.json"
+    subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "leo_saa_eval.py"),
+            "--input",
+            str(csv_path),
+            "--score-mode",
+            "signed",
+            "--hyst-enter",
+            "0.05",
+            "--hyst-exit",
+            "-0.05",
+            "--merge-threshold",
+            "0.25",
+            "--bootstrap",
+            "100",
+            "--out",
+            str(out_json),
+        ],
+        check=True,
+    )
+    custom = json.loads(out_json.read_text(encoding="utf-8"))
+    assert custom["rules"]["hysteresis"]["parameters"]["enter_threshold"] == 0.05
+    assert custom["rules"]["hysteresis"]["scoreboard"]["hybrid"]["fp"] == 1
+    assert custom["rules"]["merge"]["parameters"]["threshold"] == 0.25
+    assert custom["rules"]["merge"]["scoreboard"]["hybrid"]["fp"] == 0
+
+
+def test_nt_fallback_off_box_high_flux_and_spacedos_gap_handling(tmp_path: Path) -> None:
+    """v1.1: nT NASA box fallback, OFF_BOX_HIGH_FLUX discrepancy, multi-day outage gap, and SPACEDOS UTC/SAA."""
+    # 1. nT units without nasa_flag + an off-box high-flux pass + 3-day telemetry gap
+    csv_path = tmp_path / "nt_offbox_gap.csv"
+    lines = ["pass_id,timestamp_utc,flux,b_field,l_shell,model_a,model_b,human_label"]
+    # PASS_01: normal SAA inside verified NASA box (21,500 nT < 23,000 nT, L=1.6 < 3.0)
+    for i in range(20):
+        t = f"2020-11-27T00:{i:02d}:00Z"
+        saa = 6 <= i <= 12
+        lines.append(
+            f"PASS_01,{t},{8.5 if saa else 0.15},{21500.0 if saa else 39000.0},{1.6 if saa else 3.9},{1.8 if saa else -1.2},{2.0 if saa else -1.3},{int(saa)}"
+        )
+    # PASS_02 (after a 3-day telemetry outage): high-flux event OUTSIDE tolerant NASA box (34,000 nT, L=4.2)
+    for i in range(20):
+        t = f"2020-11-30T06:{i:02d}:00Z"
+        spike = 6 <= i <= 12
+        lines.append(
+            f"PASS_02,{t},{11.2 if spike else 0.14},34000.0,4.2,{1.6 if spike else -1.1},{1.7 if spike else -1.2},{int(spike)}"
+        )
+    csv_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    res = evaluator.evaluate_leo_file(csv_path, bootstrap_resamples=100, seed=42)
+    assert res["summary"]["b_field_unit"] == "nT"
+    assert res["summary"]["b_field_normalized_to_ut"] is True
+    assert res["summary"]["outage_gap_count"] == 1
+    assert res["summary"]["duration_days"] > 3.0
+    assert res["summary"]["observed_days"] < 0.5
+    assert res["summary"]["nasa_box_diagnostics"]["nasa_flag_strict_agreement_pct"] == 100.0
+    codes = {d["pass_id"]: d["code"] for d in res["rules"]["hysteresis"]["discrepancies"]}
+    assert codes.get("PASS_02") == "OFF_BOX_HIGH_FLUX"
+
+    # 2. Raw SPACEDOS slice compatibility (space-separated UTC + SAA label, no b_field/l_shell/models)
+    spacedos_path = tmp_path / "spacedos_slice.csv"
+    sp_lines = ["UTC,ddsi,flux,SAA"]
+    for i in range(20):
+        saa = 1 if 6 <= i <= 12 else 0
+        sp_lines.append(f"2020-11-04 00:{i:02d}:05.123456+00:00,0.01,{9.2 if saa else 0.12},{saa}")
+    spacedos_path.write_text("\n".join(sp_lines) + "\n", encoding="utf-8")
+    sp_res = evaluator.evaluate_leo_file(spacedos_path, bootstrap_resamples=50, seed=42)
+    _assert_valid_eval_schema(sp_res)
+    assert sp_res["summary"]["total_samples"] == 20
+    assert sp_res["rules"]["hysteresis"]["passes"][0]["has_human_saa"] is True

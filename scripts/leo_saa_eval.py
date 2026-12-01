@@ -6,22 +6,30 @@ Deterministic CLI and library for NASA OSDR AWG Thread #3665 ("LEO Dosimetry - S
 Separation Using ML"). Evaluates radiation pass detectors at the ORBITAL PASS level
 (eliminating sample-level autocorrelation bias in confidence intervals):
 
-  1. Boundary Segmentation Rules:
-     - `hysteresis`: Schmitt-trigger enter/exit thresholds (`enter=0.65`, `exit=0.35`)
-     - `merge`: single threshold (`threshold=0.50`) + gap-merging (`merge_gap_min=2.0`)
-  2. Hybrid "Arm-and-Confirm" State Machine:
-     - Uses NASA ephemeris flag (or B/L coordinates) as an early `ARMED` pre-alert
+  1. Boundary Segmentation Rules (with native [0, 1] Probability & Raw Signed SVM Auto-Detection):
+     - `hysteresis`: Schmitt-trigger enter/exit thresholds
+       - `[0, 1]` probability mode: `enter=0.65`, `exit=0.35`
+       - raw signed One-Class SVM mode (`-decision_function`, positive=SAA): `enter=+0.20`, `exit=-0.10`
+     - `merge`: single threshold + gap-merging (`merge_gap_min=2.0`)
+       - `[0, 1]` probability mode: `threshold=0.50`
+       - raw signed One-Class SVM mode: `threshold=0.00`
+  2. Hybrid "Arm-and-Confirm" State Machine & Verified NASA Box Diagnostics:
+     - Uses explicit NASA ephemeris flag (or verified NASA box `L < 3.0`, `B < 23,000 nT` / `23.0 uT`
+       fallback when `nasa_flag` is absent; auto-detects `nT` vs `uT`) as early `ARMED` pre-alert
      - Confirms `ACTIVE_SAA` when Model B fires (suppressing position-only false alarms)
      - Triggers a clean `EXIT` + post-exit cooldown when Model B drops (cutting NASA's exit tail)
+     - Reports 1% tolerant box (`B < 23,230 nT` / `23.23 uT`, `L < 3.0`), `SAA_auto` (`flux > 0.268`),
+       and flags `OFF_BOX_HIGH_FLUX` passes.
   3. Pass-Level Scoring + Seeded Pass-Level Bootstrap 95% CIs (default 1,000 resamples, seed=42):
-     - Precision, Recall, F1 (+ 95% bootstrap CI)
+     - Precision, Recall, F1 (+ 95% bootstrap CI & Paired Delta F1 vs NASA)
      - Entry Lead/Lag (min; negative = early warning, positive = late)
      - Exit Lag (min)
-     - False Alarms / Day
+     - False Alarms / Observed Day (excludes multi-hour telemetry outages > 6h)
      - SAA Dose Fraction (%)
   4. Automated Label Discrepancy Auditor:
      - Flags orbital passes where 3/3 automated detectors fire while `human_label` is absent,
-       where human vs. model boundaries diverge strongly, or where NASA triggers an unconfirmed arm.
+       where human vs. model boundaries diverge strongly, where high-flux events occur outside
+       the tolerant NASA box (`OFF_BOX_HIGH_FLUX`), or where NASA triggers an unconfirmed arm.
 
 Outputs a deterministic, public-safe JSON payload directly loadable into `/leo-dosimetry`.
 """
@@ -40,13 +48,24 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 HARD_GAP_MIN = 5.0
+OUTAGE_GAP_MIN = 360.0  # 6h gap excluded from active observed_days for FA/day
 DEFAULT_HYSTERESIS_ENTER = 0.65
 DEFAULT_HYSTERESIS_EXIT = 0.35
 DEFAULT_MERGE_THRESHOLD = 0.50
+DEFAULT_SIGNED_HYSTERESIS_ENTER = 0.20
+DEFAULT_SIGNED_HYSTERESIS_EXIT = -0.10
+DEFAULT_SIGNED_MERGE_THRESHOLD = 0.0
 DEFAULT_MERGE_GAP_MIN = 2.0
 DEFAULT_MIN_DURATION_MIN = 1.0
 DEFAULT_BOOTSTRAP_RESAMPLES = 1000
 DEFAULT_SEED = 42
+
+# Verified NASA ephemeris SAA box thresholds (OSDR AWG Thread #3665 / coordsFluxLabels.csv)
+NASA_STRICT_B_UT = 23.0       # 23,000 nT
+NASA_TOLERANT_B_UT = 23.23    # 23,230 nT (1% tolerance)
+NASA_L_SHELL_MAX = 3.0
+SAA_AUTO_FLUX_THRESHOLD = 0.268
+B_FIELD_NT_DETECT_THRESHOLD = 200.0  # LEO B is ~18-65 uT; >200 indicates nT units
 
 
 def _round4(val: Optional[float]) -> Optional[float]:
@@ -120,12 +139,12 @@ def load_leo_table(path: Path) -> List[Dict[str, Any]]:
     time_col = pick("time_min", "elapsed_min", "t_min", "minutes")
     ts_col = pick("timestamp_utc", "timestamp", "time_utc", "utc")
     flux_col = pick("flux", "dose_rate", "count_rate", "proton_flux", "rate")
-    b_col = pick("b_field", "b_ut", "b_mag", "b")
+    b_col = pick("b_field", "b_ut", "b_nt", "b_mag", "b")
     l_col = pick("l_shell", "l_mcilwain", "l")
     nasa_col = pick("nasa_flag", "nasa_saa", "ephemeris_flag", "saa_flag")
-    ma_col = pick("model_a", "model_a_score", "sensor_model")
-    mb_col = pick("model_b", "model_b_score", "sensor_bl_model")
-    human_col = pick("human_label", "human_saa", "ground_truth", "label")
+    ma_col = pick("model_a", "model_a_score", "sensor_model", "ocsvm_a", "svm_a")
+    mb_col = pick("model_b", "model_b_score", "sensor_bl_model", "ocsvm_b", "svm_b")
+    human_col = pick("human_label", "human_saa", "martins_marks", "martin_label", "ground_truth", "label", "saa")
     pass_col = pick("pass_id", "orbit_id", "pass", "orbit")
 
     if time_col is None and ts_col is None:
@@ -187,6 +206,10 @@ def load_leo_table(path: Path) -> List[Dict[str, Any]]:
     p95 = float(np.percentile(flux_vals, 95))
     span = max(p95 - p25, 1e-6)
 
+    # Detect nT vs uT before computing optional B/L fallbacks (keep raw b_field so evaluate_leo_rows records source units)
+    finite_b = [float(r["b_field"]) for r in raw_rows if r["b_field"] is not None]
+    b_scale = 1000.0 if (finite_b and max(finite_b) > B_FIELD_NT_DETECT_THRESHOLD) else 1.0
+
     # Assign pass_id cleanly if omitted (group contiguous segments separated by > HARD_GAP_MIN or 92-min orbit windows)
     has_explicit_pass = any(bool(r["pass_id"]) for r in raw_rows)
     auto_pass_idx = 1
@@ -204,20 +227,31 @@ def load_leo_table(path: Path) -> List[Dict[str, Any]]:
         elif not row["pass_id"]:
             row["pass_id"] = raw_rows[idx - 1]["pass_id"] if idx > 0 else "PASS_01"
 
+        b_ut = (float(row["b_field"]) / b_scale) if row["b_field"] is not None else None
+        in_strict_box = (
+            b_ut is not None
+            and row["l_shell"] is not None
+            and b_ut < NASA_STRICT_B_UT
+            and float(row["l_shell"]) < NASA_L_SHELL_MAX
+        )
+        in_tolerant_box = (
+            b_ut is not None
+            and row["l_shell"] is not None
+            and b_ut < NASA_TOLERANT_B_UT
+            and float(row["l_shell"]) < NASA_L_SHELL_MAX
+        )
+
         norm_flux = max(0.0, min(1.0, (row["flux"] - p25) / span))
         if row["nasa_flag"] is None:
-            if row["b_field"] is not None and row["l_shell"] is not None:
-                row["nasa_flag"] = 1.0 if (row["b_field"] <= 28.0 and row["l_shell"] <= 1.85) else 0.0
-            else:
-                row["nasa_flag"] = 0.0
+            row["nasa_flag"] = 1.0 if in_strict_box else 0.0
         if row["model_a"] is None:
             row["model_a"] = _round4(norm_flux)
         if row["model_b"] is None:
             bl_boost = (
                 0.15
-                if (row["b_field"] is not None and row["l_shell"] is not None and row["b_field"] <= 28.0 and row["l_shell"] <= 1.85)
+                if in_tolerant_box
                 else -0.10
-                if (row["b_field"] is not None and row["b_field"] > 33.0)
+                if (b_ut is not None and b_ut > 33.0)
                 else 0.0
             )
             row["model_b"] = _round4(max(0.0, min(1.0, norm_flux + bl_boost)))
@@ -225,6 +259,159 @@ def load_leo_table(path: Path) -> List[Dict[str, Any]]:
             row["human_label"] = 0.0
 
     return raw_rows
+
+
+def _normalize_b_field_rows(
+    rows: Sequence[Dict[str, Any]],
+) -> Tuple[List[Dict[str, Any]], Optional[str], bool]:
+    """Detect nT vs uT B-field units and normalize all rows internally to microtesla (uT)."""
+    finite_b = [
+        float(r["b_field"])
+        for r in rows
+        if r.get("b_field") is not None and math.isfinite(float(r["b_field"]))
+    ]
+    if not finite_b:
+        return [dict(r) for r in rows], None, False
+
+    is_nt = max(finite_b) > B_FIELD_NT_DETECT_THRESHOLD
+    unit = "nT" if is_nt else "uT"
+    normalized: List[Dict[str, Any]] = []
+    for r in rows:
+        copied = dict(r)
+        if is_nt and copied.get("b_field") is not None:
+            copied["b_field"] = float(copied["b_field"]) / 1000.0
+        normalized.append(copied)
+    return normalized, unit, is_nt
+
+
+def resolve_scoring_config(
+    rows: Sequence[Dict[str, Any]],
+    *,
+    score_mode: str = "auto",
+    hysteresis_enter: Optional[float] = None,
+    hysteresis_exit: Optional[float] = None,
+    merge_threshold: Optional[float] = None,
+    merge_gap_min: float = DEFAULT_MERGE_GAP_MIN,
+    min_duration_min: float = DEFAULT_MIN_DURATION_MIN,
+) -> Dict[str, Any]:
+    """Auto-detect [0, 1] probability vs raw signed SVM scores and resolve active thresholds."""
+    score_vals: List[float] = []
+    for r in rows:
+        for col in ("model_a", "model_b"):
+            val = r.get(col)
+            if val is not None:
+                fv = float(val)
+                if math.isfinite(fv):
+                    score_vals.append(fv)
+
+    min_score = min(score_vals) if score_vals else 0.0
+    max_score = max(score_vals) if score_vals else 1.0
+    detected_mode = (
+        "signed"
+        if (min_score < -1e-6 or max_score > 1.0 + 1e-6)
+        else "probability"
+    )
+    normalized_req = str(score_mode or "auto").strip().lower()
+    if normalized_req in ("signed", "probability"):
+        resolved_mode = normalized_req
+    else:
+        resolved_mode = detected_mode
+
+    if resolved_mode == "signed":
+        enter = DEFAULT_SIGNED_HYSTERESIS_ENTER if hysteresis_enter is None else float(hysteresis_enter)
+        exit_t = DEFAULT_SIGNED_HYSTERESIS_EXIT if hysteresis_exit is None else float(hysteresis_exit)
+        merge_t = DEFAULT_SIGNED_MERGE_THRESHOLD if merge_threshold is None else float(merge_threshold)
+    else:
+        enter = DEFAULT_HYSTERESIS_ENTER if hysteresis_enter is None else float(hysteresis_enter)
+        exit_t = DEFAULT_HYSTERESIS_EXIT if hysteresis_exit is None else float(hysteresis_exit)
+        merge_t = DEFAULT_MERGE_THRESHOLD if merge_threshold is None else float(merge_threshold)
+
+    if exit_t > enter:
+        exit_t = enter
+
+    return {
+        "score_mode": resolved_mode,
+        "detected_score_mode": detected_mode,
+        "score_min": _round4(min_score),
+        "score_max": _round4(max_score),
+        "enter_threshold": _round4(enter),
+        "exit_threshold": _round4(exit_t),
+        "merge_threshold": _round4(merge_t),
+        "merge_gap_min": _round4(float(merge_gap_min)),
+        "min_duration_min": _round4(float(min_duration_min)),
+    }
+
+
+def _compute_observed_duration_min(rows: Sequence[Dict[str, Any]]) -> Tuple[float, float, int]:
+    """Compute calendar span and active observed span excluding multi-hour outages (> 360 min)."""
+    if not rows:
+        return 1.0, 1.0, 0
+    times = sorted(float(r["time_min"]) for r in rows)
+    calendar_min = max(times[-1] - times[0], 1.0)
+    observed_min = 0.0
+    outage_gaps = 0
+    for i in range(1, len(times)):
+        dt = times[i] - times[i - 1]
+        if dt <= 0.0:
+            continue
+        if dt > OUTAGE_GAP_MIN:
+            outage_gaps += 1
+        else:
+            observed_min += dt
+    return calendar_min, max(observed_min, 1.0), outage_gaps
+
+
+def _compute_nasa_box_diagnostics(rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    """Compute verified NASA ephemeris box agreement (L < 3, B < 23,000 nT / 23,230 nT 1% tol)."""
+    samples_with_bl = 0
+    strict_box_samples = 0
+    tolerant_box_samples = 0
+    saa_auto_samples = 0
+    strict_agreements = 0
+    off_box_human_samples = 0
+
+    for r in rows:
+        b = r.get("b_field")
+        l_val = r.get("l_shell")
+        if b is None or l_val is None:
+            continue
+        fb = float(b)
+        fl = float(l_val)
+        if not (math.isfinite(fb) and math.isfinite(fl)):
+            continue
+        samples_with_bl += 1
+        in_strict = fb < NASA_STRICT_B_UT and fl < NASA_L_SHELL_MAX
+        in_tol = fb < NASA_TOLERANT_B_UT and fl < NASA_L_SHELL_MAX
+        if in_strict:
+            strict_box_samples += 1
+        if in_tol:
+            tolerant_box_samples += 1
+            if float(r.get("flux", 0.0)) > SAA_AUTO_FLUX_THRESHOLD:
+                saa_auto_samples += 1
+        nasa_on = r.get("nasa_flag") is not None and float(r["nasa_flag"]) >= 0.5
+        if nasa_on == in_strict:
+            strict_agreements += 1
+        human_on = r.get("human_label") is not None and float(r["human_label"]) >= 0.5
+        if human_on and not in_tol:
+            off_box_human_samples += 1
+
+    agreement_pct = (
+        _round3(100.0 * strict_agreements / samples_with_bl)
+        if samples_with_bl > 0
+        else None
+    )
+    return {
+        "strict_b_ut": NASA_STRICT_B_UT,
+        "tolerant_b_ut": NASA_TOLERANT_B_UT,
+        "l_shell_max": NASA_L_SHELL_MAX,
+        "saa_auto_flux_threshold": SAA_AUTO_FLUX_THRESHOLD,
+        "samples_with_bl": samples_with_bl,
+        "strict_box_samples": strict_box_samples,
+        "tolerant_box_samples": tolerant_box_samples,
+        "saa_auto_samples": saa_auto_samples,
+        "nasa_flag_strict_agreement_pct": agreement_pct,
+        "off_box_human_samples": off_box_human_samples,
+    }
 
 
 def segment_events_hysteresis(
@@ -327,24 +514,43 @@ def segment_signal(
     rule: str,
     *,
     is_binary: bool = False,
+    enter_threshold: float = DEFAULT_HYSTERESIS_ENTER,
+    exit_threshold: float = DEFAULT_HYSTERESIS_EXIT,
+    merge_threshold: float = DEFAULT_MERGE_THRESHOLD,
+    merge_gap_min: float = DEFAULT_MERGE_GAP_MIN,
+    min_duration_min: float = DEFAULT_MIN_DURATION_MIN,
 ) -> List[Dict[str, float]]:
     if is_binary:
         if rule == "merge":
-            return segment_events_merge(times, scores, threshold=0.5, merge_gap_min=DEFAULT_MERGE_GAP_MIN)
-        return segment_events_hysteresis(times, scores, enter_threshold=0.5, exit_threshold=0.5)
+            return segment_events_merge(
+                times,
+                scores,
+                threshold=0.5,
+                merge_gap_min=merge_gap_min,
+                min_duration_min=min_duration_min,
+            )
+        return segment_events_hysteresis(
+            times,
+            scores,
+            enter_threshold=0.5,
+            exit_threshold=0.5,
+            min_duration_min=min_duration_min,
+        )
 
     if rule == "merge":
         return segment_events_merge(
             times,
             scores,
-            threshold=DEFAULT_MERGE_THRESHOLD,
-            merge_gap_min=DEFAULT_MERGE_GAP_MIN,
+            threshold=merge_threshold,
+            merge_gap_min=merge_gap_min,
+            min_duration_min=min_duration_min,
         )
     return segment_events_hysteresis(
         times,
         scores,
-        enter_threshold=DEFAULT_HYSTERESIS_ENTER,
-        exit_threshold=DEFAULT_HYSTERESIS_EXIT,
+        enter_threshold=enter_threshold,
+        exit_threshold=exit_threshold,
+        min_duration_min=min_duration_min,
     )
 
 
@@ -352,7 +558,7 @@ def _events_to_mask(times: Sequence[float], events: Sequence[Dict[str, float]]) 
     mask = [False] * len(times)
     for i, t in enumerate(times):
         for ev in events:
-            if ev["start"] - 1e-9 <= t <= ev["end"] + 1e-9:
+            if ev["start"] - 1e-5 <= t <= ev["end"] + 1e-5:
                 mask[i] = True
                 break
     return mask
@@ -360,14 +566,14 @@ def _events_to_mask(times: Sequence[float], events: Sequence[Dict[str, float]]) 
 
 def run_hybrid_arm_and_confirm(
     times: Sequence[float],
-    nasa_flags: Sequence[float],
+    nasa_flags: Sequence[Optional[float]],
     b_fields: Sequence[Optional[float]],
     l_shells: Sequence[Optional[float]],
     model_b_events: Sequence[Dict[str, float]],
 ) -> Dict[str, Any]:
     """
     Two-stage Hybrid Arm-and-Confirm state machine within a single pass:
-      IDLE -> ARMED (on NASA flag or B/L SAA region)
+      IDLE -> ARMED (on explicit NASA flag, or verified NASA box L < 3 & B < 23,000 nT when nasa_flag is absent)
       ARMED -> ACTIVE_SAA (confirmed when Model B fires)
       ARMED -> IDLE (silently disarmed if Model B never fires -> 0 false alarms!)
       ACTIVE_SAA -> POST_EXIT_COOLDOWN (clean exit immediately when Model B drops)
@@ -386,9 +592,15 @@ def run_hybrid_arm_and_confirm(
 
     for i in range(n):
         t = float(times[i])
-        pos_arm = bool(nasa_flags[i] >= 0.5)
-        if not pos_arm and b_fields[i] is not None and l_shells[i] is not None:
-            pos_arm = bool(b_fields[i] <= 27.5 and l_shells[i] <= 1.75)
+        nf = nasa_flags[i]
+        if nf is not None:
+            pos_arm = bool(float(nf) >= 0.5)
+        elif b_fields[i] is not None and l_shells[i] is not None:
+            raw_b = float(b_fields[i])
+            b_ut = raw_b / 1000.0 if raw_b > B_FIELD_NT_DETECT_THRESHOLD else raw_b
+            pos_arm = bool(b_ut < NASA_STRICT_B_UT and float(l_shells[i]) < NASA_L_SHELL_MAX)
+        else:
+            pos_arm = False
         mb_on = mb_mask[i]
 
         if state == "IDLE":
@@ -579,12 +791,27 @@ def _compute_pass_sample_dts(times: Sequence[float]) -> List[float]:
 def evaluate_rule(
     grouped_passes: Sequence[Tuple[str, List[Dict[str, Any]]]],
     rule: str,
-    duration_days: float,
+    observed_days: float,
     *,
+    scoring_config: Optional[Dict[str, Any]] = None,
     n_boot: int = DEFAULT_BOOTSTRAP_RESAMPLES,
     seed: int = DEFAULT_SEED,
 ) -> Dict[str, Any]:
     """Evaluate all 4 detectors + Human baseline + Discrepancy Auditor under one boundary rule."""
+    cfg = scoring_config or {
+        "score_mode": "probability",
+        "enter_threshold": DEFAULT_HYSTERESIS_ENTER,
+        "exit_threshold": DEFAULT_HYSTERESIS_EXIT,
+        "merge_threshold": DEFAULT_MERGE_THRESHOLD,
+        "merge_gap_min": DEFAULT_MERGE_GAP_MIN,
+        "min_duration_min": DEFAULT_MIN_DURATION_MIN,
+    }
+    enter_thr = float(cfg["enter_threshold"])
+    exit_thr = float(cfg["exit_threshold"])
+    merge_thr = float(cfg["merge_threshold"])
+    merge_gap = float(cfg["merge_gap_min"])
+    min_dur = float(cfg["min_duration_min"])
+
     detector_keys = ("nasa_flag", "model_a", "model_b", "hybrid")
     detector_labels = {
         "nasa_flag": "NASA Flag",
@@ -613,10 +840,44 @@ def evaluate_rule(
         mb_arr = [r["model_b"] for r in rows]
         human_arr = [r["human_label"] for r in rows]
 
-        human_events = segment_signal(times, human_arr, rule, is_binary=True)
-        nasa_events = segment_signal(times, nasa_arr, rule, is_binary=True)
-        ma_events = segment_signal(times, ma_arr, rule, is_binary=False)
-        mb_events = segment_signal(times, mb_arr, rule, is_binary=False)
+        human_events = segment_signal(
+            times,
+            human_arr,
+            rule,
+            is_binary=True,
+            merge_gap_min=merge_gap,
+            min_duration_min=min_dur,
+        )
+        nasa_events = segment_signal(
+            times,
+            nasa_arr,
+            rule,
+            is_binary=True,
+            merge_gap_min=merge_gap,
+            min_duration_min=min_dur,
+        )
+        ma_events = segment_signal(
+            times,
+            ma_arr,
+            rule,
+            is_binary=False,
+            enter_threshold=enter_thr,
+            exit_threshold=exit_thr,
+            merge_threshold=merge_thr,
+            merge_gap_min=merge_gap,
+            min_duration_min=min_dur,
+        )
+        mb_events = segment_signal(
+            times,
+            mb_arr,
+            rule,
+            is_binary=False,
+            enter_threshold=enter_thr,
+            exit_threshold=exit_thr,
+            merge_threshold=merge_thr,
+            merge_gap_min=merge_gap,
+            min_duration_min=min_dur,
+        )
         hybrid_res = run_hybrid_arm_and_confirm(times, nasa_arr, b_fields, l_shells, mb_events)
         hybrid_events = hybrid_res["events"]
 
@@ -634,7 +895,36 @@ def evaluate_rule(
         total_dose += pass_total_dose
 
         h_mask = _events_to_mask(times, human_events)
+        ma_mask = _events_to_mask(times, ma_events)
+        mb_mask = _events_to_mask(times, mb_events)
         human_dose += sum(fluxes[i] * dts[i] for i in range(len(times)) if h_mask[i])
+
+        # Per-pass NASA box diagnostics & off-box high-flux sample tracking
+        strict_box_samples = 0
+        tolerant_box_samples = 0
+        saa_auto_samples = 0
+        off_box_human_samples = 0
+        off_box_high_flux_samples = 0
+        has_bl_samples = False
+        for i in range(len(times)):
+            bv = b_fields[i]
+            lv = l_shells[i]
+            if bv is None or lv is None:
+                continue
+            has_bl_samples = True
+            in_strict = bv < NASA_STRICT_B_UT and lv < NASA_L_SHELL_MAX
+            in_tol = bv < NASA_TOLERANT_B_UT and lv < NASA_L_SHELL_MAX
+            if in_strict:
+                strict_box_samples += 1
+            if in_tol:
+                tolerant_box_samples += 1
+                if fluxes[i] > SAA_AUTO_FLUX_THRESHOLD:
+                    saa_auto_samples += 1
+            else:
+                if h_mask[i]:
+                    off_box_human_samples += 1
+                if fluxes[i] > SAA_AUTO_FLUX_THRESHOLD and (h_mask[i] or ma_mask[i] or mb_mask[i]):
+                    off_box_high_flux_samples += 1
 
         per_det_match: Dict[str, Dict[str, Any]] = {}
         for det in detector_keys:
@@ -651,6 +941,22 @@ def evaluate_rule(
         auto_count = int(len(nasa_events) > 0) + int(len(ma_events) > 0) + int(len(mb_events) > 0)
         peak_flux = max(fluxes) if fluxes else 0.0
         discrepancy_item: Optional[Dict[str, Any]] = None
+
+        is_off_box_high_flux = (
+            has_bl_samples
+            and (
+                (
+                    len(nasa_events) == 0
+                    and (len(human_events) > 0 or len(ma_events) > 0 or len(mb_events) > 0)
+                    and off_box_high_flux_samples >= 3
+                )
+                or (
+                    tolerant_box_samples == 0
+                    and peak_flux > 1.0
+                    and off_box_high_flux_samples >= 2
+                )
+            )
+        )
 
         if auto_count == 3 and len(human_events) == 0:
             discrepancy_item = {
@@ -690,7 +996,23 @@ def evaluate_rule(
                         f"Inspect flux shoulder before freezing training labels."
                     ),
                 }
-        elif len(nasa_events) > 0 and len(ma_events) == 0 and len(mb_events) == 0 and len(human_events) == 0:
+
+        if discrepancy_item is None and is_off_box_high_flux:
+            discrepancy_item = {
+                "pass_id": pass_id,
+                "code": "OFF_BOX_HIGH_FLUX",
+                "severity": "medium",
+                "priority": 2,
+                "detectors_active": auto_count,
+                "peak_flux": _round3(peak_flux),
+                "summary": f"Off-Box High-Flux Pass ({off_box_high_flux_samples} samples outside L<3, B<23,230 nT)",
+                "detail": (
+                    f"High radiation flux (peak {peak_flux:.2f} > {SAA_AUTO_FLUX_THRESHOLD}) occurred outside "
+                    f"the 1% tolerant NASA SAA box (B < {NASA_TOLERANT_B_UT:.2f} uT / 23,230 nT, L < {NASA_L_SHELL_MAX:.1f}). "
+                    f"Review for outer-belt, polar-horn, or solar particle activity."
+                ),
+            }
+        elif discrepancy_item is None and len(nasa_events) > 0 and len(ma_events) == 0 and len(mb_events) == 0 and len(human_events) == 0:
             discrepancy_item = {
                 "pass_id": pass_id,
                 "code": "NASA_UNCONFIRMED_ARM",
@@ -728,6 +1050,11 @@ def evaluate_rule(
                 if any(l is not None for l in l_shells)
                 else None,
                 "has_human_saa": len(human_events) > 0,
+                "strict_box_samples": strict_box_samples,
+                "tolerant_box_samples": tolerant_box_samples,
+                "saa_auto_samples": saa_auto_samples,
+                "off_box_human_samples": off_box_human_samples,
+                "off_box_high_flux_samples": off_box_high_flux_samples,
                 "events": events_by_det,
                 "hybrid_disarmed_arms": hybrid_res["disarmed_arms"],
                 "metrics": {
@@ -766,7 +1093,7 @@ def evaluate_rule(
         x_lags = exit_lags_all[det]
         entry_mean = float(np.mean(e_lags)) if e_lags else None
         exit_mean = float(np.mean(x_lags)) if x_lags else None
-        fa_per_day = fp_sum / max(duration_days, 1.0 / 24.0)
+        fa_per_day = fp_sum / max(observed_days, 1.0 / 24.0)
         dose_pct = (100.0 * detector_dose[det] / total_dose) if total_dose > 0 else 0.0
 
         scoreboard[det] = {
@@ -808,15 +1135,17 @@ def evaluate_rule(
         "rule": rule,
         "parameters": (
             {
-                "enter_threshold": DEFAULT_HYSTERESIS_ENTER,
-                "exit_threshold": DEFAULT_HYSTERESIS_EXIT,
-                "min_duration_min": DEFAULT_MIN_DURATION_MIN,
+                "score_mode": cfg["score_mode"],
+                "enter_threshold": _round4(enter_thr),
+                "exit_threshold": _round4(exit_thr),
+                "min_duration_min": _round4(min_dur),
             }
             if rule == "hysteresis"
             else {
-                "threshold": DEFAULT_MERGE_THRESHOLD,
-                "merge_gap_min": DEFAULT_MERGE_GAP_MIN,
-                "min_duration_min": DEFAULT_MIN_DURATION_MIN,
+                "score_mode": cfg["score_mode"],
+                "threshold": _round4(merge_thr),
+                "merge_gap_min": _round4(merge_gap),
+                "min_duration_min": _round4(min_dur),
             }
         ),
         "scoreboard": scoreboard,
@@ -833,11 +1162,28 @@ def evaluate_leo_rows(
     note: str = "Evaluated via scripts/leo_saa_eval.py (pass-level bootstrap, seed=42).",
     bootstrap_resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
     seed: int = DEFAULT_SEED,
+    score_mode: str = "auto",
+    hysteresis_enter: Optional[float] = None,
+    hysteresis_exit: Optional[float] = None,
+    merge_threshold: Optional[float] = None,
+    merge_gap_min: float = DEFAULT_MERGE_GAP_MIN,
+    min_duration_min: float = DEFAULT_MIN_DURATION_MIN,
 ) -> Dict[str, Any]:
     """Run full frozen pass-level evaluation across both Hysteresis and Merge rules."""
+    norm_rows, b_field_unit, b_normalized_from_nt = _normalize_b_field_rows(rows)
+    scoring_config = resolve_scoring_config(
+        norm_rows,
+        score_mode=score_mode,
+        hysteresis_enter=hysteresis_enter,
+        hysteresis_exit=hysteresis_exit,
+        merge_threshold=merge_threshold,
+        merge_gap_min=merge_gap_min,
+        min_duration_min=min_duration_min,
+    )
+
     grouped_map: Dict[str, List[Dict[str, Any]]] = {}
     pass_order: List[str] = []
-    for row in rows:
+    for row in norm_rows:
         pid = str(row["pass_id"])
         if pid not in grouped_map:
             grouped_map[pid] = []
@@ -845,23 +1191,25 @@ def evaluate_leo_rows(
         grouped_map[pid].append(dict(row))
 
     grouped_passes = [(pid, grouped_map[pid]) for pid in pass_order]
-    min_t = min(r["time_min"] for r in rows)
-    max_t = max(r["time_min"] for r in rows)
-    duration_min = max(max_t - min_t, 1.0)
+    duration_min, observed_min, outage_gap_count = _compute_observed_duration_min(norm_rows)
     duration_days = max(duration_min / 1440.0, 1.0 / 24.0)
+    observed_days = max(observed_min / 1440.0, 1.0 / 24.0)
+    nasa_box_diag = _compute_nasa_box_diagnostics(norm_rows)
 
     rules_out = {
         "hysteresis": evaluate_rule(
             grouped_passes,
             "hysteresis",
-            duration_days,
+            observed_days,
+            scoring_config=scoring_config,
             n_boot=bootstrap_resamples,
             seed=seed,
         ),
         "merge": evaluate_rule(
             grouped_passes,
             "merge",
-            duration_days,
+            observed_days,
+            scoring_config=scoring_config,
             n_boot=bootstrap_resamples,
             seed=seed,
         ),
@@ -885,12 +1233,21 @@ def evaluate_leo_rows(
         ]
 
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "summary": {
-            "total_samples": len(rows),
+            "total_samples": len(norm_rows),
             "total_passes": len(grouped_passes),
             "duration_min": _round3(duration_min),
             "duration_days": _round4(duration_days),
+            "observed_min": _round3(observed_min),
+            "observed_days": _round4(observed_days),
+            "outage_gap_count": int(outage_gap_count),
+            "score_mode": scoring_config["score_mode"],
+            "detected_score_mode": scoring_config["detected_score_mode"],
+            "score_range": [scoring_config["score_min"], scoring_config["score_max"]],
+            "b_field_unit": b_field_unit,
+            "b_field_normalized_to_ut": bool(b_normalized_from_nt),
+            "nasa_box_diagnostics": nasa_box_diag,
             "bootstrap_resamples": int(bootstrap_resamples),
             "seed": int(seed),
         },
@@ -911,6 +1268,12 @@ def evaluate_leo_file(
     note: Optional[str] = None,
     bootstrap_resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
     seed: int = DEFAULT_SEED,
+    score_mode: str = "auto",
+    hysteresis_enter: Optional[float] = None,
+    hysteresis_exit: Optional[float] = None,
+    merge_threshold: Optional[float] = None,
+    merge_gap_min: float = DEFAULT_MERGE_GAP_MIN,
+    min_duration_min: float = DEFAULT_MIN_DURATION_MIN,
 ) -> Dict[str, Any]:
     rows = load_leo_table(input_path)
     resolved_label = dataset_label or input_path.stem
@@ -924,6 +1287,12 @@ def evaluate_leo_file(
         note=resolved_note,
         bootstrap_resamples=bootstrap_resamples,
         seed=seed,
+        score_mode=score_mode,
+        hysteresis_enter=hysteresis_enter,
+        hysteresis_exit=hysteresis_exit,
+        merge_threshold=merge_threshold,
+        merge_gap_min=merge_gap_min,
+        min_duration_min=min_duration_min,
     )
 
 
@@ -1093,6 +1462,42 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="Deterministic RNG seed (default: 42).")
     parser.add_argument(
+        "--score-mode",
+        choices=("auto", "probability", "signed"),
+        default="auto",
+        help="Detector score scale: 'auto' detects raw signed SVM scores outside [0, 1], else [0, 1] probabilities.",
+    )
+    parser.add_argument(
+        "--hyst-enter",
+        type=float,
+        default=None,
+        help="Override Hysteresis enter threshold (default: 0.65 probability / +0.20 signed).",
+    )
+    parser.add_argument(
+        "--hyst-exit",
+        type=float,
+        default=None,
+        help="Override Hysteresis exit threshold (default: 0.35 probability / -0.10 signed).",
+    )
+    parser.add_argument(
+        "--merge-threshold",
+        type=float,
+        default=None,
+        help="Override Merge threshold (default: 0.50 probability / 0.00 signed).",
+    )
+    parser.add_argument(
+        "--merge-gap-min",
+        type=float,
+        default=DEFAULT_MERGE_GAP_MIN,
+        help="Max gap (min) to bridge in Merge rule (default: 2.0).",
+    )
+    parser.add_argument(
+        "--min-duration-min",
+        type=float,
+        default=DEFAULT_MIN_DURATION_MIN,
+        help="Minimum event duration in minutes (default: 1.0).",
+    )
+    parser.add_argument(
         "--generate-demo-csv",
         type=Path,
         default=None,
@@ -1119,6 +1524,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         note=args.note,
         bootstrap_resamples=args.bootstrap,
         seed=args.seed,
+        score_mode=args.score_mode,
+        hysteresis_enter=args.hyst_enter,
+        hysteresis_exit=args.hyst_exit,
+        merge_threshold=args.merge_threshold,
+        merge_gap_min=args.merge_gap_min,
+        min_duration_min=args.min_duration_min,
     )
     serialized = json.dumps(payload, indent=2) + "\n"
     if args.out is not None:

@@ -30,13 +30,43 @@ export const DETECTOR_COLORS = {
 };
 
 const HARD_GAP_MIN = 5.0;
-const DEFAULT_HYSTERESIS_ENTER = 0.65;
-const DEFAULT_HYSTERESIS_EXIT = 0.35;
-const DEFAULT_MERGE_THRESHOLD = 0.5;
+const OUTAGE_GAP_MIN = 360.0; // 6h gap excluded from observed_days for FA/day
+export const DEFAULT_HYSTERESIS_ENTER = 0.65;
+export const DEFAULT_HYSTERESIS_EXIT = 0.35;
+export const DEFAULT_MERGE_THRESHOLD = 0.5;
+export const DEFAULT_SIGNED_HYSTERESIS_ENTER = 0.2;
+export const DEFAULT_SIGNED_HYSTERESIS_EXIT = -0.1;
+export const DEFAULT_SIGNED_MERGE_THRESHOLD = 0.0;
 const DEFAULT_MERGE_GAP_MIN = 2.0;
 const DEFAULT_MIN_DURATION_MIN = 1.0;
 const DEFAULT_BOOTSTRAP_RESAMPLES = 1000;
 const DEFAULT_SEED = 42;
+
+// Verified NASA ephemeris SAA box thresholds (OSDR AWG Thread #3665 / coordsFluxLabels.csv)
+export const NASA_STRICT_B_UT = 23.0;       // 23,000 nT
+export const NASA_TOLERANT_B_UT = 23.23;    // 23,230 nT (1% tolerance)
+export const NASA_L_SHELL_MAX = 3.0;
+export const SAA_AUTO_FLUX_THRESHOLD = 0.268;
+const B_FIELD_NT_DETECT_THRESHOLD = 200.0;
+
+export function getDefaultThresholds(scoreMode = "probability") {
+  if (scoreMode === "signed") {
+    return {
+      enter_threshold: DEFAULT_SIGNED_HYSTERESIS_ENTER,
+      exit_threshold: DEFAULT_SIGNED_HYSTERESIS_EXIT,
+      merge_threshold: DEFAULT_SIGNED_MERGE_THRESHOLD,
+      merge_gap_min: DEFAULT_MERGE_GAP_MIN,
+      min_duration_min: DEFAULT_MIN_DURATION_MIN,
+    };
+  }
+  return {
+    enter_threshold: DEFAULT_HYSTERESIS_ENTER,
+    exit_threshold: DEFAULT_HYSTERESIS_EXIT,
+    merge_threshold: DEFAULT_MERGE_THRESHOLD,
+    merge_gap_min: DEFAULT_MERGE_GAP_MIN,
+    min_duration_min: DEFAULT_MIN_DURATION_MIN,
+  };
+}
 
 function roundN(val, decimals) {
   if (val === null || val === undefined || !Number.isFinite(val)) return null;
@@ -200,22 +230,207 @@ export function segmentEventsMerge(
   return events;
 }
 
-function segmentSignal(times, scores, rule, isBinary = false) {
+function normalizeBFieldRows(rows) {
+  let maxB = -Infinity;
+  let hasB = false;
+  for (const r of rows) {
+    if (r.b_field !== null && r.b_field !== undefined && Number.isFinite(Number(r.b_field))) {
+      const fb = Number(r.b_field);
+      hasB = true;
+      if (fb > maxB) maxB = fb;
+    }
+  }
+  if (!hasB) {
+    return {
+      rows: rows.map((r) => ({ ...r })),
+      bFieldUnit: null,
+      normalizedFromNt: false,
+    };
+  }
+  const isNt = maxB > B_FIELD_NT_DETECT_THRESHOLD;
+  return {
+    rows: rows.map((r) => ({
+      ...r,
+      b_field:
+        isNt && r.b_field !== null && r.b_field !== undefined && Number.isFinite(Number(r.b_field))
+          ? Number(r.b_field) / 1000.0
+          : r.b_field,
+    })),
+    bFieldUnit: isNt ? "nT" : "uT",
+    normalizedFromNt: isNt,
+  };
+}
+
+export function resolveScoringConfig(rows, options = {}) {
+  let minScore = Infinity;
+  let maxScore = -Infinity;
+  for (const r of rows) {
+    for (const col of ["model_a", "model_b"]) {
+      const val = r[col];
+      if (val !== null && val !== undefined && Number.isFinite(Number(val))) {
+        const fv = Number(val);
+        if (fv < minScore) minScore = fv;
+        if (fv > maxScore) maxScore = fv;
+      }
+    }
+  }
+  if (!Number.isFinite(minScore)) {
+    minScore = 0.0;
+    maxScore = 1.0;
+  }
+
+  const detectedMode =
+    minScore < -1e-6 || maxScore > 1.0 + 1e-6 ? "signed" : "probability";
+  const reqMode = String(options.scoreMode || "auto").trim().toLowerCase();
+  const resolvedMode =
+    reqMode === "signed" || reqMode === "probability" ? reqMode : detectedMode;
+
+  const defaults = getDefaultThresholds(resolvedMode);
+  const enterRaw =
+    options.hysteresisEnter !== undefined &&
+    options.hysteresisEnter !== null &&
+    options.hysteresisEnter !== "" &&
+    Number.isFinite(Number(options.hysteresisEnter))
+      ? Number(options.hysteresisEnter)
+      : defaults.enter_threshold;
+  let exitRaw =
+    options.hysteresisExit !== undefined &&
+    options.hysteresisExit !== null &&
+    options.hysteresisExit !== "" &&
+    Number.isFinite(Number(options.hysteresisExit))
+      ? Number(options.hysteresisExit)
+      : defaults.exit_threshold;
+  const mergeRaw =
+    options.mergeThreshold !== undefined &&
+    options.mergeThreshold !== null &&
+    options.mergeThreshold !== "" &&
+    Number.isFinite(Number(options.mergeThreshold))
+      ? Number(options.mergeThreshold)
+      : defaults.merge_threshold;
+  const mergeGapRaw =
+    options.mergeGapMin !== undefined &&
+    options.mergeGapMin !== null &&
+    Number.isFinite(Number(options.mergeGapMin))
+      ? Number(options.mergeGapMin)
+      : DEFAULT_MERGE_GAP_MIN;
+  const minDurRaw =
+    options.minDurationMin !== undefined &&
+    options.minDurationMin !== null &&
+    Number.isFinite(Number(options.minDurationMin))
+      ? Number(options.minDurationMin)
+      : DEFAULT_MIN_DURATION_MIN;
+
+  if (exitRaw > enterRaw) {
+    exitRaw = enterRaw;
+  }
+
+  return {
+    score_mode: resolvedMode,
+    detected_score_mode: detectedMode,
+    score_min: round4(minScore),
+    score_max: round4(maxScore),
+    enter_threshold: round4(enterRaw),
+    exit_threshold: round4(exitRaw),
+    merge_threshold: round4(mergeRaw),
+    merge_gap_min: round4(mergeGapRaw),
+    min_duration_min: round4(minDurRaw),
+  };
+}
+
+function computeObservedDurationMin(rows) {
+  if (!rows.length) {
+    return { durationMin: 1.0, observedMin: 1.0, outageGapCount: 0 };
+  }
+  const times = rows.map((r) => Number(r.time_min)).sort((a, b) => a - b);
+  const durationMin = Math.max(times[times.length - 1] - times[0], 1.0);
+  let observedMin = 0.0;
+  let outageGapCount = 0;
+  for (let i = 1; i < times.length; i += 1) {
+    const dt = times[i] - times[i - 1];
+    if (dt <= 0) continue;
+    if (dt > OUTAGE_GAP_MIN) {
+      outageGapCount += 1;
+    } else {
+      observedMin += dt;
+    }
+  }
+  return {
+    durationMin,
+    observedMin: Math.max(observedMin, 1.0),
+    outageGapCount,
+  };
+}
+
+function computeNasaBoxDiagnostics(rows) {
+  let samplesWithBl = 0;
+  let strictBoxSamples = 0;
+  let tolerantBoxSamples = 0;
+  let saaAutoSamples = 0;
+  let strictAgreements = 0;
+  let offBoxHumanSamples = 0;
+
+  for (const r of rows) {
+    if (r.b_field === null || r.b_field === undefined || r.l_shell === null || r.l_shell === undefined) {
+      continue;
+    }
+    const fb = Number(r.b_field);
+    const fl = Number(r.l_shell);
+    if (!Number.isFinite(fb) || !Number.isFinite(fl)) continue;
+
+    samplesWithBl += 1;
+    const inStrict = fb < NASA_STRICT_B_UT && fl < NASA_L_SHELL_MAX;
+    const inTol = fb < NASA_TOLERANT_B_UT && fl < NASA_L_SHELL_MAX;
+    if (inStrict) strictBoxSamples += 1;
+    if (inTol) {
+      tolerantBoxSamples += 1;
+      if (Number(r.flux || 0) > SAA_AUTO_FLUX_THRESHOLD) {
+        saaAutoSamples += 1;
+      }
+    }
+    const nasaOn = r.nasa_flag !== null && r.nasa_flag !== undefined && Number(r.nasa_flag) >= 0.5;
+    if (nasaOn === inStrict) strictAgreements += 1;
+    const humanOn =
+      r.human_label !== null && r.human_label !== undefined && Number(r.human_label) >= 0.5;
+    if (humanOn && !inTol) offBoxHumanSamples += 1;
+  }
+
+  return {
+    strict_b_ut: NASA_STRICT_B_UT,
+    tolerant_b_ut: NASA_TOLERANT_B_UT,
+    l_shell_max: NASA_L_SHELL_MAX,
+    saa_auto_flux_threshold: SAA_AUTO_FLUX_THRESHOLD,
+    samples_with_bl: samplesWithBl,
+    strict_box_samples: strictBoxSamples,
+    tolerant_box_samples: tolerantBoxSamples,
+    saa_auto_samples: saaAutoSamples,
+    nasa_flag_strict_agreement_pct:
+      samplesWithBl > 0 ? round3((100.0 * strictAgreements) / samplesWithBl) : null,
+    off_box_human_samples: offBoxHumanSamples,
+  };
+}
+
+function segmentSignal(times, scores, rule, isBinary = false, cfg = null) {
+  const enterThr = cfg?.enter_threshold ?? DEFAULT_HYSTERESIS_ENTER;
+  const exitThr = cfg?.exit_threshold ?? DEFAULT_HYSTERESIS_EXIT;
+  const mergeThr = cfg?.merge_threshold ?? DEFAULT_MERGE_THRESHOLD;
+  const mergeGap = cfg?.merge_gap_min ?? DEFAULT_MERGE_GAP_MIN;
+  const minDur = cfg?.min_duration_min ?? DEFAULT_MIN_DURATION_MIN;
+
   if (isBinary) {
     if (rule === "merge") {
-      return segmentEventsMerge(times, scores, 0.5, DEFAULT_MERGE_GAP_MIN);
+      return segmentEventsMerge(times, scores, 0.5, mergeGap, minDur);
     }
-    return segmentEventsHysteresis(times, scores, 0.5, 0.5);
+    return segmentEventsHysteresis(times, scores, 0.5, 0.5, minDur);
   }
   if (rule === "merge") {
-    return segmentEventsMerge(times, scores, DEFAULT_MERGE_THRESHOLD, DEFAULT_MERGE_GAP_MIN);
+    return segmentEventsMerge(times, scores, mergeThr, mergeGap, minDur);
   }
-  return segmentEventsHysteresis(times, scores, DEFAULT_HYSTERESIS_ENTER, DEFAULT_HYSTERESIS_EXIT);
+  return segmentEventsHysteresis(times, scores, enterThr, exitThr, minDur);
 }
 
 function eventsToMask(times, events) {
   return times.map((t) =>
-    events.some((ev) => ev.start - 1e-9 <= t && t <= ev.end + 1e-9)
+    events.some((ev) => ev.start - 1e-5 <= t && t <= ev.end + 1e-5)
   );
 }
 
@@ -233,9 +448,14 @@ export function runHybridArmAndConfirm(times, nasaFlags, bFields, lShells, model
 
   for (let i = 0; i < n; i += 1) {
     const t = times[i];
-    let posArm = Number(nasaFlags[i]) >= 0.5;
-    if (!posArm && bFields[i] !== null && lShells[i] !== null) {
-      posArm = bFields[i] <= 27.5 && lShells[i] <= 1.75;
+    const nf = nasaFlags[i];
+    let posArm = false;
+    if (nf !== null && nf !== undefined) {
+      posArm = Number(nf) >= 0.5;
+    } else if (bFields[i] !== null && bFields[i] !== undefined && lShells[i] !== null && lShells[i] !== undefined) {
+      const rawB = Number(bFields[i]);
+      const bUt = rawB > B_FIELD_NT_DETECT_THRESHOLD ? rawB / 1000.0 : rawB;
+      posArm = bUt < NASA_STRICT_B_UT && Number(lShells[i]) < NASA_L_SHELL_MAX;
     }
     const mbOn = mbMask[i];
 
@@ -429,7 +649,15 @@ function computePassSampleDts(times) {
   return dts;
 }
 
-function evaluateRule(groupedPasses, rule, durationDays, nBoot, seed) {
+function evaluateRule(groupedPasses, rule, observedDays, scoringConfig, nBoot, seed) {
+  const cfg = scoringConfig || {
+    score_mode: "probability",
+    enter_threshold: DEFAULT_HYSTERESIS_ENTER,
+    exit_threshold: DEFAULT_HYSTERESIS_EXIT,
+    merge_threshold: DEFAULT_MERGE_THRESHOLD,
+    merge_gap_min: DEFAULT_MERGE_GAP_MIN,
+    min_duration_min: DEFAULT_MIN_DURATION_MIN,
+  };
   const detectorKeys = ["nasa_flag", "model_a", "model_b", "hybrid"];
   const detectorLabels = {
     nasa_flag: "NASA Flag",
@@ -458,10 +686,10 @@ function evaluateRule(groupedPasses, rule, durationDays, nBoot, seed) {
     const mbArr = rows.map((r) => r.model_b);
     const humanArr = rows.map((r) => r.human_label);
 
-    const humanEvents = segmentSignal(times, humanArr, rule, true);
-    const nasaEvents = segmentSignal(times, nasaArr, rule, true);
-    const maEvents = segmentSignal(times, maArr, rule, false);
-    const mbEvents = segmentSignal(times, mbArr, rule, false);
+    const humanEvents = segmentSignal(times, humanArr, rule, true, cfg);
+    const nasaEvents = segmentSignal(times, nasaArr, rule, true, cfg);
+    const maEvents = segmentSignal(times, maArr, rule, false, cfg);
+    const mbEvents = segmentSignal(times, mbArr, rule, false, cfg);
     const hybridRes = runHybridArmAndConfirm(times, nasaArr, bFields, lShells, mbEvents);
     const hybridEvents = hybridRes.events;
 
@@ -479,8 +707,37 @@ function evaluateRule(groupedPasses, rule, durationDays, nBoot, seed) {
     }
 
     const hMask = eventsToMask(times, humanEvents);
+    const maMask = eventsToMask(times, maEvents);
+    const mbMask = eventsToMask(times, mbEvents);
     for (let i = 0; i < times.length; i += 1) {
       if (hMask[i]) humanDose += fluxes[i] * dts[i];
+    }
+
+    // Per-pass NASA box diagnostics & off-box high-flux sample tracking
+    let strictBoxSamples = 0;
+    let tolerantBoxSamples = 0;
+    let saaAutoSamples = 0;
+    let offBoxHumanSamples = 0;
+    let offBoxHighFluxSamples = 0;
+    let hasBlSamples = false;
+
+    for (let i = 0; i < times.length; i += 1) {
+      const bv = bFields[i];
+      const lv = lShells[i];
+      if (bv === null || bv === undefined || lv === null || lv === undefined) continue;
+      hasBlSamples = true;
+      const inStrict = bv < NASA_STRICT_B_UT && lv < NASA_L_SHELL_MAX;
+      const inTol = bv < NASA_TOLERANT_B_UT && lv < NASA_L_SHELL_MAX;
+      if (inStrict) strictBoxSamples += 1;
+      if (inTol) {
+        tolerantBoxSamples += 1;
+        if (fluxes[i] > SAA_AUTO_FLUX_THRESHOLD) saaAutoSamples += 1;
+      } else {
+        if (hMask[i]) offBoxHumanSamples += 1;
+        if (fluxes[i] > SAA_AUTO_FLUX_THRESHOLD && (hMask[i] || maMask[i] || mbMask[i])) {
+          offBoxHighFluxSamples += 1;
+        }
+      }
     }
 
     const perDetMatch = {};
@@ -503,6 +760,13 @@ function evaluateRule(groupedPasses, rule, durationDays, nBoot, seed) {
       (mbEvents.length > 0 ? 1 : 0);
     const peakFlux = fluxes.length ? Math.max(...fluxes) : 0;
     let discrepancyItem = null;
+
+    const isOffBoxHighFlux =
+      hasBlSamples &&
+      ((nasaEvents.length === 0 &&
+        (humanEvents.length > 0 || maEvents.length > 0 || mbEvents.length > 0) &&
+        offBoxHighFluxSamples >= 3) ||
+        (tolerantBoxSamples === 0 && peakFlux > 1.0 && offBoxHighFluxSamples >= 2));
 
     if (autoCount === 3 && humanEvents.length === 0) {
       discrepancyItem = {
@@ -538,7 +802,21 @@ function evaluateRule(groupedPasses, rule, durationDays, nBoot, seed) {
           detail: `Human boundary and Model B / Hybrid boundary diverge strongly (Model B exit delta ${maxExitDiv.toFixed(1)} min, Hybrid exit delta ${(hyM.exit_lags.length ? Math.abs(hyM.exit_lags[0]) : 0).toFixed(1)} min). Inspect flux shoulder before freezing training labels.`,
         };
       }
+    }
+
+    if (!discrepancyItem && isOffBoxHighFlux) {
+      discrepancyItem = {
+        pass_id: passId,
+        code: "OFF_BOX_HIGH_FLUX",
+        severity: "medium",
+        priority: 2,
+        detectors_active: autoCount,
+        peak_flux: round3(peakFlux),
+        summary: `Off-Box High-Flux Pass (${offBoxHighFluxSamples} samples outside L<3, B<23,230 nT)`,
+        detail: `High radiation flux (peak ${peakFlux.toFixed(2)} > ${SAA_AUTO_FLUX_THRESHOLD}) occurred outside the 1% tolerant NASA SAA box (B < ${NASA_TOLERANT_B_UT.toFixed(2)} uT / 23,230 nT, L < ${NASA_L_SHELL_MAX.toFixed(1)}). Review for outer-belt, polar-horn, or solar particle activity.`,
+      };
     } else if (
+      !discrepancyItem &&
       nasaEvents.length > 0 &&
       maEvents.length === 0 &&
       mbEvents.length === 0 &&
@@ -562,8 +840,8 @@ function evaluateRule(groupedPasses, rule, durationDays, nBoot, seed) {
       discrepancies.push(discrepancyItem);
     }
 
-    const validBs = bFields.filter((b) => b !== null);
-    const validLs = lShells.filter((l) => l !== null);
+    const validBs = bFields.filter((b) => b !== null && b !== undefined);
+    const validLs = lShells.filter((l) => l !== null && l !== undefined);
 
     passSummaries.push({
       pass_id: passId,
@@ -573,6 +851,11 @@ function evaluateRule(groupedPasses, rule, durationDays, nBoot, seed) {
       min_b_field: validBs.length ? round3(Math.min(...validBs)) : null,
       min_l_shell: validLs.length ? round3(Math.min(...validLs)) : null,
       has_human_saa: humanEvents.length > 0,
+      strict_box_samples: strictBoxSamples,
+      tolerant_box_samples: tolerantBoxSamples,
+      saa_auto_samples: saaAutoSamples,
+      off_box_human_samples: offBoxHumanSamples,
+      off_box_high_flux_samples: offBoxHighFluxSamples,
       events: eventsByDet,
       hybrid_disarmed_arms: hybridRes.disarmed_arms,
       metrics: {
@@ -623,7 +906,7 @@ function evaluateRule(groupedPasses, rule, durationDays, nBoot, seed) {
     const exitMean = xLags.length
       ? xLags.reduce((acc, v) => acc + v, 0) / xLags.length
       : null;
-    const faPerDay = fpSum / Math.max(durationDays, 1 / 24);
+    const faPerDay = fpSum / Math.max(observedDays, 1 / 24);
     const dosePct = totalDose > 0 ? (100 * detectorDose[det]) / totalDose : 0;
 
     scoreboard[det] = {
@@ -669,14 +952,16 @@ function evaluateRule(groupedPasses, rule, durationDays, nBoot, seed) {
     parameters:
       rule === "hysteresis"
         ? {
-            enter_threshold: DEFAULT_HYSTERESIS_ENTER,
-            exit_threshold: DEFAULT_HYSTERESIS_EXIT,
-            min_duration_min: DEFAULT_MIN_DURATION_MIN,
+            score_mode: cfg.score_mode,
+            enter_threshold: round4(cfg.enter_threshold),
+            exit_threshold: round4(cfg.exit_threshold),
+            min_duration_min: round4(cfg.min_duration_min),
           }
         : {
-            threshold: DEFAULT_MERGE_THRESHOLD,
-            merge_gap_min: DEFAULT_MERGE_GAP_MIN,
-            min_duration_min: DEFAULT_MIN_DURATION_MIN,
+            score_mode: cfg.score_mode,
+            threshold: round4(cfg.merge_threshold),
+            merge_gap_min: round4(cfg.merge_gap_min),
+            min_duration_min: round4(cfg.min_duration_min),
           },
     scoreboard,
     human_saa_dose_fraction_pct: round3(totalDose > 0 ? (100 * humanDose) / totalDose : 0),
@@ -693,26 +978,39 @@ export function evaluateLeoRows(rows, options = {}) {
     options.note ||
     `Computed locally in browser from ${rows.length} samples (pass-level bootstrap=${bootstrapResamples}, seed=${seed}; no server upload).`;
 
+  const { rows: normRows, bFieldUnit, normalizedFromNt } = normalizeBFieldRows(rows);
+  const scoringConfig = resolveScoringConfig(normRows, options);
+
   const groupedMap = new Map();
-  for (const row of rows) {
+  for (const row of normRows) {
     const pid = String(row.pass_id);
     if (!groupedMap.has(pid)) groupedMap.set(pid, []);
     groupedMap.get(pid).push({ ...row });
   }
   const groupedPasses = Array.from(groupedMap.entries());
 
-  let minT = Infinity;
-  let maxT = -Infinity;
-  for (const r of rows) {
-    if (r.time_min < minT) minT = r.time_min;
-    if (r.time_min > maxT) maxT = r.time_min;
-  }
-  const durationMin = Math.max(maxT - minT, 1.0);
+  const { durationMin, observedMin, outageGapCount } = computeObservedDurationMin(normRows);
   const durationDays = Math.max(durationMin / 1440.0, 1.0 / 24.0);
+  const observedDays = Math.max(observedMin / 1440.0, 1.0 / 24.0);
+  const nasaBoxDiagnostics = computeNasaBoxDiagnostics(normRows);
 
   const rules = {
-    hysteresis: evaluateRule(groupedPasses, "hysteresis", durationDays, bootstrapResamples, seed),
-    merge: evaluateRule(groupedPasses, "merge", durationDays, bootstrapResamples, seed),
+    hysteresis: evaluateRule(
+      groupedPasses,
+      "hysteresis",
+      observedDays,
+      scoringConfig,
+      bootstrapResamples,
+      seed
+    ),
+    merge: evaluateRule(
+      groupedPasses,
+      "merge",
+      observedDays,
+      scoringConfig,
+      bootstrapResamples,
+      seed
+    ),
   };
 
   const passTraces = {};
@@ -732,12 +1030,21 @@ export function evaluateLeoRows(rows, options = {}) {
   const isIllustrativeDemo = Boolean(options.isIllustrativeDemo);
 
   return {
-    schema_version: "1.0.0",
+    schema_version: "1.1.0",
     summary: {
-      total_samples: rows.length,
+      total_samples: normRows.length,
       total_passes: groupedPasses.length,
       duration_min: round3(durationMin),
       duration_days: round4(durationDays),
+      observed_min: round3(observedMin),
+      observed_days: round4(observedDays),
+      outage_gap_count: outageGapCount,
+      score_mode: scoringConfig.score_mode,
+      detected_score_mode: scoringConfig.detected_score_mode,
+      score_range: [scoringConfig.score_min, scoringConfig.score_max],
+      b_field_unit: bFieldUnit,
+      b_field_normalized_to_ut: normalizedFromNt,
+      nasa_box_diagnostics: nasaBoxDiagnostics,
       bootstrap_resamples: bootstrapResamples,
       seed,
     },
@@ -818,8 +1125,14 @@ function toNumOrNull(val) {
   return Number.isFinite(n) ? n : null;
 }
 
-export function evaluateLeoCsvText(csvText, options = {}) {
-  const filename = options.filename || "leo_passes.csv";
+function parseTimestampMs(rawTs) {
+  const s = String(rawTs || "").trim();
+  if (!s) return NaN;
+  const iso = s.replace(/^(\d{4}-\d{2}-\d{2})\s+/, "$1T");
+  return Date.parse(iso);
+}
+
+export function parseLeoCsvText(csvText, filename = "leo_passes.csv") {
   const { headers, rows: rawDicts } = parseDelimitedText(csvText, filename);
   const hMap = new Map(headers.map((h) => [h.toLowerCase(), h]));
   const pick = (...cands) => cands.map((c) => hMap.get(c)).find(Boolean) || null;
@@ -827,12 +1140,20 @@ export function evaluateLeoCsvText(csvText, options = {}) {
   const timeCol = pick("time_min", "elapsed_min", "t_min", "minutes");
   const tsCol = pick("timestamp_utc", "timestamp", "time_utc", "utc");
   const fluxCol = pick("flux", "dose_rate", "count_rate", "proton_flux", "rate");
-  const bCol = pick("b_field", "b_ut", "b_mag", "b");
+  const bCol = pick("b_field", "b_ut", "b_nt", "b_mag", "b");
   const lCol = pick("l_shell", "l_mcilwain", "l");
   const nasaCol = pick("nasa_flag", "nasa_saa", "ephemeris_flag", "saa_flag");
-  const maCol = pick("model_a", "model_a_score", "sensor_model");
-  const mbCol = pick("model_b", "model_b_score", "sensor_bl_model");
-  const humanCol = pick("human_label", "human_saa", "ground_truth", "label");
+  const maCol = pick("model_a", "model_a_score", "sensor_model", "ocsvm_a", "svm_a");
+  const mbCol = pick("model_b", "model_b_score", "sensor_bl_model", "ocsvm_b", "svm_b");
+  const humanCol = pick(
+    "human_label",
+    "human_saa",
+    "martins_marks",
+    "martin_label",
+    "ground_truth",
+    "label",
+    "saa"
+  );
   const passCol = pick("pass_id", "orbit_id", "pass", "orbit");
 
   if (!timeCol && !tsCol) {
@@ -847,7 +1168,7 @@ export function evaluateLeoCsvText(csvText, options = {}) {
   for (const r of rawDicts) {
     let tVal = timeCol ? toNumOrNull(r[timeCol]) : null;
     if (tVal === null && tsCol && r[tsCol]) {
-      const ms = Date.parse(r[tsCol]);
+      const ms = parseTimestampMs(r[tsCol]);
       if (Number.isFinite(ms)) {
         if (originMs === null) originMs = ms;
         tVal = (ms - originMs) / 60000;
@@ -880,6 +1201,13 @@ export function evaluateLeoCsvText(csvText, options = {}) {
   const p95 = percentile(sortedFlux, 95);
   const span = Math.max(p95 - p25, 1e-6);
 
+  // Detect nT vs uT for fallback B/L classification (retain raw b_field so evaluateLeoRows records source units)
+  let maxB = -Infinity;
+  for (const r of parsed) {
+    if (r.b_field !== null && r.b_field > maxB) maxB = r.b_field;
+  }
+  const bScale = maxB > B_FIELD_NT_DETECT_THRESHOLD ? 1000.0 : 1.0;
+
   const hasExplicitPass = parsed.some((r) => Boolean(r.pass_id));
   let autoPassIdx = 1;
   const t0 = parsed[0].time_min;
@@ -901,23 +1229,27 @@ export function evaluateLeoCsvText(csvText, options = {}) {
       row.pass_id = i > 0 ? parsed[i - 1].pass_id : "PASS_01";
     }
 
+    const bUt = row.b_field !== null ? row.b_field / bScale : null;
+    const inStrictBox =
+      bUt !== null &&
+      row.l_shell !== null &&
+      bUt < NASA_STRICT_B_UT &&
+      row.l_shell < NASA_L_SHELL_MAX;
+    const inTolBox =
+      bUt !== null &&
+      row.l_shell !== null &&
+      bUt < NASA_TOLERANT_B_UT &&
+      row.l_shell < NASA_L_SHELL_MAX;
+
     const normFlux = Math.max(0, Math.min(1, (row.flux - p25) / span));
     if (row.nasa_flag === null) {
-      row.nasa_flag =
-        row.b_field !== null && row.l_shell !== null && row.b_field <= 28.0 && row.l_shell <= 1.85
-          ? 1.0
-          : 0.0;
+      row.nasa_flag = inStrictBox ? 1.0 : 0.0;
     }
     if (row.model_a === null) {
       row.model_a = round4(normFlux);
     }
     if (row.model_b === null) {
-      const blBoost =
-        row.b_field !== null && row.l_shell !== null && row.b_field <= 28.0 && row.l_shell <= 1.85
-          ? 0.15
-          : row.b_field !== null && row.b_field > 33.0
-            ? -0.1
-            : 0.0;
+      const blBoost = inTolBox ? 0.15 : bUt !== null && bUt > 33.0 ? -0.1 : 0.0;
       row.model_b = round4(Math.max(0, Math.min(1, normFlux + blBoost)));
     }
     if (row.human_label === null) {
@@ -925,13 +1257,48 @@ export function evaluateLeoCsvText(csvText, options = {}) {
     }
   }
 
+  return parsed;
+}
+
+export function evaluateLeoCsvText(csvText, options = {}) {
+  const filename = options.filename || "leo_passes.csv";
+  const parsed = parseLeoCsvText(csvText, filename);
+
   return evaluateLeoRows(parsed, {
     datasetLabel: options.datasetLabel || filename.replace(/\.(csv|tsv|txt)$/i, ""),
     note: options.note,
     bootstrapResamples: options.bootstrapResamples ?? DEFAULT_BOOTSTRAP_RESAMPLES,
     seed: options.seed ?? DEFAULT_SEED,
     isIllustrativeDemo: Boolean(options.isIllustrativeDemo),
+    scoreMode: options.scoreMode,
+    hysteresisEnter: options.hysteresisEnter,
+    hysteresisExit: options.hysteresisExit,
+    mergeThreshold: options.mergeThreshold,
+    mergeGapMin: options.mergeGapMin,
+    minDurationMin: options.minDurationMin,
   });
+}
+
+export function extractRowsFromEvalPayload(payload) {
+  if (!payload || !payload.pass_traces) return [];
+  const rows = [];
+  for (const [passId, trace] of Object.entries(payload.pass_traces)) {
+    for (const pt of trace || []) {
+      rows.push({
+        pass_id: passId,
+        time_min: pt.time_min,
+        flux: pt.flux,
+        b_field: pt.b_field ?? null,
+        l_shell: pt.l_shell ?? null,
+        nasa_flag: pt.nasa_flag ?? 0,
+        model_a: pt.model_a ?? 0,
+        model_b: pt.model_b ?? 0,
+        human_label: pt.human_label ?? 0,
+      });
+    }
+  }
+  rows.sort((a, b) => a.time_min - b.time_min);
+  return rows;
 }
 
 export function validateLeoEvalJson(payload, sourceName = "leo_eval.json") {
@@ -1197,7 +1564,7 @@ export function generateLeoSvgSnapshot(dataset, options = {}) {
   const tStart = trace.length ? trace[0].time_min : 0;
   const tEnd = trace.length ? trace[trace.length - 1].time_min : 20;
   const tSpan = Math.max(tEnd - tStart, 1);
-  const maxFlux = Math.max(10, ...trace.map((pt) => pt.flux)) * 1.12;
+  const maxFlux = Math.max(1.0, ...trace.map((pt) => pt.flux)) * 1.12;
 
   const mapX = (t) => plotX + ((t - tStart) / tSpan) * plotW;
   const mapY = (f) => plotY + plotH - (f / maxFlux) * plotH;
@@ -1290,6 +1657,15 @@ export function generateLeoSvgSnapshot(dataset, options = {}) {
     })
     .join("\n    ");
 
+  const scoreModeLabel =
+    (ruleData.parameters?.score_mode || dataset.summary?.score_mode) === "signed"
+      ? "Signed SVM"
+      : "[0,1] Prob";
+  const thrSummary =
+    ruleKey === "hysteresis"
+      ? `${scoreModeLabel} (enter ${Number(ruleData.parameters?.enter_threshold ?? 0.65).toFixed(2)}, exit ${Number(ruleData.parameters?.exit_threshold ?? 0.35).toFixed(2)})`
+      : `${scoreModeLabel} (thr ${Number(ruleData.parameters?.threshold ?? 0.5).toFixed(2)}, gap ${Number(ruleData.parameters?.merge_gap_min ?? 2.0).toFixed(1)}m)`;
+
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="LEO Dosimetry SAA/GCR Pass ${escapeXml(passSummary.pass_id)}">
   <title>LEO Dosimetry · ${escapeXml(passSummary.pass_id)} (${ruleKey})</title>
@@ -1297,7 +1673,7 @@ export function generateLeoSvgSnapshot(dataset, options = {}) {
   <rect x="18" y="18" width="${width - 36}" height="${height - 36}" fill="#0d1424" stroke="#1e293b" stroke-width="1.2" rx="12" />
 
   <text x="38" y="52" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="750">LEO Dosimetry · SAA/GCR Pass-Audit (${escapeXml(passSummary.pass_id)} · ${ruleKey.toUpperCase()})</text>
-  <text x="38" y="73" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">${escapeXml(dataset.provenance.dataset_label)}</text>
+  <text x="38" y="73" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">${escapeXml(dataset.provenance.dataset_label)} · ${escapeXml(thrSummary)}</text>
 
   <rect x="646" y="32" width="438" height="28" rx="14" fill="${badgeFill}" stroke="${badgeStroke}" stroke-width="1" />
   <text x="865" y="50" fill="${badgeTextColor}" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="650" text-anchor="middle">${badgeText}</text>

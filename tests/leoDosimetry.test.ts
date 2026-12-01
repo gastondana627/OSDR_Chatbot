@@ -276,6 +276,153 @@ function runLeoDosimetryTests() {
     console.log("  ✔ System prompts briefed on /leo-dosimetry with strict anti-fabrication guardrails");
   }
 
+  // 6. v1.1 Raw Signed One-Class SVM Mode, nT B-Field Scaling, Off-Box Flagging & SPACEDOS Parity
+  console.log("\nTest 6: v1.1 Raw Signed SVM Mode, nT B-Field Scaling, Off-Box Flagging & Python Parity");
+  {
+    const signedRows: string[] = [
+      "pass_id,timestamp_utc,flux,b_field,l_shell,nasa_flag,model_a,model_b,human_label",
+    ];
+    for (let i = 0; i < 30; i += 1) {
+      const mm = String(i).padStart(2, "0");
+      const inHum = i >= 10 && i <= 18;
+      const inNasa = i >= 8 && i <= 23;
+      const inMl = i >= 11 && i <= 18;
+      signedRows.push(
+        `PASS_01,2020-11-04T00:${mm}:00Z,${inHum ? 12.5 : 0.14},${inNasa ? 20500 : 36000},${inNasa ? 1.45 : 3.8},${inNasa ? 1 : 0},${inMl ? 1.95 : -1.35},${inMl ? 2.15 : -1.4},${inHum ? 1 : 0}`
+      );
+    }
+    // PASS_02: quiet pass with +0.09 noise spike (suppressed by Hysteresis +0.20/-0.10, caught by Merge 0.0)
+    for (let i = 0; i < 30; i += 1) {
+      const mm = String(i).padStart(2, "0");
+      const bump = i >= 12 && i <= 15;
+      signedRows.push(
+        `PASS_02,2020-11-04T02:${mm}:00Z,0.16,38500,3.9,0,${bump ? 0.08 : -1.45},${bump ? 0.09 : -1.5},0`
+      );
+    }
+    // PASS_03 (after 3-day telemetry gap): off-box high-flux event outside tolerant NASA box (34,000 nT, L=4.2)
+    for (let i = 0; i < 20; i += 1) {
+      const mm = String(i).padStart(2, "0");
+      const spike = i >= 6 && i <= 12;
+      signedRows.push(
+        `PASS_03,2020-11-07T08:${mm}:00Z,${spike ? 11.2 : 0.14},34000,4.2,0,${spike ? 1.6 : -1.2},${spike ? 1.7 : -1.3},${spike ? 1 : 0}`
+      );
+    }
+    const signedCsv = `${signedRows.join("\n")}\n`;
+
+    const jsSigned = evaluateLeoCsvText(signedCsv, {
+      filename: "signed_svm_test.csv",
+      bootstrapResamples: 400,
+      seed: 42,
+    });
+    assert.strictEqual(jsSigned.schema_version, "1.1.0");
+    assert.strictEqual(jsSigned.summary.score_mode, "signed");
+    assert.strictEqual(jsSigned.summary.detected_score_mode, "signed");
+    assert.strictEqual(jsSigned.summary.b_field_unit, "nT");
+    assert.strictEqual(jsSigned.summary.b_field_normalized_to_ut, true);
+    assert.strictEqual(jsSigned.summary.outage_gap_count, 1);
+    assert.strictEqual(jsSigned.summary.nasa_box_diagnostics.nasa_flag_strict_agreement_pct, 100);
+    assert.strictEqual(jsSigned.rules.hysteresis.parameters.enter_threshold, 0.2);
+    assert.strictEqual(jsSigned.rules.hysteresis.parameters.exit_threshold, -0.1);
+    assert.strictEqual(jsSigned.rules.merge.parameters.threshold, 0);
+
+    // Hysteresis suppresses +0.09 noise bump while Merge flags it as 1 FP
+    assert.strictEqual(jsSigned.rules.hysteresis.scoreboard.hybrid.fp, 0);
+    assert.strictEqual(jsSigned.rules.merge.scoreboard.hybrid.fp, 1);
+    // PASS_03 flagged as OFF_BOX_HIGH_FLUX
+    assert.ok(
+      jsSigned.rules.hysteresis.discrepancies.some(
+        (d: any) => d.pass_id === "PASS_03" && d.code === "OFF_BOX_HIGH_FLUX"
+      ),
+      "Off-box high-flux pass must be flagged as OFF_BOX_HIGH_FLUX"
+    );
+
+    // Custom threshold overrides work in JS
+    const jsCustom = evaluateLeoCsvText(signedCsv, {
+      filename: "signed_svm_test.csv",
+      scoreMode: "signed",
+      hysteresisEnter: 0.05,
+      hysteresisExit: -0.05,
+      mergeThreshold: 0.25,
+      bootstrapResamples: 200,
+      seed: 42,
+    });
+    assert.strictEqual(jsCustom.rules.hysteresis.scoreboard.hybrid.fp, 1);
+    assert.strictEqual(jsCustom.rules.merge.scoreboard.hybrid.fp, 0);
+
+    // Raw SPACEDOS space-separated UTC + SAA label compatibility
+    const spLines = ["UTC,ddsi,flux,SAA"];
+    for (let i = 0; i < 20; i += 1) {
+      const mm = String(i).padStart(2, "0");
+      const saa = i >= 6 && i <= 12 ? 1 : 0;
+      spLines.push(`2020-11-04 00:${mm}:05.123456+00:00,0.01,${saa ? 9.2 : 0.12},${saa}`);
+    }
+    const jsSpacedos = evaluateLeoCsvText(`${spLines.join("\n")}\n`, {
+      filename: "SPACEDOS_ISS2020_slice.csv",
+      bootstrapResamples: 50,
+      seed: 42,
+    });
+    assert.strictEqual(jsSpacedos.summary.total_samples, 20);
+    assert.strictEqual(jsSpacedos.rules.hysteresis.passes[0].has_human_saa, true);
+
+    // Verify exact Python <-> JS parity on the signed + nT + off-box CSV
+    const venvPy = path.join(process.cwd(), ".venv/bin/python");
+    const pyBin = fs.existsSync(venvPy) ? venvPy : "python3";
+    const pyCheck = spawnSync(pyBin, ["-c", "import numpy"], { stdio: "ignore" });
+    if (pyCheck.status === 0 || process.env.REQUIRE_PYTHON_PARITY === "true") {
+      const tmpCsv = path.join(process.cwd(), ".tmp_signed_parity.csv");
+      fs.writeFileSync(tmpCsv, signedCsv, "utf-8");
+      try {
+        const pyOut = execFileSync(
+          pyBin,
+          [
+            path.join(process.cwd(), "scripts/leo_saa_eval.py"),
+            "--input",
+            tmpCsv,
+            "--bootstrap",
+            "400",
+            "--seed",
+            "42",
+          ],
+          { encoding: "utf-8" }
+        );
+        const pySigned = JSON.parse(pyOut);
+        assert.strictEqual(pySigned.summary.score_mode, jsSigned.summary.score_mode);
+        assert.strictEqual(pySigned.summary.b_field_unit, jsSigned.summary.b_field_unit);
+        assert.strictEqual(pySigned.summary.outage_gap_count, jsSigned.summary.outage_gap_count);
+        assert.strictEqual(
+          pySigned.summary.nasa_box_diagnostics.nasa_flag_strict_agreement_pct,
+          jsSigned.summary.nasa_box_diagnostics.nasa_flag_strict_agreement_pct
+        );
+        for (const rule of ["hysteresis", "merge"]) {
+          for (const det of ["nasa_flag", "model_a", "model_b", "hybrid"]) {
+            const p = pySigned.rules[rule].scoreboard[det];
+            const j = jsSigned.rules[rule].scoreboard[det];
+            assert.strictEqual(p.tp, j.tp, `signed ${rule}.${det} TP mismatch`);
+            assert.strictEqual(p.fp, j.fp, `signed ${rule}.${det} FP mismatch`);
+            assert.strictEqual(p.fn, j.fn, `signed ${rule}.${det} FN mismatch`);
+            assert.ok(Math.abs(p.f1 - j.f1) < 1e-4, `signed ${rule}.${det} F1 mismatch`);
+            assert.ok(
+              Math.abs((p.entry_lead_lag_min ?? 0) - (j.entry_lead_lag_min ?? 0)) < 1e-3,
+              `signed ${rule}.${det} entry lag mismatch`
+            );
+            assert.ok(
+              Math.abs((p.exit_lag_min ?? 0) - (j.exit_lag_min ?? 0)) < 1e-3,
+              `signed ${rule}.${det} exit lag mismatch`
+            );
+          }
+          assert.deepStrictEqual(
+            pySigned.rules[rule].discrepancies.map((d: any) => `${d.pass_id}:${d.code}`),
+            jsSigned.rules[rule].discrepancies.map((d: any) => `${d.pass_id}:${d.code}`),
+            `signed ${rule} discrepancies mismatch`
+          );
+        }
+      } finally {
+        if (fs.existsSync(tmpCsv)) fs.unlinkSync(tmpCsv);
+      }
+    }
+    console.log("  ✔ v1.1 signed SVM auto-detection, nT normalization, OFF_BOX_HIGH_FLUX, SPACEDOS UTC & Python parity verified");
+  }
+
   console.log("\n============================================================");
   console.log("🎉 ALL LEO DOSIMETRY SAA/GCR PASS-AUDIT TESTS PASSED!");
   console.log("============================================================\n");

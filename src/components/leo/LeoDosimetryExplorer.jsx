@@ -8,16 +8,21 @@ import {
   FileSpreadsheet,
   Info,
   Layers,
+  RotateCcw,
   ShieldAlert,
+  SlidersHorizontal,
   Sparkles,
   Upload,
 } from "lucide-react";
 import {
   DETECTOR_COLORS,
   buildLeoDemoDataset,
-  evaluateLeoCsvText,
+  evaluateLeoRows,
+  extractRowsFromEvalPayload,
+  generateIllustrativeLeoDemoRows,
   generateLeoSvgSnapshot,
   getLeoProvenanceBadgeText,
+  parseLeoCsvText,
   serializeDemoRowsToCsv,
   serializeDiscrepanciesToCsv,
   validateLeoEvalJson,
@@ -40,6 +45,22 @@ function fmtSignedMin(val) {
   return `${sign}${val.toFixed(2)}m`;
 }
 
+function fmtSignedScore(val, isSigned) {
+  if (val === null || val === undefined || !Number.isFinite(val)) return "N/A";
+  if (isSigned) {
+    const sign = val > 0 ? "+" : "";
+    return `${sign}${val.toFixed(2)}`;
+  }
+  return val.toFixed(2);
+}
+
+const DEFAULT_THRESHOLD_OVERRIDES = {
+  scoreMode: "auto",
+  hysteresisEnter: "",
+  hysteresisExit: "",
+  mergeThreshold: "",
+};
+
 const LAYER_CONFIG = [
   { key: "human", label: "Human Labels", short: "Human", color: DETECTOR_COLORS.human },
   { key: "hybrid", label: "Hybrid Arm & Confirm", short: "Hybrid", color: DETECTOR_COLORS.hybrid },
@@ -52,9 +73,25 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
   const fileInputId = useId();
   const passSelectId = useId();
   const scrubberId = useId();
+  const scoreModeId = useId();
+  const enterThrId = useId();
+  const exitThrId = useId();
+  const mergeThrId = useId();
+  const demoRows = useMemo(() => generateIllustrativeLeoDemoRows(), []);
   const demoDataset = useMemo(() => buildLeoDemoDataset(), []);
 
+  const [baseDataset, setBaseDataset] = useState(demoDataset);
   const [dataset, setDataset] = useState(demoDataset);
+  const [sourceRows, setSourceRows] = useState(demoRows);
+  const [sourceMeta, setSourceMeta] = useState(() => ({
+    datasetLabel: demoDataset.provenance?.dataset_label,
+    note: demoDataset.provenance?.note,
+    method: demoDataset.provenance?.method,
+    isIllustrativeDemo: true,
+    bootstrapResamples: 1000,
+    seed: 42,
+  }));
+  const [thresholdOverrides, setThresholdOverrides] = useState(DEFAULT_THRESHOLD_OVERRIDES);
   const [rule, setRule] = useState("hysteresis");
   const [selectedPassId, setSelectedPassId] = useState(
     () => demoDataset.rules.hysteresis.passes[0]?.pass_id || "PASS_01"
@@ -68,7 +105,19 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
   const [statusAnnouncement, setStatusAnnouncement] = useState("");
   const scrubberRef = useRef(null);
 
+  const isCustomThresholds =
+    thresholdOverrides.scoreMode !== "auto" ||
+    thresholdOverrides.hysteresisEnter !== "" ||
+    thresholdOverrides.hysteresisExit !== "" ||
+    thresholdOverrides.mergeThreshold !== "";
+
   const ruleData = dataset.rules[rule] || dataset.rules.hysteresis;
+  const activeScoreMode =
+    ruleData.parameters?.score_mode || dataset.summary?.score_mode || "probability";
+  const detectedScoreMode = dataset.summary?.detected_score_mode || activeScoreMode;
+  const isSignedMode = activeScoreMode === "signed";
+  const nasaBoxDiag = dataset.summary?.nasa_box_diagnostics || null;
+
   const activePass = useMemo(
     () =>
       ruleData.passes.find((p) => p.pass_id === selectedPassId) ||
@@ -83,6 +132,65 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
 
   const clampedScrubIdx = Math.min(Math.max(0, scrubIdx), Math.max(0, trace.length - 1));
   const activeSample = trace[clampedScrubIdx] || null;
+
+  const parseOptionalNumber = (raw) => {
+    const s = String(raw ?? "").trim();
+    if (!s || s === "-" || s === "." || s === "-." || s === "+") return undefined;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : undefined;
+  };
+
+  const reevaluateWithThresholds = (nextOverrides) => {
+    setThresholdOverrides(nextOverrides);
+    const hasCustom =
+      nextOverrides.scoreMode !== "auto" ||
+      nextOverrides.hysteresisEnter !== "" ||
+      nextOverrides.hysteresisExit !== "" ||
+      nextOverrides.mergeThreshold !== "";
+
+    if (!hasCustom) {
+      setDataset(baseDataset);
+      setStatusAnnouncement("Restored auto-detected score mode and default thresholds.");
+      return;
+    }
+
+    if (!sourceRows || sourceRows.length === 0) return;
+
+    const enterVal = parseOptionalNumber(nextOverrides.hysteresisEnter);
+    const exitVal = parseOptionalNumber(nextOverrides.hysteresisExit);
+    const mergeVal = parseOptionalNumber(nextOverrides.mergeThreshold);
+
+    // Wait to re-evaluate if the user is mid-typing a sign or decimal point
+    if (
+      (nextOverrides.hysteresisEnter !== "" && enterVal === undefined) ||
+      (nextOverrides.hysteresisExit !== "" && exitVal === undefined) ||
+      (nextOverrides.mergeThreshold !== "" && mergeVal === undefined)
+    ) {
+      return;
+    }
+
+    const updated = evaluateLeoRows(sourceRows, {
+      datasetLabel: sourceMeta.datasetLabel,
+      note: sourceMeta.note,
+      method: sourceMeta.isIllustrativeDemo
+        ? sourceMeta.method
+        : "Pass-level SAA/GCR Eval · Merge & Hysteresis · Hybrid Arm-and-Confirm · Bootstrap 95% CI (local browser JS)",
+      bootstrapResamples: sourceMeta.bootstrapResamples ?? 1000,
+      seed: sourceMeta.seed ?? 42,
+      isIllustrativeDemo: Boolean(sourceMeta.isIllustrativeDemo),
+      scoreMode: nextOverrides.scoreMode,
+      hysteresisEnter: enterVal,
+      hysteresisExit: exitVal,
+      mergeThreshold: mergeVal,
+    });
+    setDataset(updated);
+    const params = updated.rules[rule]?.parameters || {};
+    setStatusAnnouncement(
+      rule === "hysteresis"
+        ? `Updated ${updated.summary.score_mode} thresholds: enter ${params.enter_threshold}, exit ${params.exit_threshold}.`
+        : `Updated ${updated.summary.score_mode} merge threshold: ${params.threshold}.`
+    );
+  };
 
   useEffect(() => {
     const prevTitle = document.title;
@@ -148,23 +256,50 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
       const text = await file.text();
       const lower = file.name.toLowerCase();
       let parsed;
+      let nextRows;
       if (lower.endsWith(".json") || text.trim().startsWith("{")) {
         parsed = validateLeoEvalJson(JSON.parse(text), file.name);
+        nextRows = extractRowsFromEvalPayload(parsed);
       } else {
-        parsed = evaluateLeoCsvText(text, {
-          filename: file.name,
+        nextRows = parseLeoCsvText(text, file.name);
+        parsed = evaluateLeoRows(nextRows, {
+          datasetLabel: file.name.replace(/\.(csv|tsv|txt)$/i, ""),
           bootstrapResamples: 1000,
           seed: 42,
         });
       }
+      setBaseDataset(parsed);
       setDataset(parsed);
-      const firstPid = parsed.rules[rule]?.passes?.[0]?.pass_id || parsed.rules.hysteresis.passes[0]?.pass_id;
+      setSourceRows(nextRows);
+      setSourceMeta({
+        datasetLabel: parsed.provenance?.dataset_label || file.name,
+        note: parsed.provenance?.note,
+        method: parsed.provenance?.method,
+        isIllustrativeDemo: Boolean(parsed.isIllustrativeDemo),
+        bootstrapResamples: parsed.summary?.bootstrap_resamples ?? 1000,
+        seed: parsed.summary?.seed ?? 42,
+      });
+      setThresholdOverrides(DEFAULT_THRESHOLD_OVERRIDES);
+
+      const firstPid =
+        parsed.rules[rule]?.passes?.[0]?.pass_id || parsed.rules.hysteresis.passes[0]?.pass_id;
       if (firstPid) {
         setSelectedPassId(firstPid);
-        setScrubIdx(16);
+        const firstTrace = parsed.pass_traces[firstPid] || [];
+        let bestIdx = 0;
+        let bestFlux = -Infinity;
+        for (let i = 0; i < firstTrace.length; i += 1) {
+          if (firstTrace[i].flux > bestFlux) {
+            bestFlux = firstTrace[i].flux;
+            bestIdx = i;
+          }
+        }
+        setScrubIdx(bestIdx);
       }
+      const modeLabel =
+        parsed.summary?.score_mode === "signed" ? "raw signed SVM mode" : "[0, 1] probability mode";
       setStatusAnnouncement(
-        `Loaded ${parsed.summary.total_passes} orbital passes (${parsed.summary.total_samples} rows) from ${file.name}.`
+        `Loaded ${parsed.summary.total_passes} orbital passes (${parsed.summary.total_samples} rows, ${modeLabel}) from ${file.name}.`
       );
     } catch (err) {
       setUploadError(
@@ -256,7 +391,7 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
   const tStart = trace.length ? trace[0].time_min : 0;
   const tEnd = trace.length ? trace[trace.length - 1].time_min : 20;
   const tSpan = Math.max(tEnd - tStart, 1);
-  const maxFlux = Math.max(10, ...trace.map((pt) => pt.flux)) * 1.12;
+  const maxFlux = Math.max(1.0, ...trace.map((pt) => pt.flux)) * 1.12;
 
   const mapX = (t) => padL + ((t - tStart) / tSpan) * plotW;
   const mapY = (f) => padT + fluxH - (f / maxFlux) * fluxH;
@@ -336,7 +471,18 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
               type="button"
               className="brain-action-btn"
               onClick={() => {
+                setBaseDataset(demoDataset);
                 setDataset(demoDataset);
+                setSourceRows(demoRows);
+                setSourceMeta({
+                  datasetLabel: demoDataset.provenance?.dataset_label,
+                  note: demoDataset.provenance?.note,
+                  method: demoDataset.provenance?.method,
+                  isIllustrativeDemo: true,
+                  bootstrapResamples: 1000,
+                  seed: 42,
+                });
+                setThresholdOverrides(DEFAULT_THRESHOLD_OVERRIDES);
                 setSelectedPassId(demoDataset.rules[rule].passes[0]?.pass_id || "PASS_01");
                 setUploadError("");
                 setStatusAnnouncement("Restored illustrative 12-pass synthetic LEO demo.");
@@ -396,7 +542,10 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
                   aria-pressed={rule === "hysteresis"}
                   onClick={() => {
                     setRule("hysteresis");
-                    setStatusAnnouncement("Switched boundary rule to Hysteresis (enter 0.65 / exit 0.35).");
+                    const hp = dataset.rules.hysteresis?.parameters || {};
+                    setStatusAnnouncement(
+                      `Switched boundary rule to Hysteresis (${hp.score_mode || activeScoreMode}: enter ${hp.enter_threshold ?? 0.65} / exit ${hp.exit_threshold ?? 0.35}).`
+                    );
                   }}
                   data-testid="leo-rule-hysteresis"
                 >
@@ -408,7 +557,10 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
                   aria-pressed={rule === "merge"}
                   onClick={() => {
                     setRule("merge");
-                    setStatusAnnouncement("Switched boundary rule to Merge (threshold 0.50, 2.0m gap).");
+                    const mp = dataset.rules.merge?.parameters || {};
+                    setStatusAnnouncement(
+                      `Switched boundary rule to Merge (${mp.score_mode || activeScoreMode}: threshold ${mp.threshold ?? 0.5}, ${mp.merge_gap_min ?? 2.0}m gap).`
+                    );
                   }}
                   data-testid="leo-rule-merge"
                 >
@@ -427,7 +579,18 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
                 >
                   {ruleData.passes.map((p) => (
                     <option key={p.pass_id} value={p.pass_id}>
-                      {p.pass_id} {p.discrepancy_severity === "high" ? "⚠ MISSED LABEL" : p.discrepancy_severity === "medium" ? "△ BOUNDARY" : p.discrepancy_severity === "low" ? "· NASA FA" : p.has_human_saa ? "· SAA" : "· GCR"}
+                      {p.pass_id}{" "}
+                      {p.discrepancy_code === "MISSING_HUMAN_LABEL"
+                        ? "⚠ MISSED LABEL"
+                        : p.discrepancy_code === "OFF_BOX_HIGH_FLUX"
+                          ? "△ OFF-BOX FLUX"
+                          : p.discrepancy_severity === "medium"
+                            ? "△ BOUNDARY"
+                            : p.discrepancy_severity === "low"
+                              ? "· NASA FA"
+                              : p.has_human_saa
+                                ? "· SAA"
+                                : "· GCR"}
                     </option>
                   ))}
                 </select>
@@ -469,6 +632,155 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
                 </button>
               );
             })}
+          </div>
+
+          {/* Live Threshold Calibration & Verified NASA Box Diagnostics */}
+          <div className="leo-calibration-bar" data-testid="leo-calibration-bar">
+            <div className="leo-cal-controls">
+              <span className="leo-layer-label">
+                <SlidersHorizontal size={12} aria-hidden="true" />
+                <span>Thresholds:</span>
+              </span>
+
+              <label htmlFor={scoreModeId} className="leo-cal-field">
+                <span className="visually-hidden">Detector score mode</span>
+                <select
+                  id={scoreModeId}
+                  className="leo-cal-select"
+                  value={thresholdOverrides.scoreMode}
+                  onChange={(e) =>
+                    reevaluateWithThresholds({
+                      scoreMode: e.target.value,
+                      hysteresisEnter: "",
+                      hysteresisExit: "",
+                      mergeThreshold: "",
+                    })
+                  }
+                  data-testid="leo-score-mode-select"
+                >
+                  <option value="auto">
+                    Auto ({detectedScoreMode === "signed" ? "Signed SVM" : "[0, 1] Prob"})
+                  </option>
+                  <option value="signed">Signed SVM (-df)</option>
+                  <option value="probability">[0, 1] Probability</option>
+                </select>
+              </label>
+
+              {rule === "hysteresis" ? (
+                <>
+                  <label htmlFor={enterThrId} className="leo-cal-num-label">
+                    <span>Enter</span>
+                    <input
+                      id={enterThrId}
+                      type="number"
+                      step="0.05"
+                      className="leo-cal-input"
+                      value={
+                        thresholdOverrides.hysteresisEnter !== ""
+                          ? thresholdOverrides.hysteresisEnter
+                          : String(ruleData.parameters?.enter_threshold ?? (isSignedMode ? 0.2 : 0.65))
+                      }
+                      onChange={(e) =>
+                        reevaluateWithThresholds({
+                          ...thresholdOverrides,
+                          hysteresisEnter: e.target.value,
+                        })
+                      }
+                      data-testid="leo-hyst-enter-input"
+                    />
+                  </label>
+                  <label htmlFor={exitThrId} className="leo-cal-num-label">
+                    <span>Exit</span>
+                    <input
+                      id={exitThrId}
+                      type="number"
+                      step="0.05"
+                      className="leo-cal-input"
+                      value={
+                        thresholdOverrides.hysteresisExit !== ""
+                          ? thresholdOverrides.hysteresisExit
+                          : String(ruleData.parameters?.exit_threshold ?? (isSignedMode ? -0.1 : 0.35))
+                      }
+                      onChange={(e) =>
+                        reevaluateWithThresholds({
+                          ...thresholdOverrides,
+                          hysteresisExit: e.target.value,
+                        })
+                      }
+                      data-testid="leo-hyst-exit-input"
+                    />
+                  </label>
+                </>
+              ) : (
+                <label htmlFor={mergeThrId} className="leo-cal-num-label">
+                  <span>Thr</span>
+                  <input
+                    id={mergeThrId}
+                    type="number"
+                    step="0.05"
+                    className="leo-cal-input"
+                    value={
+                      thresholdOverrides.mergeThreshold !== ""
+                        ? thresholdOverrides.mergeThreshold
+                        : String(ruleData.parameters?.threshold ?? (isSignedMode ? 0.0 : 0.5))
+                    }
+                    onChange={(e) =>
+                      reevaluateWithThresholds({
+                        ...thresholdOverrides,
+                        mergeThreshold: e.target.value,
+                      })
+                    }
+                    data-testid="leo-merge-thr-input"
+                  />
+                </label>
+              )}
+
+              {isCustomThresholds && (
+                <button
+                  type="button"
+                  className="leo-cal-reset-btn"
+                  onClick={() => reevaluateWithThresholds(DEFAULT_THRESHOLD_OVERRIDES)}
+                  data-testid="leo-reset-thresholds"
+                  title="Restore auto-detected score mode and default thresholds"
+                >
+                  <RotateCcw size={11} aria-hidden="true" />
+                  <span>Reset</span>
+                </button>
+              )}
+            </div>
+
+            <div className="leo-diag-pills" data-testid="leo-diagnostics-pills">
+              <span className={`leo-diag-pill ${isSignedMode ? "is-signed" : ""}`}>
+                {isSignedMode ? "Signed SVM" : "[0,1] Prob"}
+              </span>
+              {dataset.summary?.b_field_unit && (
+                <span className="leo-diag-pill">
+                  B: {dataset.summary.b_field_normalized_to_ut ? "nT→µT" : "µT"}
+                </span>
+              )}
+              {nasaBoxDiag && nasaBoxDiag.samples_with_bl > 0 && (
+                <span
+                  className="leo-diag-pill"
+                  title="Verified NASA SAA box: strict L < 3.0 & B < 23,000 nT (23.0 uT); 1% tolerant B < 23,230 nT (23.23 uT); SAA_auto flux > 0.268"
+                >
+                  NASA Box (L&lt;3, B&lt;23k nT):{" "}
+                  <strong>
+                    {nasaBoxDiag.nasa_flag_strict_agreement_pct !== null
+                      ? `${nasaBoxDiag.nasa_flag_strict_agreement_pct.toFixed(1)}%`
+                      : "ref"}
+                  </strong>
+                </span>
+              )}
+              {dataset.summary?.outage_gap_count > 0 && (
+                <span
+                  className="leo-diag-pill is-warn"
+                  title="Multi-hour telemetry outages (>6h) excluded from False Alarms/Day denominator"
+                >
+                  {Number(dataset.summary.observed_days || 0).toFixed(2)}d obs /{" "}
+                  {Number(dataset.summary.duration_days || 0).toFixed(2)}d span
+                </span>
+              )}
+            </div>
           </div>
 
           {/* Live Entry/Exit Lag Comparison Strip */}
@@ -526,7 +838,7 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
                         strokeDasharray="3 4"
                       />
                       <text x={padL - 8} y={y + 4} fill="#64748b" fontSize="10" textAnchor="end">
-                        {val.toFixed(0)}
+                        {val >= 10 ? val.toFixed(0) : val.toFixed(1)}
                       </text>
                     </g>
                   );
@@ -753,7 +1065,8 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
                   {activeSample.l_shell !== null && (
                     <span>L=<strong>{activeSample.l_shell.toFixed(2)}</strong></span>
                   )}
-                  <span>ModB=<strong>{activeSample.model_b.toFixed(2)}</strong></span>
+                  <span>ModA=<strong>{fmtSignedScore(activeSample.model_a, isSignedMode)}</strong></span>
+                  <span>ModB=<strong>{fmtSignedScore(activeSample.model_b, isSignedMode)}</strong></span>
                   <span>NASA=<strong>{activeSample.nasa_flag >= 0.5 ? "ON" : "OFF"}</strong></span>
                 </div>
               )}
@@ -912,7 +1225,7 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
               Drop <code>leo_saa_eval.py</code> JSON or any pass CSV/TSV
             </p>
             <p className="brain-drop-hint" id={`${fileInputId}-hint`}>
-              Columns: <code>time_min</code>/<code>timestamp_utc</code>, <code>flux</code>, optional <code>b_field</code>, <code>l_shell</code>, <code>nasa_flag</code>, <code>model_a</code>, <code>model_b</code>, <code>human_label</code>, <code>pass_id</code>. Runs 100% locally.
+              Columns: <code>time_min</code>/<code>timestamp_utc</code>/<code>UTC</code>, <code>flux</code>, optional <code>b_field</code> (nT or µT), <code>l_shell</code>, <code>nasa_flag</code>, <code>model_a</code>, <code>model_b</code> (raw signed SVM or [0, 1]), <code>human_label</code>/<code>SAA</code>, <code>pass_id</code>. Runs 100% locally.
             </p>
             <div className="brain-drop-actions">
               <label htmlFor={fileInputId} className="brain-upload-label">
