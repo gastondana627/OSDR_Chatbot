@@ -15,6 +15,7 @@ export interface StudyManifest {
   accession: string;
   canonicalTitle: string;
   osdrRecordUrl: string;
+  osdrRecordVersion?: string;
   sourceRetrievalTimestamp: string;
   confidence: DataQualityTier;
   organism: {
@@ -91,7 +92,8 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     accession: "OSD-583",
     canonicalTitle: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-583",
-    sourceRetrievalTimestamp: "2026-08-28T05:27:00Z",
+    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2023-01-27)",
+    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Mus musculus",
@@ -106,21 +108,21 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     mission: {
       name: "Rodent Research-9 (RR-9) / SpaceX-12",
       platform: "ISS",
-      duration: "35 days on-orbit (08/14/2017 – 09/17/2017; splashdown tissue harvest ~38±4h)",
+      duration: "35 days on-orbit (08/14/2017 - 09/17/2017; splashdown tissue harvest ~38±4h)",
       managingCenter: "NASA Ames Research Center",
       flightProgram: "NASA Space Biology",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-583",
       isVerified: true,
     },
     experimentalGroups: {
-      factors: ["Spaceflight (Microgravity, 35 days)", "Re-entry 1g"],
-      controls: ["Ground Habitat Control", "Vivarium Control", "Cohort Control 1 (CC1)", "Cohort Control 2 (CC2)"],
+      factors: ["Spaceflight (Microgravity, 35 days)", "Pre-flight vs. Post-flight IOP Comparison"],
+      controls: ["Preflight baseline", "Ground Habitat Control", "Vivarium Control", "Cohort Control 1 (CC1)", "Cohort Control 2 (CC2)"],
       sourceUrl: "https://doi.org/10.1038/s41598-019-44696-0",
       isVerified: true,
     },
     tissueMaterial: {
-      exactScope: ["Whole Eye", "Retina", "Retinal microvasculature"],
-      anatomicalNotes: "Examined whole eye globes, retinal cryosections, and retinal vascular endothelial cells.",
+      exactScope: ["Whole Eye", "Left Eye (IOP Tonometry)"],
+      anatomicalNotes: "Intraocular pressure tonometry measurements in the left eye of C57BL/6J male mice across preflight and postflight timepoints. Companion cellular microscopy datasets from Mao et al. (2019) reside in OSD-568.",
       sourceUrl: "https://doi.org/10.1038/s41598-019-44696-0",
       isVerified: true,
     },
@@ -130,22 +132,6 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
         measurementType: "Physiological measurement (IOP)",
         technology: "Rebound Tonometry",
         platform: "TonoLab Tonometer",
-        sourceUrl: "https://doi.org/10.1038/s41598-019-44696-0",
-        isVerified: true,
-      },
-      {
-        name: "Retinal Histopathology & Apoptosis Assay",
-        measurementType: "Cellular morphology and TUNEL staining",
-        technology: "Immunohistochemistry & Confocal Microscopy",
-        platform: "Confocal Microscopy",
-        sourceUrl: "https://doi.org/10.1038/s41598-019-44696-0",
-        isVerified: true,
-      },
-      {
-        name: "Blood-Retinal Barrier Aquaporin-4 (AQP4) Profiling",
-        measurementType: "Protein localization / BRB integrity marker",
-        technology: "Immunofluorescence",
-        platform: "Fluorescence Microscopy",
         sourceUrl: "https://doi.org/10.1038/s41598-019-44696-0",
         isVerified: true,
       },
@@ -163,33 +149,21 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
       },
     ],
     directMetadataStatements: [
-      "OSD-583 documents physiological and histopathological ocular changes in C57BL/6 male mice after 35 days of spaceflight on RR-9.",
-      "Assays recorded on OSDR for OSD-583 include rebound IOP tonometry and immunohistochemical imaging of the retina.",
+      "OSD-583 documents intraocular pressure (IOP) rebound tonometry measurements in C57BL/6J male mice after 35 days of spaceflight on RR-9.",
+      "Assays recorded on OSDR for OSD-583 are tonometry only; companion cellular microscopy resides in OSD-568 (and Micro-CT/4-HNE/PNA in OSD-557).",
     ],
     directPublicationSupportedFindings: [
       {
-        finding: "Post-flight intraocular pressure (IOP) was significantly lower in spaceflight mice compared to pre-flight baselines (left eye: 14.4–19.3 mmHg post-flight vs 16.3–20.3 mmHg pre-flight).",
+        finding: "Post-flight intraocular pressure (IOP) was lower than pre-flight baseline in the left eye (14.4-19.3 mmHg post-flight vs. 16.3-20.3 mmHg pre-flight; comparator is postflight vs. preflight, not ground control).",
         sourceCitation: "Mao et al., Sci Rep (2019)",
         doi: "10.1038/s41598-019-44696-0",
         pmid: "31160660",
         evidenceType: "observed_measurement",
       },
-      {
-        finding: "Spaceflight group exhibited significant apoptotic cell death in retinal layers and retinal vascular endothelial cells compared to ground controls.",
-        sourceCitation: "Mao et al., Sci Rep (2019)",
-        doi: "10.1038/s41598-019-44696-0",
-        pmid: "31160660",
-        evidenceType: "histology",
-      },
-      {
-        finding: "Increased immunoreactivity of aquaporin-4 (AQP-4) water channel protein around retinal vessels indicated disruption of the blood-retinal barrier (BRB).",
-        sourceCitation: "Mao et al., Sci Rep (2019)",
-        doi: "10.1038/s41598-019-44696-0",
-        pmid: "31160660",
-        evidenceType: "histology",
-      },
     ],
-    unresolvedFields: [],
+    unresolvedFields: [
+      "Assays in OSD-583 are restricted to tonometry only (no histology or confocal microscopy assays in this accession; those reside in companion RR-9 accessions OSD-568 / OSD-557).",
+    ],
     fieldSources: {
       organism: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-583",
       mission: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-583",
@@ -396,14 +370,15 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     accession: "OSD-680",
     canonicalTitle: "Head-down tilt as a model for intracranial and intraocular pressures and retinal changes during spaceflight: Optic Nerve / Magnetic Resonance Imaging",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
-    sourceRetrievalTimestamp: "2026-08-28T05:27:00Z",
+    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2022-06-20)",
+    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Rattus norvegicus",
       commonName: "Rat",
-      strain: "Long-Evans / Sprague-Dawley",
+      strain: "Long Evans",
       sex: "Male & Female",
-      age: "Adult",
+      age: "3 and 9 months",
       sampleCount: 48,
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
       isVerified: true,
@@ -411,57 +386,49 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     mission: {
       name: "Head-Down Tilt Bedrest / Hindlimb Unloading Rat Analog (LSDS-82)",
       platform: "Ground-based Analog",
-      duration: "14 to 90 days head-down tilt (hindlimb unloading)",
+      duration: "90 days unloading + 90 days reloading (180 days total)",
       managingCenter: "NASA Ames Research Center / NASA Johnson Space Center",
       flightProgram: "NASA Human Research Program (HRP) / Ames Life Sciences Data Archive (ALSDA)",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
       isVerified: true,
     },
     experimentalGroups: {
-      factors: ["Hindlimb Unloading / Head-Down Tilt", "Duration (14d, 30d, 90d)", "CO2 treatment", "Reloading recovery"],
+      factors: [
+        "Age (3 and 9 months)",
+        "Sex (male and female)",
+        "Hindlimb unloading (90 days unloading + 90 days reloading; 180 days total)",
+      ],
       controls: ["Ground Vivarium Controls"],
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
       isVerified: true,
     },
     tissueMaterial: {
-      exactScope: ["Optic Nerve", "Optic Nerve Sheath", "Retrobulbar Space"],
-      anatomicalNotes: "High-resolution in vivo MRI quantification of optic nerve diameter, sheath distension, and optic nerve head protrusion.",
+      exactScope: ["Optic Nerve"],
+      anatomicalNotes: "In vivo MRI imaging of the optic nerve in male and female Long Evans rats (3 and 9 months) under hindlimb unloading (90d unloading + 90d reloading; 180d total). Linked publications and empirical study results: not listed in record.",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
       isVerified: true,
     },
     assays: [
       {
         name: "Magnetic Resonance Imaging (MRI)",
-        measurementType: "Optic nerve sheath diameter & optic nerve morphology",
+        measurementType: "Optic nerve morphometry",
         technology: "Small Animal MRI",
         platform: "High-Field Animal MRI Scanner",
         sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
         isVerified: true,
       },
     ],
-    linkedPublications: [
-      {
-        title: "MRI Quantification of Optic Nerve Sheath Diameter and Optic Nerve Head Swelling in a Rodent SANS Analog",
-        authors: "NASA ALSDA / HRP SANS Research Team",
-        journal: "NASA Life Sciences Data Archive (LSDS-82)",
-        year: 2022,
-        url: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
-        isPeerReviewed: true,
-      },
-    ],
+    linkedPublications: [],
     directMetadataStatements: [
-      "OSD-680 (ALSDA LSDS-82) specifically investigates the optic nerve using high-resolution Magnetic Resonance Imaging (MRI).",
-      "Key measured endpoints: Optic nerve diameter, optic nerve head swelling/elevation, and optic globe distances under head-down tilt.",
-      "OSD-680 is strictly an in vivo MRI imaging study evaluating optic nerve morphometry and sheath dimensions.",
+      "OSD-680 (ALSDA LSDS-82) evaluates male and female Long Evans rats (3 and 9 months) across 90 days hindlimb unloading + 90 days reloading (180 days total) using Magnetic Resonance Imaging (MRI).",
+      "Factors recorded on OSDR: age (3 and 9 months), sex (male and female), and hindlimb unloading.",
+      "Linked publications and empirical study results are not listed in record.",
     ],
-    directPublicationSupportedFindings: [
-      {
-        finding: "MRI demonstrated optic nerve sheath enlargement and optic nerve head morphological displacement in rats subjected to sustained hindlimb unloading cephalic fluid shifts.",
-        sourceCitation: "NASA ALSDA LSDS-82 Dataset",
-        evidenceType: "imaging",
-      },
+    directPublicationSupportedFindings: [],
+    unresolvedFields: [
+      "Linked publications: not listed in record",
+      "Empirical study results: not listed in record",
     ],
-    unresolvedFields: [],
     fieldSources: {
       organism: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
       assays: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
@@ -548,7 +515,8 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     accession: "OSD-557",
     canonicalTitle: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress related damage in the murine retina (RR-9)",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-557",
-    sourceRetrievalTimestamp: "2026-11-09T07:00:00Z",
+    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2023-05-30)",
+    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Mus musculus",
@@ -643,14 +611,14 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     ],
     directPublicationSupportedFindings: [
       {
-        finding: "Micro-computed tomography (SkyScan 1272) quantified global 3D ocular geometry, axial dimensions, and scleral/lens structural metrics across flight and control mouse eyes.",
+        finding: "Micro-computed tomography (SkyScan 1272) showed lower total retinal, retinal pigment epithelium (RPE), and choroid thickness in spaceflight mouse eyes compared to controls (the OSDR record does not report axial elongation).",
         sourceCitation: "Roque-Torres et al., JoVE (2020)",
         doi: "10.3791/61227",
         pmid: "33191924",
         evidenceType: "imaging",
       },
       {
-        finding: "4-HNE and PNA immunostaining revealed increased retinal oxidative lipid peroxidation alongside photoreceptor cone structural vulnerability after 35 days of spaceflight.",
+        finding: "4-HNE and PNA immunofluorescence staining revealed increased retinal oxidative stress (lipid peroxidation) alongside cone photoreceptor structural vulnerability after 35 days of spaceflight.",
         sourceCitation: "Overbey et al., Sci Rep (2019)",
         doi: "10.1038/s41598-019-49453-x",
         pmid: "31527661",
@@ -849,7 +817,8 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     accession: "OSD-255",
     canonicalTitle: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress-related damage in the murine retina",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-255",
-    sourceRetrievalTimestamp: "2026-11-09T07:00:00Z",
+    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2019-05-31)",
+    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Mus musculus",
@@ -910,7 +879,7 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     ],
     directPublicationSupportedFindings: [
       {
-        finding: "Retinal RNA-seq (n=16 right retinas) revealed 600 differentially expressed genes enriched for visual perception, phototransduction, photoreceptor cell maintenance, oxidative stress response, and mitochondrial apoptosis pathways after 35-day ISS flight.",
+        finding: "Retinal RNA-seq (GSE131954; n=16 right retinas: 8 flight, 8 ground control) showed differential expression enriched for visual perception, phototransduction, and retina/photoreceptor phenotype categories after 35-day ISS flight (note: oxidative stress evidence in Overbey et al. comes from companion immunofluorescence staining, and apoptosis is not reported in GSE131954 RNA-seq pathway summaries).",
         sourceCitation: "Overbey et al., Sci Rep (2019)",
         doi: "10.1038/s41598-019-49453-x",
         pmid: "31527661",

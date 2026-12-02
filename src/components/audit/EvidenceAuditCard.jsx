@@ -157,8 +157,11 @@ export default function EvidenceAuditCard({ evidenceMap, onClose }) {
               <div className="awg-ev-panel-top">
                 <div className="awg-ev-id-row">
                   <span className="awg-ev-study-id">{meta.study_id}</span>
-                  <span className="awg-ev-verified-pill">
-                    ✓ {meta.dataQuality.toUpperCase()}
+                  <span
+                    className="awg-ev-verified-pill"
+                    title="App-level curation heuristic (not listed in NASA OSDR record)"
+                  >
+                    ✓ {meta.dataQuality.toUpperCase()} · App Heuristic
                   </span>
                 </div>
                 <a

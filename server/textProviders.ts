@@ -169,6 +169,101 @@ export function chunkTextForFastStream(text: string, chunkSize = 220): string[] 
   return chunks;
 }
 
+const PLACEHOLDER_DOI_MARKDOWN_RE =
+  /\[[^\]]*?(?:10\.\d{4,9}\/[^\]]*?(?:xxx+|00000+|placeholder|tbd)|https?:\/\/(?:dx\.)?doi\.org\/10\.\d{4,9}\/[^\]]*?(?:xxx+|00000+|placeholder|tbd))[^\]]*\]\(https?:\/\/(?:dx\.)?doi\.org\/10\.\d{4,9}\/[^)]+\)/gi;
+
+const PLACEHOLDER_DOI_URL_RE =
+  /https?:\/\/(?:dx\.)?doi\.org\/10\.\d{4,9}\/[^\s),;\]"']*?(?:xxx+|00000+|placeholder|tbd)(?:[^\s),;\]"']*[^\s.,;)\]\"'])?/gi;
+
+const PLACEHOLDER_DOI_RE =
+  /(?:\bdoi:\s*)?10\.\d{4,9}\/[^\s),;\]"']*?(?:xxx+|00000+|placeholder|tbd)(?:[^\s),;\]"']*[^\s.,;)\]\"'])?/gi;
+
+const PLACEHOLDER_PMID_RE =
+  /\bPMID:\s*(?:x{3,}|0{5,}|placeholder|tbd)\b/gi;
+
+/**
+ * Strips unverified LLM-invented placeholder DOIs/PMIDs (such as 10.1101/xxxxxx or .xxx)
+ * from generated or streamed text and replaces them with "not listed in record".
+ */
+export function sanitizePlaceholderDois(text: string): string {
+  if (!text || typeof text !== "string") return text;
+  let cleaned = text.replace(PLACEHOLDER_DOI_MARKDOWN_RE, "not listed in record");
+  cleaned = cleaned.replace(PLACEHOLDER_DOI_URL_RE, "not listed in record");
+  cleaned = cleaned.replace(PLACEHOLDER_DOI_RE, "not listed in record");
+  cleaned = cleaned.replace(PLACEHOLDER_PMID_RE, "PMID: not listed in record");
+  return cleaned;
+}
+
+/**
+ * Stateful streaming wrapper around sanitizePlaceholderDois so placeholder DOIs or
+ * DOI URLs split across SSE token boundaries are still caught cleanly before emission.
+ */
+export function createPlaceholderDoiStreamSanitizer(): {
+  push: (chunk: string) => string;
+  flush: () => string;
+} {
+  let buffer = "";
+  const MAX_HOLDBACK = 140;
+
+  function findHoldStart(buf: string): number {
+    const scanStart = Math.max(0, buf.length - MAX_HOLDBACK);
+    const tail = buf.slice(scanStart);
+
+    // Hold from any unclosed markdown link, trailing ']' awaiting '(url)', or suspicious DOI/URL/PMID start in the tail window
+    const openBracketIdx = tail.lastIndexOf("[");
+    if (openBracketIdx !== -1 && tail.indexOf("]", openBracketIdx) === -1) {
+      return scanStart + openBracketIdx;
+    }
+
+    if (tail.endsWith("]") && openBracketIdx !== -1) {
+      return scanStart + openBracketIdx;
+    }
+
+    const closeBracketParenIdx = tail.lastIndexOf("](");
+    if (closeBracketParenIdx !== -1 && tail.indexOf(")", closeBracketParenIdx) === -1) {
+      const linkStart = tail.lastIndexOf("[", closeBracketParenIdx);
+      if (linkStart !== -1) {
+        return scanStart + linkStart;
+      }
+    }
+
+    const doiOrUrlMatch = tail.match(/(?:https?:\/\/\S*|(?:doi|pmid):\s*\S*|10\.\d*\S*)$/i);
+    if (doiOrUrlMatch && doiOrUrlMatch.index !== undefined) {
+      return scanStart + doiOrUrlMatch.index;
+    }
+
+    const partialPrefixMatch = tail.match(
+      /(?:\s|^)(?:h(?:t(?:t(?:ps?)?)?)?|d(?:oi?)?|p(?:m(?:id?)?)?|10?)$/i
+    );
+    if (partialPrefixMatch && partialPrefixMatch.index !== undefined) {
+      return scanStart + partialPrefixMatch.index;
+    }
+
+    return buf.length;
+  }
+
+  return {
+    push(chunk: string): string {
+      if (!chunk) return "";
+      buffer += chunk;
+      let holdStart = findHoldStart(buffer);
+      if (buffer.length - holdStart > MAX_HOLDBACK) {
+        holdStart = buffer.length - MAX_HOLDBACK;
+      }
+      if (holdStart <= 0) return "";
+      const ready = buffer.slice(0, holdStart);
+      buffer = buffer.slice(holdStart);
+      return sanitizePlaceholderDois(ready);
+    },
+    flush(): string {
+      if (!buffer) return "";
+      const remaining = sanitizePlaceholderDois(buffer);
+      buffer = "";
+      return remaining;
+    },
+  };
+}
+
 export function classifyProviderError(
   provider: TextProviderName,
   err: any,
@@ -975,7 +1070,7 @@ export async function generateTextWithFallback(
       });
 
       return {
-        text: localText,
+        text: sanitizePlaceholderDois(localText),
         provider: "local_deterministic",
         model: cfg.defaultModel,
         fallbackTriggered: depth > 0,
@@ -1055,7 +1150,7 @@ export async function generateTextWithFallback(
         });
 
         return {
-          text: resultText,
+          text: sanitizePlaceholderDois(resultText),
           provider,
           model: selectedModel,
           fallbackTriggered: depth > 0 || mIdx > 0,
@@ -1101,7 +1196,7 @@ export async function generateTextWithFallback(
   // If even local deterministic failed
   const fallbackText = deterministicFallback ? deterministicFallback() : "Grounded response completed.";
   return {
-    text: fallbackText,
+    text: sanitizePlaceholderDois(fallbackText),
     provider: "local_deterministic",
     model: "local-rag-v1",
     fallbackTriggered: true,
@@ -1142,6 +1237,7 @@ export async function* streamTextWithFallback(
   const chunkTimeoutMs = options.chunkTimeoutMs ?? DEFAULT_STREAM_CHUNK_TIMEOUT_MS;
   const totalBudgetMs = options.totalCascadeBudgetMs ?? DEFAULT_TOTAL_CASCADE_BUDGET_MS;
   const maxPerProvider = options.maxCandidatesPerProvider ?? 2;
+  const doiSanitizer = createPlaceholderDoiStreamSanitizer();
 
   for (let depth = 0; depth < providerSequence.length; depth++) {
     const provider = providerSequence[depth];
@@ -1183,15 +1279,29 @@ export async function* streamTextWithFallback(
         const localRes = deterministicFallback();
         if (typeof (localRes as any)?.[Symbol.asyncIterator] === "function") {
           for await (const chunk of localRes as AsyncGenerator<string>) {
-            yield { type: "token", data: chunk };
+            const cleanChunk = doiSanitizer.push(chunk);
+            if (cleanChunk) {
+              yield { type: "token", data: cleanChunk };
+            }
           }
         } else {
           for (const chunk of chunkTextForFastStream(String(localRes))) {
-            yield { type: "token", data: chunk };
+            const cleanChunk = doiSanitizer.push(chunk);
+            if (cleanChunk) {
+              yield { type: "token", data: cleanChunk };
+            }
           }
         }
       } else {
-        yield { type: "token", data: "Grounded analysis completed." };
+        const cleanChunk = doiSanitizer.push("Grounded analysis completed.");
+        if (cleanChunk) {
+          yield { type: "token", data: cleanChunk };
+        }
+      }
+
+      const trailingLocal = doiSanitizer.flush();
+      if (trailingLocal) {
+        yield { type: "token", data: trailingLocal };
       }
 
       yield { type: "done", data: true };
@@ -1325,7 +1435,10 @@ export async function* streamTextWithFallback(
             },
           };
 
-          yield { type: "token", data: firstNonEmptyChunk };
+          const cleanFirst = doiSanitizer.push(firstNonEmptyChunk);
+          if (cleanFirst) {
+            yield { type: "token", data: cleanFirst };
+          }
 
           try {
             while (true) {
@@ -1337,7 +1450,10 @@ export async function* streamTextWithFallback(
               );
               if (nextStep.done) break;
               if (nextStep.value) {
-                yield { type: "token", data: nextStep.value };
+                const cleanChunk = doiSanitizer.push(nextStep.value);
+                if (cleanChunk) {
+                  yield { type: "token", data: cleanChunk };
+                }
               }
             }
           } catch (midStreamErr: any) {
@@ -1345,6 +1461,11 @@ export async function* streamTextWithFallback(
               `[Streaming Text Provider Mid-Stream Warning] ${provider} (${selectedModel}) interrupted after first token:`,
               midStreamErr?.message || midStreamErr
             );
+          }
+
+          const trailingRemote = doiSanitizer.flush();
+          if (trailingRemote) {
+            yield { type: "token", data: trailingRemote };
           }
 
           yield { type: "done", data: true };
@@ -1404,7 +1525,14 @@ export async function* streamTextWithFallback(
 
   const fallbackText = deterministicFallback ? String(deterministicFallback()) : "Grounded response completed.";
   for (const chunk of chunkTextForFastStream(fallbackText)) {
-    yield { type: "token", data: chunk };
+    const cleanChunk = doiSanitizer.push(chunk);
+    if (cleanChunk) {
+      yield { type: "token", data: cleanChunk };
+    }
+  }
+  const trailingFallback = doiSanitizer.flush();
+  if (trailingFallback) {
+    yield { type: "token", data: trailingFallback };
   }
   yield { type: "done", data: true };
 }

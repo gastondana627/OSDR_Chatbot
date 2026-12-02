@@ -16,13 +16,13 @@ var init_studiesData = __esm({
       {
         study_id: "OSD-583",
         title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
-        description: "Rodent Research-9 (RR-9 / SpaceX-12) spaceflight study aboard ISS (100 total samples across Space Flight, Ground Control, Vivarium Control, and Cohort Controls CC1 & CC2). Investigated intraocular pressure (IOP) via rebound tonometry and retinal histopathology/immunohistochemistry (TUNEL, AQP-4) in male C57BL/6J mice after 35 days in spaceflight, demonstrating lower post-flight IOP, retinal apoptosis, and blood-retinal barrier alteration.",
+        description: "Rodent Research-9 (RR-9 / SpaceX-12) spaceflight study aboard ISS (100 total samples across Space Flight, Ground Control, Vivarium Control, and Cohort Controls CC1 & CC2) evaluating intraocular pressure (IOP) via rebound tonometry in the left eye of male C57BL/6J mice after 35 days in spaceflight (14.4-19.3 mmHg post-flight vs. 16.3-20.3 mmHg pre-flight). Assays in OSD-583 are tonometry only (companion cellular microscopy datasets reside in OSD-568).",
         organism: "Mus musculus (Mouse, C57BL/6J male)",
-        material_type: "Whole Eye, Retina, Retinal microvasculature",
-        assay_measurement: "Intraocular Pressure (IOP) & Retinal Histology/Immunofluorescence",
-        assay_platform: "TonoLab-ICARE Tonometer & Confocal Microscopy",
-        assay_technology: "Rebound Tonometry & Immunohistochemistry",
-        study_factor: "Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls)",
+        material_type: "Whole Eye (Left Eye IOP Tonometry)",
+        assay_measurement: "Intraocular Pressure (IOP) Tonometry",
+        assay_platform: "TonoLab-ICARE Tonometer",
+        assay_technology: "Rebound Tonometry",
+        study_factor: "Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls)",
         mission: "ISS Rodent Research-9 (RR-9) / SpaceX-12",
         flight_program: "NASA Space Biology",
         publication_title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
@@ -34,8 +34,7 @@ var init_studiesData = __esm({
         data_quality: "verified",
         file_count: 42,
         files: [
-          { file_name: "OSD-583_IOP_measurements.csv", category: "Physiological Data", file_size: 15e4 },
-          { file_name: "OSD-583_histology_protocols.pdf", category: "Documentation", file_size: 45e4 }
+          { file_name: "OSD-583_IOP_measurements.csv", category: "Physiological Data", file_size: 15e4 }
         ]
       },
       {
@@ -88,17 +87,17 @@ var init_studiesData = __esm({
       {
         study_id: "OSD-680",
         title: "Head-down tilt as a model for intracranial and intraocular pressures and retinal changes during spaceflight: Optic Nerve / Magnetic Resonance Imaging",
-        description: "Ground-based rodent SANS analog study (ALSDA LSDS-82) evaluating the optic nerve in rats under head-down tilt hindlimb unloading. Utilizes high-resolution in vivo Magnetic Resonance Imaging (MRI) to measure optic nerve diameter, sheath distension, optic nerve head swelling, and optic globe distances.",
-        organism: "Rattus norvegicus (Rat)",
-        material_type: "Optic Nerve, Optic Nerve Sheath, Retrobulbar Space",
+        description: "Ground-based rodent SANS analog study (ALSDA LSDS-82) evaluating the optic nerve via Magnetic Resonance Imaging (MRI) in male and female Long Evans rats (3 and 9 months) under hindlimb unloading (90 days unloading + 90 days reloading; 180 days total). Factors: age (3 and 9 months), sex (male and female), and hindlimb unloading. No linked publication or study results are listed in the OSDR record.",
+        organism: "Rattus norvegicus (Long Evans rat, male & female; 3 and 9 months)",
+        material_type: "Optic Nerve",
         assay_measurement: "Magnetic Resonance Imaging (MRI) - Optic Nerve Morphometry",
         assay_platform: "Small Animal High-Field MRI Scanner",
         assay_technology: "Magnetic Resonance Imaging",
-        study_factor: "Head-Down Tilt Hindlimb Unloading (14-90 days), CO2 Treatment, Reloading",
+        study_factor: "Age (3 and 9 months), Sex (male and female), Hindlimb Unloading (90 days unloading + 90 days reloading; 180 days total)",
         mission: "Ground-based SANS Analog (LSDS-82)",
         flight_program: "NASA Human Research Program (HRP) / ALSDA",
-        publication_title: "MRI Quantification of Optic Nerve Sheath Diameter and Optic Nerve Head Swelling in a Rodent SANS Analog",
-        publication_authors: "NASA ALSDA / HRP SANS Research Team, 2022",
+        publication_title: "",
+        publication_authors: "",
         managing_center: "NASA Ames Research Center / JSC",
         release_date: "2022-06-20",
         data_quality: "verified",
@@ -129,7 +128,7 @@ var init_studiesData = __esm({
       {
         study_id: "OSD-557",
         title: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress related damage in the murine retina (RR-9)",
-        description: "Rodent Research-9 (RR-9 / SpaceX-12) 35-day ISS ocular imaging and histological study in adult male C57BL/6J mice (35 left-eye samples across Space Flight, Ground Control, and Cohort Controls CC1 & CC2). Quantifies global ocular geometry via SkyScan 1272 Micro-Computed Tomography (Micro-CT), retinal morphology via inverted fluorescence light microscopy, and oxidative lipid peroxidation / photoreceptor cone integrity via 4-HNE and PNA immunostaining.",
+        description: "Rodent Research-9 (RR-9 / SpaceX-12) 35-day ISS ocular imaging and histological study in adult male C57BL/6J mice (35 left-eye samples across Space Flight, Ground Control, and Cohort Controls CC1 & CC2). SkyScan 1272 Micro-CT showed lower total retinal, RPE, and choroid thickness (axial elongation is not reported in the OSDR record), while inverted fluorescence microscopy and 4-HNE/PNA immunofluorescence staining evaluated oxidative lipid peroxidation and cone photoreceptor integrity (PMIDs: 31527661, 33191924).",
         organism: "Mus musculus (Mouse, C57BL/6J male)",
         material_type: "Left eye, Retina, Photoreceptor layer",
         assay_measurement: "Micro-Computed Tomography (Micro-CT), Histological Light Microscopy & 4-HNE/PNA Immunostaining",
@@ -143,7 +142,7 @@ var init_studiesData = __esm({
         managing_center: "NASA Ames Research Center (ARC)",
         release_date: "2023-05-30",
         doi: "10.3791/61227",
-        pmid: "33191924",
+        pmid: "31527661, 33191924",
         data_quality: "verified",
         file_count: 62
       },
@@ -294,7 +293,7 @@ var init_studiesData = __esm({
       {
         study_id: "OSD-255",
         title: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress-related damage in the murine retina",
-        description: "Rodent Research-9 (RR-9 / SpaceX-12) 35-day ISS RNA sequencing dataset (16 distinct male C57BL/6J mouse right-retina samples: 8 Space Flight, 8 Ground Control; GEO GSE131954). Evaluates spaceflight-induced transcriptional changes across phototransduction, mitochondrial oxidative stress, and apoptosis pathways under extreme p >> n (n=16) constraints.",
+        description: "Rodent Research-9 (RR-9 / SpaceX-12) 35-day ISS RNA sequencing dataset (16 distinct male C57BL/6J mouse right-retina samples: 8 Space Flight, 8 Ground Control; GEO GSE131954). GEO GSE131954 RNA-seq enrichment covers visual perception, phototransduction, and retina/photoreceptor phenotype categories under extreme p >> n (n=16) constraints (oxidative stress comes from companion immunofluorescence staining; apoptosis is not listed in GSE131954 RNA-seq pathway summaries).",
         organism: "Mus musculus (Mouse, C57BL/6J male)",
         material_type: "Retina, Photoreceptor layer (Right retina)",
         assay_measurement: "transcription profiling / RNA-seq (Transcriptomics)",
@@ -1071,6 +1070,7 @@ When answering:
 - Distinguish between human studies and animal/microbial models
 - Note whether data comes from actual spaceflight vs. ground-based analogs (head-down tilt, hindlimb unloading)
 - Be precise about assay types (RNA-seq, proteomics, histology, IOP measurements, etc.)
+- If a field is absent from the OSDR record, output "not listed in record". Pull DOIs, PMIDs, and empirical results strictly from the record's linked publications section; never invent placeholder DOIs (such as 10.1101/xxxxxx or .xxx), OSDR data quality tiers (unless explicitly listed in the record), or custom compatibility denominators (such as sum/5 for 4 dimensions).
 - If the retrieved context does not answer the question, say so - do not fabricate study details
 
 Workspace Capabilities (Brain AWG 3D Ordination Explorer):
@@ -1211,7 +1211,8 @@ var CANONICAL_STUDY_MANIFESTS = {
     accession: "OSD-583",
     canonicalTitle: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-583",
-    sourceRetrievalTimestamp: "2026-08-28T05:27:00Z",
+    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2023-01-27)",
+    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Mus musculus",
@@ -1226,21 +1227,21 @@ var CANONICAL_STUDY_MANIFESTS = {
     mission: {
       name: "Rodent Research-9 (RR-9) / SpaceX-12",
       platform: "ISS",
-      duration: "35 days on-orbit (08/14/2017 \u2013 09/17/2017; splashdown tissue harvest ~38\xB14h)",
+      duration: "35 days on-orbit (08/14/2017 - 09/17/2017; splashdown tissue harvest ~38\xB14h)",
       managingCenter: "NASA Ames Research Center",
       flightProgram: "NASA Space Biology",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-583",
       isVerified: true
     },
     experimentalGroups: {
-      factors: ["Spaceflight (Microgravity, 35 days)", "Re-entry 1g"],
-      controls: ["Ground Habitat Control", "Vivarium Control", "Cohort Control 1 (CC1)", "Cohort Control 2 (CC2)"],
+      factors: ["Spaceflight (Microgravity, 35 days)", "Pre-flight vs. Post-flight IOP Comparison"],
+      controls: ["Preflight baseline", "Ground Habitat Control", "Vivarium Control", "Cohort Control 1 (CC1)", "Cohort Control 2 (CC2)"],
       sourceUrl: "https://doi.org/10.1038/s41598-019-44696-0",
       isVerified: true
     },
     tissueMaterial: {
-      exactScope: ["Whole Eye", "Retina", "Retinal microvasculature"],
-      anatomicalNotes: "Examined whole eye globes, retinal cryosections, and retinal vascular endothelial cells.",
+      exactScope: ["Whole Eye", "Left Eye (IOP Tonometry)"],
+      anatomicalNotes: "Intraocular pressure tonometry measurements in the left eye of C57BL/6J male mice across preflight and postflight timepoints. Companion cellular microscopy datasets from Mao et al. (2019) reside in OSD-568.",
       sourceUrl: "https://doi.org/10.1038/s41598-019-44696-0",
       isVerified: true
     },
@@ -1250,22 +1251,6 @@ var CANONICAL_STUDY_MANIFESTS = {
         measurementType: "Physiological measurement (IOP)",
         technology: "Rebound Tonometry",
         platform: "TonoLab Tonometer",
-        sourceUrl: "https://doi.org/10.1038/s41598-019-44696-0",
-        isVerified: true
-      },
-      {
-        name: "Retinal Histopathology & Apoptosis Assay",
-        measurementType: "Cellular morphology and TUNEL staining",
-        technology: "Immunohistochemistry & Confocal Microscopy",
-        platform: "Confocal Microscopy",
-        sourceUrl: "https://doi.org/10.1038/s41598-019-44696-0",
-        isVerified: true
-      },
-      {
-        name: "Blood-Retinal Barrier Aquaporin-4 (AQP4) Profiling",
-        measurementType: "Protein localization / BRB integrity marker",
-        technology: "Immunofluorescence",
-        platform: "Fluorescence Microscopy",
         sourceUrl: "https://doi.org/10.1038/s41598-019-44696-0",
         isVerified: true
       }
@@ -1283,33 +1268,21 @@ var CANONICAL_STUDY_MANIFESTS = {
       }
     ],
     directMetadataStatements: [
-      "OSD-583 documents physiological and histopathological ocular changes in C57BL/6 male mice after 35 days of spaceflight on RR-9.",
-      "Assays recorded on OSDR for OSD-583 include rebound IOP tonometry and immunohistochemical imaging of the retina."
+      "OSD-583 documents intraocular pressure (IOP) rebound tonometry measurements in C57BL/6J male mice after 35 days of spaceflight on RR-9.",
+      "Assays recorded on OSDR for OSD-583 are tonometry only; companion cellular microscopy resides in OSD-568 (and Micro-CT/4-HNE/PNA in OSD-557)."
     ],
     directPublicationSupportedFindings: [
       {
-        finding: "Post-flight intraocular pressure (IOP) was significantly lower in spaceflight mice compared to pre-flight baselines (left eye: 14.4\u201319.3 mmHg post-flight vs 16.3\u201320.3 mmHg pre-flight).",
+        finding: "Post-flight intraocular pressure (IOP) was lower than pre-flight baseline in the left eye (14.4-19.3 mmHg post-flight vs. 16.3-20.3 mmHg pre-flight; comparator is postflight vs. preflight, not ground control).",
         sourceCitation: "Mao et al., Sci Rep (2019)",
         doi: "10.1038/s41598-019-44696-0",
         pmid: "31160660",
         evidenceType: "observed_measurement"
-      },
-      {
-        finding: "Spaceflight group exhibited significant apoptotic cell death in retinal layers and retinal vascular endothelial cells compared to ground controls.",
-        sourceCitation: "Mao et al., Sci Rep (2019)",
-        doi: "10.1038/s41598-019-44696-0",
-        pmid: "31160660",
-        evidenceType: "histology"
-      },
-      {
-        finding: "Increased immunoreactivity of aquaporin-4 (AQP-4) water channel protein around retinal vessels indicated disruption of the blood-retinal barrier (BRB).",
-        sourceCitation: "Mao et al., Sci Rep (2019)",
-        doi: "10.1038/s41598-019-44696-0",
-        pmid: "31160660",
-        evidenceType: "histology"
       }
     ],
-    unresolvedFields: [],
+    unresolvedFields: [
+      "Assays in OSD-583 are restricted to tonometry only (no histology or confocal microscopy assays in this accession; those reside in companion RR-9 accessions OSD-568 / OSD-557)."
+    ],
     fieldSources: {
       organism: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-583",
       mission: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-583",
@@ -1513,14 +1486,15 @@ var CANONICAL_STUDY_MANIFESTS = {
     accession: "OSD-680",
     canonicalTitle: "Head-down tilt as a model for intracranial and intraocular pressures and retinal changes during spaceflight: Optic Nerve / Magnetic Resonance Imaging",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
-    sourceRetrievalTimestamp: "2026-08-28T05:27:00Z",
+    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2022-06-20)",
+    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Rattus norvegicus",
       commonName: "Rat",
-      strain: "Long-Evans / Sprague-Dawley",
+      strain: "Long Evans",
       sex: "Male & Female",
-      age: "Adult",
+      age: "3 and 9 months",
       sampleCount: 48,
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
       isVerified: true
@@ -1528,57 +1502,49 @@ var CANONICAL_STUDY_MANIFESTS = {
     mission: {
       name: "Head-Down Tilt Bedrest / Hindlimb Unloading Rat Analog (LSDS-82)",
       platform: "Ground-based Analog",
-      duration: "14 to 90 days head-down tilt (hindlimb unloading)",
+      duration: "90 days unloading + 90 days reloading (180 days total)",
       managingCenter: "NASA Ames Research Center / NASA Johnson Space Center",
       flightProgram: "NASA Human Research Program (HRP) / Ames Life Sciences Data Archive (ALSDA)",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
       isVerified: true
     },
     experimentalGroups: {
-      factors: ["Hindlimb Unloading / Head-Down Tilt", "Duration (14d, 30d, 90d)", "CO2 treatment", "Reloading recovery"],
+      factors: [
+        "Age (3 and 9 months)",
+        "Sex (male and female)",
+        "Hindlimb unloading (90 days unloading + 90 days reloading; 180 days total)"
+      ],
       controls: ["Ground Vivarium Controls"],
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
       isVerified: true
     },
     tissueMaterial: {
-      exactScope: ["Optic Nerve", "Optic Nerve Sheath", "Retrobulbar Space"],
-      anatomicalNotes: "High-resolution in vivo MRI quantification of optic nerve diameter, sheath distension, and optic nerve head protrusion.",
+      exactScope: ["Optic Nerve"],
+      anatomicalNotes: "In vivo MRI imaging of the optic nerve in male and female Long Evans rats (3 and 9 months) under hindlimb unloading (90d unloading + 90d reloading; 180d total). Linked publications and empirical study results: not listed in record.",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
       isVerified: true
     },
     assays: [
       {
         name: "Magnetic Resonance Imaging (MRI)",
-        measurementType: "Optic nerve sheath diameter & optic nerve morphology",
+        measurementType: "Optic nerve morphometry",
         technology: "Small Animal MRI",
         platform: "High-Field Animal MRI Scanner",
         sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
         isVerified: true
       }
     ],
-    linkedPublications: [
-      {
-        title: "MRI Quantification of Optic Nerve Sheath Diameter and Optic Nerve Head Swelling in a Rodent SANS Analog",
-        authors: "NASA ALSDA / HRP SANS Research Team",
-        journal: "NASA Life Sciences Data Archive (LSDS-82)",
-        year: 2022,
-        url: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
-        isPeerReviewed: true
-      }
-    ],
+    linkedPublications: [],
     directMetadataStatements: [
-      "OSD-680 (ALSDA LSDS-82) specifically investigates the optic nerve using high-resolution Magnetic Resonance Imaging (MRI).",
-      "Key measured endpoints: Optic nerve diameter, optic nerve head swelling/elevation, and optic globe distances under head-down tilt.",
-      "OSD-680 is strictly an in vivo MRI imaging study evaluating optic nerve morphometry and sheath dimensions."
+      "OSD-680 (ALSDA LSDS-82) evaluates male and female Long Evans rats (3 and 9 months) across 90 days hindlimb unloading + 90 days reloading (180 days total) using Magnetic Resonance Imaging (MRI).",
+      "Factors recorded on OSDR: age (3 and 9 months), sex (male and female), and hindlimb unloading.",
+      "Linked publications and empirical study results are not listed in record."
     ],
-    directPublicationSupportedFindings: [
-      {
-        finding: "MRI demonstrated optic nerve sheath enlargement and optic nerve head morphological displacement in rats subjected to sustained hindlimb unloading cephalic fluid shifts.",
-        sourceCitation: "NASA ALSDA LSDS-82 Dataset",
-        evidenceType: "imaging"
-      }
+    directPublicationSupportedFindings: [],
+    unresolvedFields: [
+      "Linked publications: not listed in record",
+      "Empirical study results: not listed in record"
     ],
-    unresolvedFields: [],
     fieldSources: {
       organism: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
       assays: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680"
@@ -1663,7 +1629,8 @@ var CANONICAL_STUDY_MANIFESTS = {
     accession: "OSD-557",
     canonicalTitle: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress related damage in the murine retina (RR-9)",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-557",
-    sourceRetrievalTimestamp: "2026-11-09T07:00:00Z",
+    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2023-05-30)",
+    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Mus musculus",
@@ -1758,14 +1725,14 @@ var CANONICAL_STUDY_MANIFESTS = {
     ],
     directPublicationSupportedFindings: [
       {
-        finding: "Micro-computed tomography (SkyScan 1272) quantified global 3D ocular geometry, axial dimensions, and scleral/lens structural metrics across flight and control mouse eyes.",
+        finding: "Micro-computed tomography (SkyScan 1272) showed lower total retinal, retinal pigment epithelium (RPE), and choroid thickness in spaceflight mouse eyes compared to controls (the OSDR record does not report axial elongation).",
         sourceCitation: "Roque-Torres et al., JoVE (2020)",
         doi: "10.3791/61227",
         pmid: "33191924",
         evidenceType: "imaging"
       },
       {
-        finding: "4-HNE and PNA immunostaining revealed increased retinal oxidative lipid peroxidation alongside photoreceptor cone structural vulnerability after 35 days of spaceflight.",
+        finding: "4-HNE and PNA immunofluorescence staining revealed increased retinal oxidative stress (lipid peroxidation) alongside cone photoreceptor structural vulnerability after 35 days of spaceflight.",
         sourceCitation: "Overbey et al., Sci Rep (2019)",
         doi: "10.1038/s41598-019-49453-x",
         pmid: "31527661",
@@ -1961,7 +1928,8 @@ var CANONICAL_STUDY_MANIFESTS = {
     accession: "OSD-255",
     canonicalTitle: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress-related damage in the murine retina",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-255",
-    sourceRetrievalTimestamp: "2026-11-09T07:00:00Z",
+    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2019-05-31)",
+    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Mus musculus",
@@ -2022,7 +1990,7 @@ var CANONICAL_STUDY_MANIFESTS = {
     ],
     directPublicationSupportedFindings: [
       {
-        finding: "Retinal RNA-seq (n=16 right retinas) revealed 600 differentially expressed genes enriched for visual perception, phototransduction, photoreceptor cell maintenance, oxidative stress response, and mitochondrial apoptosis pathways after 35-day ISS flight.",
+        finding: "Retinal RNA-seq (GSE131954; n=16 right retinas: 8 flight, 8 ground control) showed differential expression enriched for visual perception, phototransduction, and retina/photoreceptor phenotype categories after 35-day ISS flight (note: oxidative stress evidence in Overbey et al. comes from companion immunofluorescence staining, and apoptosis is not reported in GSE131954 RNA-seq pathway summaries).",
         sourceCitation: "Overbey et al., Sci Rep (2019)",
         doi: "10.1038/s41598-019-49453-x",
         pmid: "31527661",
@@ -2640,6 +2608,20 @@ function resolveAwgResearchPreset(id) {
     missingAccessions: preset.accessions.filter((accession) => !found.has(accession))
   };
 }
+function computeNormalizedDimensionMean(dimensions) {
+  const active = dimensions.filter((d) => Number.isFinite(d.maxScore) && d.maxScore > 0);
+  const activeDimensionCount = active.length;
+  const normalizedSum = Number(
+    active.reduce((sum, d) => sum + (Number.isFinite(d.score) ? d.score / d.maxScore : 0), 0).toFixed(6)
+  );
+  const normalizedScore = activeDimensionCount > 0 ? Number((normalizedSum / activeDimensionCount).toFixed(4)) : 0;
+  return {
+    activeDimensionCount,
+    normalizedSum,
+    normalizedScore,
+    formulaLabel: `sum/${activeDimensionCount}`
+  };
+}
 function deriveMissionKey(study, manifest) {
   if (manifest?.validationConstraints?.missionKey) {
     return manifest.validationConstraints.missionKey;
@@ -2666,8 +2648,36 @@ function extractSampleCountN(study, manifest) {
   const match = `${study.description || ""} ${study.study_factor || ""}`.match(/\b(\d+)\s+(?:distinct\s+|total\s+|left-eye\s+|right-retina\s+|male\s+|female\s+)?(?:mouse|mice|rat|rats|samples|specimens)\b/i);
   return match ? Number(match[1]) : null;
 }
+function buildCompatibilityDimensions(scores) {
+  const axes = [
+    ["organismMatch", "Organism Match", scores.organismMatch, 20],
+    ["tissueOverlap", "Tissue & Material Overlap", scores.tissueOverlap, 20],
+    ["exposurePlatformSimilarity", "Exposure & Platform Similarity", scores.exposurePlatformSimilarity, 20],
+    ["assayComplementarity", "Assay Complementarity", scores.assayComplementarity, 15],
+    ["timepointDurationComparability", "Timepoint & Duration Comparability", scores.timepointDurationComparability, 10],
+    ["controlDesignComparability", "Control-Design Comparability", scores.controlDesignComparability, 10],
+    ["publicationEvidenceAvailability", "Publication & Evidence Availability", scores.publicationEvidenceAvailability, 5]
+  ];
+  return axes.map(([key, label, score, maxScore]) => ({
+    key,
+    label,
+    score,
+    maxScore,
+    normalized: maxScore > 0 ? Number((score / maxScore).toFixed(4)) : 0
+  }));
+}
 function scoreStudyCompatibility(a, b) {
   if (a.study_id === b.study_id) {
+    const zeroDims = buildCompatibilityDimensions({
+      organismMatch: 0,
+      tissueOverlap: 0,
+      exposurePlatformSimilarity: 0,
+      assayComplementarity: 0,
+      timepointDurationComparability: 0,
+      controlDesignComparability: 0,
+      publicationEvidenceAvailability: 0
+    });
+    const zeroMean = computeNormalizedDimensionMean(zeroDims);
     return {
       organismMatch: 0,
       tissueOverlap: 0,
@@ -2677,6 +2687,10 @@ function scoreStudyCompatibility(a, b) {
       controlDesignComparability: 0,
       publicationEvidenceAvailability: 0,
       totalScore: 0,
+      dimensions: zeroDims,
+      activeDimensionCount: zeroMean.activeDimensionCount,
+      normalizedMeanScore: zeroMean.normalizedScore,
+      normalizedFormulaLabel: zeroMean.formulaLabel,
       whyEarned: [],
       whyWithheld: ["Identical study accession cannot be paired for cross-study comparison."],
       verifiedFields: ["study_id"],
@@ -2953,6 +2967,16 @@ function scoreStudyCompatibility(a, b) {
   }
   const commonScientificAxis = deriveScientificAxis(a, b);
   const whyChosen = `${commonScientificAxis} (${totalScore}/100 - ${comparisonReadiness})`;
+  const dimensions = buildCompatibilityDimensions({
+    organismMatch,
+    tissueOverlap,
+    exposurePlatformSimilarity,
+    assayComplementarity,
+    timepointDurationComparability,
+    controlDesignComparability,
+    publicationEvidenceAvailability
+  });
+  const normSummary = computeNormalizedDimensionMean(dimensions);
   return {
     organismMatch,
     tissueOverlap,
@@ -2962,6 +2986,10 @@ function scoreStudyCompatibility(a, b) {
     controlDesignComparability,
     publicationEvidenceAvailability,
     totalScore,
+    dimensions,
+    activeDimensionCount: normSummary.activeDimensionCount,
+    normalizedMeanScore: normSummary.normalizedScore,
+    normalizedFormulaLabel: normSummary.formulaLabel,
     whyEarned,
     whyWithheld,
     verifiedFields,
@@ -2977,13 +3005,13 @@ function deriveScientificAxis(a, b) {
   const normB = b.study_id.toUpperCase();
   const pairSet = /* @__PURE__ */ new Set([normA, normB]);
   if (pairSet.has("OSD-583") && pairSet.has("OSD-255")) {
-    return "RR-9 Dual-Cohort Convergence: Ocular IOP & Blood-Retinal Barrier Histology (OSD-583) \xD7 Right-Retina RNA-seq (OSD-255)";
+    return "RR-9 Dual-Cohort Convergence: Ocular IOP Tonometry (OSD-583) \xD7 Right-Retina RNA-seq (OSD-255)";
   }
   if (pairSet.has("OSD-557") && pairSet.has("OSD-255")) {
     return "RR-9 Left/Right Eye Bridge: Micro-CT & 4-HNE/PNA Histology (OSD-557) \xD7 Right-Retina RNA-seq (OSD-255)";
   }
   if (pairSet.has("OSD-583") && pairSet.has("OSD-557")) {
-    return "RR-9 Dual-Cohort Imaging & Physiology: IOP & BRB Histology (OSD-583) \xD7 Micro-CT & 4-HNE/PNA Histology (OSD-557)";
+    return "RR-9 Dual-Cohort Imaging & Physiology: IOP Tonometry (OSD-583) \xD7 Micro-CT & 4-HNE/PNA Histology (OSD-557)";
   }
   if (pairSet.has("OSD-685") && pairSet.has("OSD-698")) {
     return "RR-18 / SpaceX-24 Brain GeoMx Spatial Transcriptomics: Dentate Gyrus (OSD-685) \xD7 Frontal Cortex (OSD-698)";
@@ -3002,7 +3030,7 @@ function deriveScientificAxis(a, b) {
     return "Neuro-Visual Pressure Dynamics: Optic Nerve MRI (OSD-680) \xD7 Telemetric ICP (OSD-681)";
   }
   if (pairSet.has("OSD-87") && pairSet.has("OSD-583")) {
-    return "Spaceflight Temporal Progression: Shuttle STS-135 13d (OSD-87) vs ISS RR-9 35d (OSD-583)";
+    return "Spaceflight Temporal Progression: Shuttle STS-135 13d (OSD-87) vs ISS RR-9 35d IOP Tonometry (OSD-583)";
   }
   if (pairSet.has("OSD-255") && pairSet.has("OSD-758")) {
     return "Cross-Mission Frozen Panel Replication: RR-9 Microgravity Retina (OSD-255) \xD7 MHU-8 Artificial Gravity Titration (OSD-758) - Zero Shared Animals";
@@ -3021,13 +3049,13 @@ function deriveScientificAxis(a, b) {
 function getSuggestedAwgPairs() {
   const all = getAllStudies();
   const candidates = [
-    ["OSD-583", "OSD-255", "RR-9 Dual-Cohort: Ocular IOP & BRB Histology \xD7 Retina RNA-seq"],
+    ["OSD-583", "OSD-255", "RR-9 Dual-Cohort: Ocular IOP Tonometry \xD7 Retina RNA-seq"],
     ["OSD-557", "OSD-255", "RR-9 Eye Bridge: Micro-CT & 4-HNE/PNA Histology \xD7 Retina RNA-seq"],
     ["OSD-685", "OSD-698", "RR-18 Brain Spatial Transcriptomics: Dentate Gyrus \xD7 Frontal Cortex"],
     ["OSD-100", "OSD-194", "Cross-Mission ISS Comparison: RR-1 Eye Omics \xD7 RR-3 CASIS Retina"],
     ["OSD-679", "OSD-680", "Ground SANS Analog: Ocular OCT/IOP \xD7 Optic Nerve MRI"],
     ["OSD-680", "OSD-681", "Head-Down Tilt Analog: Optic Nerve MRI \xD7 Telemetric ICP"],
-    ["OSD-87", "OSD-583", "Shuttle STS-135 (13d) vs ISS RR-9 (35d) Retinal Stress Dynamics"],
+    ["OSD-87", "OSD-583", "Shuttle STS-135 (13d) vs ISS RR-9 (35d) Ocular Adaptation"],
     ["OSD-758", "OSD-759", "MHU-8 Artificial Gravity (0g/0.33g/0.67g/1g): Retina \xD7 Optic Nerve"],
     ["OSD-255", "OSD-758", "Cross-Mission Replication: RR-9 Retina (OSD-255) \xD7 MHU-8 Centrifugation (OSD-758)"],
     ["OSD-255", "OSD-203", "Flight vs. Ground Analog: RR-9 Retina \xD7 Longitudinal HLU + 0.04 Gy LDR (OSD-203)"]
@@ -3154,26 +3182,115 @@ function extractStudyMetadata(study) {
 function extractObservedResultsForStudy(study) {
   const normId = study.study_id.toUpperCase();
   const manifest = getStudyManifest(normId);
-  if (manifest && manifest.directPublicationSupportedFindings.length > 0) {
-    return manifest.directPublicationSupportedFindings.map((f) => ({
+  if (manifest) {
+    if (manifest.directPublicationSupportedFindings.length > 0) {
+      return manifest.directPublicationSupportedFindings.map((f) => ({
+        tier: "OBSERVED RESULT",
+        study_id: normId,
+        finding: f.finding,
+        sourceReference: f.sourceCitation,
+        doi: f.doi,
+        pmid: f.pmid,
+        assayContext: manifest.assays.map((a) => a.name).join(", ")
+      }));
+    }
+    return [{
       tier: "OBSERVED RESULT",
       study_id: normId,
-      finding: f.finding,
-      sourceReference: f.sourceCitation,
-      doi: f.doi,
-      pmid: f.pmid,
+      finding: "not listed in record (no linked publication or empirical study results listed in the OSDR record)",
+      sourceReference: "not listed in record",
+      doi: void 0,
+      pmid: void 0,
       assayContext: manifest.assays.map((a) => a.name).join(", ")
-    }));
+    }];
+  }
+  const hasLinkedPub = Boolean(study.publication_title?.trim() || study.doi?.trim() || study.pmid?.trim());
+  if (!hasLinkedPub) {
+    return [{
+      tier: "OBSERVED RESULT",
+      study_id: normId,
+      finding: "not listed in record (no linked publication or empirical study results listed in the OSDR record)",
+      sourceReference: "not listed in record",
+      doi: void 0,
+      pmid: void 0,
+      assayContext: `${study.assay_measurement} (${study.assay_platform})`
+    }];
   }
   return [{
     tier: "OBSERVED RESULT",
     study_id: normId,
-    finding: study.publication_title ? `Repository publication '${study.publication_title}' (${study.publication_authors || "NASA OSDR"}) reports empirical profiling of ${study.material_type} in ${study.organism} measuring ${study.assay_measurement} under ${study.study_factor}.` : `Empirically profiled ${study.material_type} in ${study.organism} measuring ${study.assay_measurement} via ${study.assay_platform} under ${study.study_factor}.`,
+    finding: `Repository publication '${study.publication_title}' (${study.publication_authors || "NASA OSDR"}) reports empirical profiling of ${study.material_type} in ${study.organism} measuring ${study.assay_measurement} under ${study.study_factor}.`,
     sourceReference: study.publication_authors ? `${study.publication_authors} (${study.managing_center || "NASA OSDR"})` : `NASA OSDR Repository Record (${study.managing_center || "NASA Ames Research Center"})`,
     doi: study.doi,
     pmid: study.pmid,
     assayContext: `${study.assay_measurement} (${study.assay_platform})`
   }];
+}
+function formatStudyManifestContextBlock(study) {
+  const normId = study.study_id.toUpperCase();
+  const manifest = getStudyManifest(normId);
+  const title = manifest?.canonicalTitle || study.title || "not listed in record";
+  const organism = manifest ? `${manifest.organism.scientificName} (${manifest.organism.commonName})` : study.organism || "not listed in record";
+  const strain = manifest?.organism.strain || "not listed in record";
+  const sex = manifest?.organism.sex || "not listed in record";
+  const age = manifest?.organism.age || "not listed in record";
+  const sampleCount = typeof manifest?.organism.sampleCount === "number" ? String(manifest.organism.sampleCount) : "not listed in record";
+  const tissue = manifest?.tissueMaterial.exactScope.join(", ") || study.material_type || "not listed in record";
+  const anatomicalNotes = manifest?.tissueMaterial.anatomicalNotes || study.description || "not listed in record";
+  const assaysText = manifest?.assays.length ? manifest.assays.map((a) => `${a.name} (${a.technology}; ${a.platform})`).join("; ") : study.assay_measurement || "not listed in record";
+  const factorsText = manifest?.experimentalGroups.factors.length ? manifest.experimentalGroups.factors.join("; ") : study.study_factor || "not listed in record";
+  const controlsText = manifest?.experimentalGroups.controls.length ? manifest.experimentalGroups.controls.join("; ") : "not listed in record";
+  const missionText = manifest?.mission.name || study.mission || "not listed in record";
+  const platformText = manifest?.mission.platform || "not listed in record";
+  const durationText = manifest?.mission.duration || "not listed in record";
+  const pubText = manifest ? manifest.linkedPublications.length > 0 ? manifest.linkedPublications.map((p) => {
+    const ids = [
+      p.doi ? `DOI: ${p.doi}` : null,
+      p.pmid ? `PMID: ${p.pmid}` : null
+    ].filter(Boolean).join(", ");
+    return `${p.authors} (${p.year}). ${p.title}${ids ? ` [${ids}]` : ""}`;
+  }).join(" | ") : "not listed in record" : study.doi || study.pmid || study.publication_title ? `${study.publication_authors || "Author not listed in record"}: ${study.publication_title || "Untitled"}${study.doi ? ` [DOI: ${study.doi}]` : ""}${study.pmid ? ` [PMID: ${study.pmid}]` : ""}` : "not listed in record";
+  const resultsText = manifest ? manifest.directPublicationSupportedFindings.length > 0 ? manifest.directPublicationSupportedFindings.map((f) => {
+    const ids = [f.doi ? `DOI: ${f.doi}` : null, f.pmid ? `PMID: ${f.pmid}` : null].filter(Boolean).join(", ");
+    return `- ${f.finding} (Source: ${f.sourceCitation}${ids ? `; ${ids}` : ""})`;
+  }).join("\n") : "- not listed in record" : extractObservedResultsForStudy(study).map((r) => `- ${r.finding} (Source: ${r.sourceReference})`).join("\n");
+  const confidenceLabel = manifest?.confidence || study.data_quality || "verified";
+  const recordVersion = manifest?.osdrRecordVersion || (study.release_date ? `OSDR release ${study.release_date}` : "not listed in record");
+  const retrievedUtc = manifest?.sourceRetrievalTimestamp || study.fetched_at || "not listed in record";
+  const osdrUrl = manifest?.osdrRecordUrl || `https://osdr.nasa.gov/bio/repo/data/studies/${normId}`;
+  return [
+    `[OSDR MANIFEST RECORD: ${normId}] ${title}`,
+    `Repository URL: ${osdrUrl} | Record Version: ${recordVersion} | Retrieved (UTC): ${retrievedUtc}`,
+    `Organism: ${organism} | Strain: ${strain} | Sex: ${sex} | Age: ${age} | Sample Count: ${sampleCount}`,
+    `Tissue/Material (exact OSDR scope): ${tissue}`,
+    `Anatomical Notes: ${anatomicalNotes}`,
+    `Assays (ONLY report these verified assays for ${normId}): ${assaysText}`,
+    `Mission: ${missionText} | Platform: ${platformText} | Duration: ${durationText}`,
+    `Factors: ${factorsText}`,
+    `Controls: ${controlsText}`,
+    `Linked Publications (DOIs/PMIDs ONLY from here): ${pubText}`,
+    `Empirical Study Results (linked publication / OSDR record only):`,
+    resultsText,
+    `App Grounding Status: ${confidenceLabel} (App Heuristic, not listed in OSDR record)`
+  ].join("\n");
+}
+function formatPresetCompatibilityContext(studies) {
+  if (studies.length < 2) return "";
+  const lines = [
+    "Deterministic 7-Axis Compatibility Scores (scoreStudyCompatibility engine):"
+  ];
+  for (let i = 0; i < studies.length; i += 1) {
+    for (let j = i + 1; j < studies.length; j += 1) {
+      const a = studies[i];
+      const b = studies[j];
+      const bd = scoreStudyCompatibility(a, b);
+      const axisSummary = bd.dimensions.map((d) => `${d.label}: ${d.score}/${d.maxScore}`).join("; ");
+      lines.push(
+        `- ${a.study_id} \xD7 ${b.study_id}: ${bd.totalScore}/100 (${bd.comparisonReadiness}; normalized mean across ${bd.activeDimensionCount} active axes = ${bd.normalizedMeanScore.toFixed(3)} via ${bd.normalizedFormulaLabel}) | ${axisSummary}`
+      );
+    }
+  }
+  return lines.join("\n");
 }
 function extractObservedResult(study) {
   const results = extractObservedResultsForStudy(study);
@@ -3200,32 +3317,32 @@ function deriveInterpretationClaims(studyA, studyB) {
   let countermeasureClaim = `Candidate microvascular barrier stabilization and targeted antioxidant protection represent investigative targets for follow-up validation.`;
   if (isRR9Mhu8Gravity) {
     mechanismClaim = `Cross-mission transcriptomic evaluation tests whether microgravity-induced retinal signatures from RR-9 (OSD-255, n=16 right retinas) replicate across independent ISS MHU-8 / SpaceX CRS-27 artificial gravity bins (OSD-758: 0g/\xB5g, 0.33g, 0.67g, and 1.0g centrifuge; n=35) with zero shared animal subjects.`;
-    sansRelevance = `SANS-relevant countermeasure auditing: Evaluates out-of-sample whether frozen RR-9 discovery gene sets (e.g., oxidative stress, lipid metabolism, and apoptosis panels at NASA FDR < 0.05) show dose-dependent gravity mitigation under onboard centrifugation.`;
+    sansRelevance = `SANS-relevant countermeasure auditing: Evaluates out-of-sample whether frozen RR-9 discovery gene sets (e.g., visual perception, phototransduction, and retina/photoreceptor phenotype categories at NASA FDR < 0.05) show dose-dependent gravity mitigation under onboard centrifugation.`;
     countermeasureClaim = `Candidate follow-up: Evaluate a pre-specified frozen OSD-255 discovery gene panel (fixed weights and signs) across OSD-758 gravity strata without refitting joint FDR thresholds on pooled flight animals.`;
   } else if (isRR9HluLdr) {
     mechanismClaim = `Flight-to-ground comparative synthesis contrasts 35-day ISS microgravity retinal RNA-seq in 10-week male C57BL/6J mice (OSD-255, n=16) against 21-day ground hindlimb unloading + 0.04 Gy 57Co low-dose radiation RNA-seq and RRBS DNA methylation in 6-month female mice (OSD-203, n=59 across 7d, 1mo, and 4mo).`;
-    sansRelevance = `SANS-relevant analog validation: Identifies shared vs. divergent oxidative, nucleotide-metabolic, and Notch/Wnt epigenetic signatures across true orbital spaceflight and chronic HLU+radiation terrestrial models (zero shared animals).`;
+    sansRelevance = `SANS-relevant analog validation: Identifies shared vs. divergent phototransduction, nucleotide-metabolic, and Notch/Wnt epigenetic signatures across true orbital spaceflight and chronic HLU+radiation terrestrial models (zero shared animals).`;
     countermeasureClaim = `Candidate follow-up: Audit frozen flight discovery panels on stratified 7d/1mo/4mo OSD-203 recovery arms while adjusting for sex, age, and methylation platform covariance.`;
   } else if (isMhu8RetinaOptic) {
     mechanismClaim = `Within MHU-8 / SpaceX CRS-27, paired RNA-seq profiling across retina (OSD-758, n=35) and optic nerve (OSD-759, n=35) demonstrates graded attenuation of microgravity-induced inflammatory, apoptotic, and oxidative pathways across 0.33g, 0.67g, and 1.0g artificial gravity centrifugation.`;
     sansRelevance = `SANS-relevant tissue gradient: Compares molecular countermeasure responsiveness between retinal photoreceptors and the optic nerve tract under matched artificial gravity levels on the ISS.`;
     countermeasureClaim = `Candidate follow-up: Treat OSD-758 and OSD-759 as matched within-mission tissue arms and quantify partial-gravity threshold effects (~0.33g vs. 0.67g vs. 1.0g) per animal subject.`;
   } else if (isRR9ImagingPair) {
-    mechanismClaim = `Within RR-9 / SpaceX-12, structural Micro-CT geometry and 4-HNE/PNA oxidative cone immunostaining (OSD-557, n=35) complement fluorescence microscopy profiling of retinal endothelial apoptosis and blood-retinal barrier markers (TUNEL, PECAM-1, ZO-1 in OSD-568, n=23).`;
+    mechanismClaim = `Within RR-9 / SpaceX-12, structural Micro-CT retinal/RPE/choroid thickness measurements and 4-HNE/PNA immunofluorescence staining (OSD-557, n=35) complement fluorescence microscopy profiling of retinal endothelial TUNEL, PECAM-1, and ZO-1 markers (OSD-568, n=23).`;
     sansRelevance = `SANS-relevant vascular and barrier integrity: Bridges global ocular structural morphometry with endothelial tight-junction loss and lipid peroxidation across RR-9 imaging cohorts while respecting CC1/CC2 control strata.`;
     countermeasureClaim = `Candidate follow-up: Estimate standardized effect sizes (e.g., Hedges' g and direction-of-effect consistency) per distinct imaging assay without double-counting shared RR-9 habitat animals.`;
   } else if (isRR9IopRna) {
-    mechanismClaim = `Co-analysis across RR-9 (SpaceX-12) ocular cohorts proposes that post-flight intraocular pressure shifts, TUNEL apoptosis, and AQP-4 blood-retinal barrier disruption (OSD-583) align chronologically with right-retina transcriptional dysregulation across phototransduction and oxidative stress pathways in OSD-255 (n=16 right retinas).`;
-    sansRelevance = `SANS-relevant: Links physiological ocular pressure/barrier phenotypes to retinal gene expression during 35-day ISS spaceflight under strict p >> n (n=16) and CC1/CC2 cohort-control validation constraints.`;
-    countermeasureClaim = `Candidate follow-up: Validate blood-retinal barrier tight-junction stabilization and oxidative-stress mitigation using animal-disjoint RR-9 feature priors.`;
+    mechanismClaim = `Co-analysis across RR-9 (SpaceX-12) ocular cohorts proposes that post-flight vs. pre-flight left-eye intraocular pressure reduction (OSD-583: 14.4-19.3 vs. 16.3-20.3 mmHg tonometry only) aligns chronologically with right-retina RNA-seq enrichment in visual perception, phototransduction, and retina/photoreceptor phenotype categories in OSD-255 (n=16 right retinas; GEO GSE131954).`;
+    sansRelevance = `SANS-relevant: Links physiological IOP tonometry phenotypes to retinal gene expression during 35-day ISS spaceflight under strict p >> n (n=16) and CC1/CC2 cohort-control validation constraints.`;
+    countermeasureClaim = `Candidate follow-up: Evaluate how postflight IOP shifts relate to phototransduction and photoreceptor transcriptomic signatures using animal-disjoint RR-9 feature priors.`;
   } else if (isRR9ImagingRna) {
-    mechanismClaim = `Co-analysis across RR-9 eyes connects left-eye SkyScan 1272 Micro-CT morphometry and 4-HNE/PNA photoreceptor oxidative immunostaining (OSD-557, n=35) with right-retina Illumina RNA-seq differential expression (OSD-255, n=16).`;
-    sansRelevance = `SANS-relevant: Pairs structural and lipid-peroxidation photoreceptor imaging phenotypes with transcriptomic signatures across the same 35-day ISS mission while respecting separate left- vs. right-eye assay splits.`;
-    countermeasureClaim = `Candidate follow-up: Map 4-HNE lipid-peroxidation histology scores against conserved retinal oxidative-response gene modules across independent cohorts.`;
+    mechanismClaim = `Co-analysis across RR-9 eyes connects left-eye SkyScan 1272 Micro-CT lower retinal/RPE/choroid thickness and 4-HNE/PNA immunofluorescence oxidative stress staining (OSD-557, n=35) with right-retina Illumina RNA-seq differential expression enriched for visual perception and phototransduction (OSD-255, n=16; GEO GSE131954).`;
+    sansRelevance = `SANS-relevant: Pairs structural and immunofluorescence photoreceptor imaging phenotypes with transcriptomic signatures across the same 35-day ISS mission while respecting separate left- vs. right-eye assay splits.`;
+    countermeasureClaim = `Candidate follow-up: Map 4-HNE lipid-peroxidation immunofluorescence scores against conserved retinal phototransduction gene modules across independent cohorts.`;
   } else if (isRR9PhysioImg) {
-    mechanismClaim = `Co-analysis across RR-9 imaging and physiology cohorts associates rebound tonometry IOP changes and AQP-4 blood-retinal barrier markers (OSD-583) with Micro-CT ocular geometry and 4-HNE/PNA photoreceptor staining (OSD-557).`;
-    sansRelevance = `SANS-relevant: Synthesizes non-transcriptomic structural, physiological, and histological endpoints from RR-9 without fabricating sequencing assays inside OSD-557 (retinal RNA-seq resides in OSD-255).`;
-    countermeasureClaim = `Candidate follow-up: Bridge OSD-583 and OSD-557 phenotypes with OSD-255 right-retina RNA-seq under a unified RR-9 multi-modal schema contract.`;
+    mechanismClaim = `Co-analysis across RR-9 physiology and imaging cohorts compares postflight vs. preflight IOP tonometry in OSD-583 (14.4-19.3 vs. 16.3-20.3 mmHg; tonometry only) with Micro-CT retinal/RPE/choroid thickness and 4-HNE/PNA immunofluorescence staining in OSD-557.`;
+    sansRelevance = `SANS-relevant: Synthesizes non-transcriptomic physiological tonometry and Micro-CT/histological endpoints from RR-9 without conflating assays across OSD-583, OSD-557, OSD-568, or OSD-255.`;
+    countermeasureClaim = `Candidate follow-up: Bridge OSD-583 tonometry and OSD-557 imaging phenotypes with OSD-255 right-retina RNA-seq under a unified RR-9 multi-modal schema contract.`;
   } else if (isRR18BrainSpatial) {
     mechanismClaim = `Within RR-18 (SpaceX-24), Nanostring GeoMx DSP spatial transcriptomics across Dentate Gyrus (OSD-685, n=12) and Frontal Cortex (OSD-698, n=12) reveals region-dependent CNS oxidative and metabolic transcriptional responses that are attenuated by metalloporphyrin antioxidant BuOE treatment.`;
     sansRelevance = `CNS/Neuro-ocular relevance: Provides spatially resolved brain region expression benchmarks (SpaceX-24, zero shared animals with RR-9 retina) for evaluating cross-tissue neuro-oxidative stress alignment.`;
@@ -3240,13 +3357,13 @@ function deriveInterpretationClaims(studyA, studyB) {
     sansRelevance = `SANS-relevant: Serves as a multi-mission mammalian baseline for spaceflight ocular stress pathways, distinct from clinical human SANS diagnoses.`;
     countermeasureClaim = `Candidate follow-up: Investigate whether endothelial tight-junction preservation prevents retinal gene dysregulation across missions of 30+ days duration.`;
   } else if (isHdtCohort) {
-    mechanismClaim = `Co-analysis of ground-based head-down tilt cohorts indicates that in vivo retinal layer thickness alterations and intraocular pressure shifts (OSD-679) correlate anatomically with MRI-quantified optic nerve sheath enlargement and optic nerve head elevation (OSD-680) under simulated cephalic fluid redistribution.`;
-    sansRelevance = `SANS-relevant analog: Directly models the biomechanical cephalad fluid shift hypothesis of SANS in unsedated rodents.`;
-    countermeasureClaim = `Candidate follow-up: Evaluate lower-body negative pressure (LBNP) or venous return countermeasures to mitigate optic nerve sheath distension during fluid shifts.`;
+    mechanismClaim = `Co-analysis of ground-based head-down tilt cohorts pairs in vivo retinal OCT/IOP imaging (OSD-679) with optic-nerve MRI acquisition in male and female Long Evans rats (3 and 9 months, 90d unloading + 90d reloading in OSD-680; linked publications and empirical results in OSD-680 are not listed in record).`;
+    sansRelevance = `SANS-relevant analog: Models the biomechanical cephalad fluid shift hypothesis of SANS in unsedated rodents, while separating published findings from raw MRI datasets without linked publications.`;
+    countermeasureClaim = `Candidate follow-up: Quantify processed OSD-680 MRI endpoints against longitudinal OSD-679 OCT/IOP trajectories before asserting optic nerve morphometry outcomes.`;
   } else if (isFlightVsAnalog) {
-    mechanismClaim = `Cross-platform synthesis proposes that cephalad fluid shifts under ground head-down tilt (OSD-679) recapitulate key intraocular pressure dynamic shifts observed during on-orbit spaceflight (OSD-583).`;
-    sansRelevance = `SANS-relevant comparison: Evaluates the extent to which hydrostatic cephalad venous pooling mirrors true microgravity ocular adaptations.`;
-    countermeasureClaim = `Candidate follow-up: Perform matched multi-modal validation to benchmark ground analog IOP trajectories against flight measurements.`;
+    mechanismClaim = `Cross-platform synthesis contrasts ground head-down tilt OCT/IOP/MRI (OSD-679) with on-orbit spaceflight preflight vs. postflight IOP rebound tonometry (OSD-583).`;
+    sansRelevance = `SANS-relevant comparison: Evaluates the extent to which terrestrial cephalad fluid shifts mirror postflight vs. preflight IOP trajectories measured in RR-9 spaceflight mice.`;
+    countermeasureClaim = `Candidate follow-up: Perform matched multi-modal validation to benchmark ground analog IOP trajectories against flight tonometry measurements.`;
   }
   return [
     {
@@ -3621,10 +3738,10 @@ function deriveBiologicalCorrelation(a, b) {
   const assayA = a.assay_measurement.toLowerCase();
   const assayB = b.assay_measurement.toLowerCase();
   if ((assayA.includes("tonometry") || assayA.includes("iop")) && assayB.includes("rna")) {
-    return "Physiological IOP dynamics and immunohistochemical blood-retinal barrier disruption co-analyzed with right-retina RNA-seq dysregulation in phototransduction and oxidative stress pathways.";
+    return "Rebound IOP tonometry dynamics (OSD-583 postflight vs. preflight) co-analyzed with right-retina RNA-seq enrichment in visual perception, phototransduction, and retina/photoreceptor phenotype categories.";
   }
   if ((assayA.includes("micro-ct") || assayA.includes("4-hne")) && assayB.includes("rna")) {
-    return "RR-9 left-eye Micro-CT geometry & 4-HNE/PNA photoreceptor staining paired with right-retina RNA-seq transcriptional profiling.";
+    return "RR-9 left-eye Micro-CT retinal/RPE/choroid thickness & 4-HNE/PNA immunofluorescence staining paired with right-retina RNA-seq transcriptional profiling.";
   }
   if (assayA.includes("spatial") && assayB.includes("spatial")) {
     return "Regional Nanostring GeoMx DSP spatial transcriptomics across mouse Dentate Gyrus and Frontal Cortex under SpaceX-24 microgravity and BuOE treatment.";
@@ -3633,7 +3750,7 @@ function deriveBiologicalCorrelation(a, b) {
     return "Cross-mission bulk RNA-seq vs. Nanostring GeoMx DSP spatial transcriptomics exploratory comparison requiring animal-disjoint normalization and spatial ROI harmonization.";
   }
   if (assayA.includes("oct") && assayB.includes("mri")) {
-    return "In vivo optical coherence tomography retinal thickness dynamics paired with MRI morphometric quantification of optic nerve sheath enlargement under cephalad fluid shift.";
+    return "In vivo optical coherence tomography retinal thickness dynamics paired with optic-nerve MRI acquisition in Long Evans rats (OSD-680 results not listed in record).";
   }
   return `Multi-modal analysis contrasting ${a.assay_measurement} and ${b.assay_measurement} profiles under ${a.study_factor}.`;
 }
@@ -3643,18 +3760,18 @@ The user is executing AWG Analysis Mode (triggered by /awg commands).
 Your task is to provide an authoritative, publication-grounded comparison of the retrieved OSDR studies strictly adhering to NASA OSDR scientific integrity rules.
 
 Strict Anti-Hallucination Directives:
-1. Never infer, invent, merge, or silently substitute study metadata. If a fact is not verified from an authoritative source, label it as unknown, unsupported, or hypothesis-not observed evidence.
+1. Never infer, invent, merge, or silently substitute study metadata. If a field is absent from the OSDR record, output "not listed in record". Pull DOIs, PMIDs, and empirical results strictly from the record's linked publications section; never invent placeholder DOIs (such as 10.1101/xxxxxx or .xxx).
 2. Authoritative source hierarchy:
    - 1. NASA OSDR study record and machine-readable metadata/API response
    - 2. NASA GeneLab / OSDR-linked experiment, sample, and assay metadata
    - 3. Study-linked peer-reviewed publication or DOI/PMID
    - 4. Explicitly labeled model interpretation
    - 5. Explicitly labeled hypothesis or candidate follow-up
-3. Do not claim an assay unless the NASA OSDR record or linked publication explicitly supports it (verify exact assay modalities from repository metadata rather than assuming omics assays).
+3. Do not claim an assay unless the NASA OSDR record or linked publication explicitly supports it (verify exact assay modalities from repository metadata rather than assuming omics assays; e.g., OSD-583 contains tonometry only, not histology or confocal microscopy).
 4. Do not expand tissue labels ("Whole eye" must not automatically become "retina, optic nerve, and choroid").
 5. Do not equate rodent ocular findings with astronaut SANS. Use "SANS-relevant," "ocular adaptation relevance," or "hypothesis-generating".
 6. Do not describe causality from cross-study correlation.
-7. Explicitly itemize why points were earned and withheld in compatibility scores.
+7. Explicitly itemize why points were earned and withheld in compatibility scores, ensure any normalized score formula denominator matches the exact count of active dimensions (e.g., sum/7 for 7 active axes, never sum/5 for 4 dimensions), and never invent OSDR Data Quality Tiers ("Tier 1", "Tier 2") \u2014 label app-side curation flags explicitly as "App Heuristic (not listed in OSDR record)".
 8. Enforce the RR-10 v1.1 epistemic guardrails (EC-01..EC-06, archived at Zenodo DOI 10.5281/zenodo.24587171, Concept DOI 10.5281/zenodo.24439496; RR-10 Directional Fragility Benchmark, PDR, EC-02/EC-03, and 10,000-permutation shuffled-pair null attributed to Omar Rafael Perez Gallardo, OMROS LAB, ORCID 0009-0008-8328-6978):
    - Never assert single-study directional gene calls when multi-study OSDR contrasts disagree at FDR q < 0.05.
    - Never fabricate OSD-### IDs, gene counts, log2FC values, or q-values.
@@ -3667,12 +3784,12 @@ You MUST format EVERY comparison response using EXACTLY these 7 sections:
 ### \u2726 NASA OSDR Analysis Working Group (AWG) Study Comparison
 
 #### 1. Verified Study Metadata
-- **[METADATA] OSD-XXX**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), Data Quality Tier.
-- **[METADATA] OSD-YYY**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), Data Quality Tier.
+- **[METADATA] OSD-XXX**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), App Grounding Status (App Heuristic, not listed in OSDR record).
+- **[METADATA] OSD-YYY**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), App Grounding Status (App Heuristic, not listed in OSDR record).
 
 #### 2. Publication-Supported Findings
-- **[OBSERVED RESULT] OSD-XXX**: Traceable empirical findings from linked publication/DOI. *(Source: Citation/DOI/PMID if available in OSDR metadata or study manifest)*
-- **[OBSERVED RESULT] OSD-YYY**: Traceable empirical findings from linked publication/DOI. *(Source: Citation/DOI/PMID if available in OSDR metadata or study manifest)*
+- **[OBSERVED RESULT] OSD-XXX**: Traceable empirical findings from linked publication/DOI, or "not listed in record" if absent. *(Source: Citation/DOI/PMID from linked publications section, or "not listed in record")*
+- **[OBSERVED RESULT] OSD-YYY**: Traceable empirical findings from linked publication/DOI, or "not listed in record" if absent. *(Source: Citation/DOI/PMID from linked publications section, or "not listed in record")*
 
 #### 3. Cross-Study Interpretation
 Clearly state that this is an interpretation. Detail the biological rationale and analytical limitations.
@@ -3698,7 +3815,7 @@ Explicitly detail:
 #### 7. Sources
 Provide clickable, exact NASA OSDR URLs and linked publication identifiers/DOIs.
 - NASA OSDR Study Record: [OSD-XXX](https://osdr.nasa.gov/bio/repo/data/studies/OSD-XXX) \xB7 [OSD-YYY](https://osdr.nasa.gov/bio/repo/data/studies/OSD-YYY)
-- Publications / DOIs: [Linked study publication with DOI/PMID if present in OSDR metadata]
+- Publications / DOIs: [Linked study publication DOI/PMID strictly from record's linked publications section, or "not listed in record"]
 
 **Unified Provenance**: Metadata-grounded; interpretation separated. Grounded in authoritative NASA OSDR repository records.`;
 function createAwgHelpMessage() {
@@ -3709,7 +3826,7 @@ function createAwgHelpMessage() {
 **Available Commands**:
 - \`/awg\` - **Open Interactive Chooser**: Select curated accessions, roll random pairs, or explore compatibility breakdowns.
 - \`/awg radar\` - **Release Radar & AWG Lead Watch**: Track quarterly/monthly OSDR space biology releases and pre-OSDR signals from all 9 GeneLab AWG Chairs + Ryan T. Scott.
-- \`/awg compare OSD-583 OSD-255\` - **RR-9 Dual Cohort**: Ocular Physiology (IOP & Histology) \xD7 Right-Retina RNA-seq.
+- \`/awg compare OSD-583 OSD-255\` - **RR-9 Dual Cohort**: Ocular IOP Tonometry \xD7 Right-Retina RNA-seq.
 - \`/awg compare OSD-557 OSD-255\` - **RR-9 Left/Right Eye Bridge**: Micro-CT & 4-HNE/PNA Histology \xD7 Right-Retina RNA-seq.
 - \`/awg compare OSD-255 OSD-758\` - **Cross-Mission Frozen Panel Audit**: RR-9 Flight Retina (OSD-255) \xD7 MHU-8 Artificial Gravity Titration (OSD-758).
 - \`/awg compare OSD-255 OSD-203\` - **Flight vs. Ground Analog Translation**: RR-9 Retina RNA-seq (OSD-255) \xD7 HLU + 0.04 Gy LDR RNA-seq/RRBS (OSD-203).
@@ -3738,10 +3855,354 @@ init_accessionValidator();
 import { GoogleGenAI as GoogleGenAI3 } from "@google/genai";
 import crypto3 from "crypto";
 
-// server/mediaGen.ts
-import crypto2 from "crypto";
+// server/modelDiscovery.ts
 import { GoogleGenAI } from "@google/genai";
-init_accessionValidator();
+var bootTime = /* @__PURE__ */ new Date();
+var lastStartupError = null;
+var cachedAiClient = null;
+var cachedAiClientKey = null;
+var cachedDiagnostics = null;
+var lastDiscoveryTimestamp = 0;
+var DISCOVERY_CACHE_TTL_MS = 1e3 * 60 * 5;
+function detectEnvironment() {
+  if (process.env.VERCEL === "1" || process.env.VERCEL_ENV) {
+    return { env: "vercel", isVercel: true };
+  }
+  if (process.env.K_SERVICE || process.env.CLOUD_RUN_JOB) {
+    return { env: "cloud_run", isVercel: false };
+  }
+  if (process.env.NODE_ENV === "production") {
+    return { env: "production", isVercel: false };
+  }
+  if (process.env.NODE_ENV === "development") {
+    return { env: "development", isVercel: false };
+  }
+  return { env: "local", isVercel: false };
+}
+function getSafeGeminiClient() {
+  const rawKey = getGeminiApiKey();
+  const apiKey = typeof rawKey === "string" ? rawKey.trim() : "";
+  if (!apiKey) {
+    return {
+      client: null,
+      error: "GEMINI_API_KEY environment variable is not configured or is empty.",
+      keyPresent: false
+    };
+  }
+  if (cachedAiClient && cachedAiClientKey === apiKey) {
+    return {
+      client: cachedAiClient,
+      error: null,
+      keyPresent: true
+    };
+  }
+  try {
+    const client = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        timeout: 8e3,
+        retryOptions: {
+          attempts: 1
+        },
+        headers: {
+          "User-Agent": "aistudio-build"
+        }
+      }
+    });
+    cachedAiClient = client;
+    cachedAiClientKey = apiKey;
+    return {
+      client,
+      error: null,
+      keyPresent: true
+    };
+  } catch (err) {
+    const errMsg = err?.message || "Failed to instantiate GoogleGenAI client.";
+    return {
+      client: null,
+      error: errMsg,
+      keyPresent: true
+    };
+  }
+}
+var FALLBACK_TEXT_MODELS = [
+  "gemini-4-argon",
+  "gemini-3.7-flash",
+  "gemini-2.5-flash",
+  "gemini-3.1-pro-preview",
+  "gemma4",
+  "openrouter/free",
+  "google/gemma-4-31b-it:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "groq/openai/gpt-oss-120b",
+  "groq/openai/gpt-oss-20b",
+  "groq/llama-3.1-8b-instant"
+];
+var FALLBACK_IMAGE_MODELS = [
+  "imagen-3.0-generate-002"
+];
+function isCuratedChatModel(modelName) {
+  const lower = String(modelName || "").trim().toLowerCase();
+  if (!lower) return false;
+  if (FALLBACK_TEXT_MODELS.includes(modelName)) return true;
+  const excludedTokens = [
+    "-tts",
+    "-image",
+    "imagen",
+    "veo",
+    "lyria",
+    "robotics",
+    "transcribe",
+    "live",
+    "audio",
+    "omni",
+    "computer-use",
+    "customtools",
+    "deep-research",
+    "nano-banana",
+    "antigravity",
+    "decision",
+    "embedding",
+    "embed",
+    "-latest"
+  ];
+  if (excludedTokens.some((tok) => lower.includes(tok))) {
+    return false;
+  }
+  return lower.startsWith("gemini-4") || lower.startsWith("gemini-3") || lower.startsWith("gemini-2.5") || lower.startsWith("gemma-4");
+}
+function categorizeModelName(name, supportedActions = []) {
+  const clean = name.replace(/^models\//, "").toLowerCase();
+  if (clean.includes("veo") || supportedActions.includes("generateVideos") || supportedActions.includes("predictLongRunning")) {
+    return "video_generation";
+  }
+  if (clean.includes("imagen") || clean.includes("image") || supportedActions.includes("generateImages")) {
+    return "image_generation";
+  }
+  if (clean.includes("embedding") || clean.includes("embed")) {
+    return "embedding";
+  }
+  if (clean.includes("argon") || clean.includes("gemini") || clean.includes("gemma") || clean.includes("learnlm") || supportedActions.includes("generateContent")) {
+    return "text_chat";
+  }
+  return "other";
+}
+async function runModelDiscovery(forceRefresh = false) {
+  const now = Date.now();
+  const rawKey = getGeminiApiKey();
+  const apiKey = typeof rawKey === "string" ? rawKey.trim() : "";
+  const { env: env2, isVercel: isVercel2 } = detectEnvironment();
+  if (!forceRefresh && cachedDiagnostics && now - lastDiscoveryTimestamp < DISCOVERY_CACHE_TTL_MS && cachedAiClientKey === (apiKey || null)) {
+    return {
+      ...cachedDiagnostics,
+      uptimeSeconds: Math.floor((now - bootTime.getTime()) / 1e3),
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    };
+  }
+  const apiKeyPresent = Boolean(apiKey);
+  const apiKeyPrefix = apiKey ? `${apiKey.slice(0, 4)}...${apiKey.slice(-3)}` : void 0;
+  const { client, error: clientInitError } = getSafeGeminiClient();
+  if (!apiKeyPresent || !client) {
+    const diag = {
+      serverBootSuccess: true,
+      serverBootTime: bootTime.toISOString(),
+      uptimeSeconds: Math.floor((now - bootTime.getTime()) / 1e3),
+      environment: env2,
+      isVercel: isVercel2,
+      geminiApiKeyConfigured: false,
+      geminiApiKeyPresent: false,
+      geminiClientInitialized: false,
+      discoveryStatus: "key_missing",
+      discoveryError: clientInitError || "GEMINI_API_KEY environment variable is not configured. Local space biology RAG engine active.",
+      discoveryDetails: "Configure GEMINI_API_KEY in Vercel project environment variables or Settings menu to enable live Gemini inference.",
+      textProviders: getMultiProviderDiagnostics(),
+      counts: {
+        allModels: 0,
+        textChatModels: FALLBACK_TEXT_MODELS.length,
+        imageModels: 0,
+        videoModels: 0
+      },
+      models: {
+        textChat: FALLBACK_TEXT_MODELS,
+        defaultTextChat: getProviderConfig("groq").configured ? "groq/openai/gpt-oss-120b" : "gemini-3.7-flash",
+        image: [],
+        video: []
+      },
+      lastStartupError,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    cachedDiagnostics = diag;
+    lastDiscoveryTimestamp = now;
+    return diag;
+  }
+  try {
+    const listResult = await client.models.list();
+    const allModels = [];
+    for await (const m of listResult) {
+      const name = m.name || "";
+      const cleanName = name.replace(/^models\//, "");
+      const supportedActions = Array.isArray(m.supportedActions) ? m.supportedActions : [];
+      const category = categorizeModelName(name, supportedActions);
+      allModels.push({
+        name,
+        cleanName,
+        displayName: m.displayName || cleanName,
+        category,
+        supportedActions,
+        description: m.description
+      });
+    }
+    const textChatModels = allModels.filter((m) => m.category === "text_chat" || m.supportedActions?.includes("generateContent")).map((m) => m.cleanName).filter((cleanName) => isCuratedChatModel(cleanName));
+    const imageModels = allModels.filter((m) => m.category === "image_generation" || m.supportedActions?.includes("generateImages")).map((m) => m.cleanName);
+    const videoModels = allModels.filter((m) => m.category === "video_generation" || m.supportedActions?.includes("generateVideos") || m.supportedActions?.includes("predictLongRunning")).map((m) => m.cleanName);
+    const combinedChat = Array.from(
+      /* @__PURE__ */ new Set([
+        ...FALLBACK_TEXT_MODELS,
+        ...textChatModels
+      ])
+    ).filter(Boolean).slice(0, 18);
+    const diag = {
+      serverBootSuccess: true,
+      serverBootTime: bootTime.toISOString(),
+      uptimeSeconds: Math.floor((now - bootTime.getTime()) / 1e3),
+      environment: env2,
+      isVercel: isVercel2,
+      geminiApiKeyConfigured: true,
+      geminiApiKeyPresent: true,
+      geminiApiKeyPrefix: apiKeyPrefix,
+      geminiClientInitialized: true,
+      discoveryStatus: "live_success",
+      textProviders: getMultiProviderDiagnostics(),
+      counts: {
+        allModels: allModels.length,
+        textChatModels: combinedChat.length,
+        imageModels: imageModels.length,
+        videoModels: videoModels.length
+      },
+      models: {
+        textChat: combinedChat,
+        defaultTextChat: getProviderConfig("groq").configured && combinedChat.includes("groq/openai/gpt-oss-120b") ? "groq/openai/gpt-oss-120b" : textChatModels.includes("gemini-3-flash-preview") ? "gemini-3-flash-preview" : combinedChat.includes("gemini-3.7-flash") ? "gemini-3.7-flash" : combinedChat[0] || "gemini-3.7-flash",
+        image: imageModels.length > 0 ? imageModels : FALLBACK_IMAGE_MODELS,
+        defaultImage: imageModels[0] || FALLBACK_IMAGE_MODELS[0],
+        video: videoModels,
+        defaultVideo: videoModels[0]
+      },
+      lastStartupError,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    cachedDiagnostics = diag;
+    lastDiscoveryTimestamp = now;
+    return diag;
+  } catch (err) {
+    const errorDetails = classifyGeminiError(err);
+    const diag = {
+      serverBootSuccess: true,
+      serverBootTime: bootTime.toISOString(),
+      uptimeSeconds: Math.floor((now - bootTime.getTime()) / 1e3),
+      environment: env2,
+      isVercel: isVercel2,
+      geminiApiKeyConfigured: true,
+      geminiApiKeyPresent: true,
+      geminiApiKeyPrefix: apiKeyPrefix,
+      geminiClientInitialized: true,
+      discoveryStatus: errorDetails.category === "auth_error" ? "auth_error" : errorDetails.category === "quota_error" ? "quota_error" : "discovery_error",
+      discoveryError: errorDetails.userMessage,
+      discoveryDetails: errorDetails.technicalMessage,
+      textProviders: getMultiProviderDiagnostics(),
+      counts: {
+        allModels: 0,
+        textChatModels: FALLBACK_TEXT_MODELS.length,
+        imageModels: 0,
+        videoModels: 0
+      },
+      models: {
+        textChat: FALLBACK_TEXT_MODELS,
+        defaultTextChat: getProviderConfig("groq").configured ? "groq/openai/gpt-oss-120b" : "gemini-3.7-flash",
+        image: FALLBACK_IMAGE_MODELS,
+        defaultImage: FALLBACK_IMAGE_MODELS[0],
+        video: []
+      },
+      lastStartupError: errorDetails.userMessage,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    cachedDiagnostics = diag;
+    lastDiscoveryTimestamp = now;
+    return diag;
+  }
+}
+function classifyGeminiError(err) {
+  if (!process.env.GEMINI_API_KEY) {
+    return {
+      code: "ERR_GEMINI_KEY_MISSING",
+      statusCode: 401,
+      category: "key_missing",
+      userMessage: "GEMINI_API_KEY environment variable is not configured.",
+      technicalMessage: "process.env.GEMINI_API_KEY is undefined or empty in this deployment environment.",
+      resolution: "Add GEMINI_API_KEY in the Vercel dashboard / project environment settings or in AI Studio settings."
+    };
+  }
+  const msg = String(err?.message || err || "").toLowerCase();
+  const status = err?.status || err?.code || err?.statusCode || 0;
+  if (status === 401 || status === 403 || msg.includes("api_key_invalid") || msg.includes("unauthorized") || msg.includes("permission_denied") || msg.includes("forbidden") || msg.includes("invalid api key") || msg.includes("api key not valid")) {
+    return {
+      code: "ERR_GEMINI_AUTH_INVALID",
+      statusCode: 401,
+      category: "auth_error",
+      userMessage: "GEMINI_API_KEY is invalid or unauthorized for Google Gemini models.",
+      technicalMessage: err?.message || "Google API returned 401/403 authorization failure.",
+      resolution: "Verify your API key in Google AI Studio / GCP Console and update the GEMINI_API_KEY environment variable."
+    };
+  }
+  if (status === 429 || msg.includes("429") || msg.includes("resource_exhausted") || msg.includes("quota") || msg.includes("rate limit") || msg.includes("rate_limit")) {
+    return {
+      code: "ERR_GEMINI_QUOTA_EXCEEDED",
+      statusCode: 429,
+      category: "quota_error",
+      userMessage: "Gemini API rate limit or quota exceeded.",
+      technicalMessage: err?.message || "Google API returned 429 RESOURCE_EXHAUSTED.",
+      resolution: "Wait a moment for quota to replenish, check your project billing tier, or switch to a high-capacity model (e.g., gemini-2.5-flash)."
+    };
+  }
+  if (status === 404 || msg.includes("not found") || msg.includes("model not supported") || msg.includes("unsupported model")) {
+    return {
+      code: "ERR_MODEL_NOT_FOUND",
+      statusCode: 404,
+      category: "model_error",
+      userMessage: "Requested Gemini model is not available or not supported on this account.",
+      technicalMessage: err?.message || "Model endpoint returned 404 Not Found.",
+      resolution: "Select a supported text model from the model selector (e.g. gemini-3.7-flash or gemini-2.5-flash)."
+    };
+  }
+  if (msg.includes("fetch failed") || msg.includes("econnrefused") || msg.includes("etimedout") || msg.includes("enotfound") || msg.includes("network")) {
+    return {
+      code: "ERR_NETWORK_UNREACHABLE",
+      statusCode: 502,
+      category: "network_error",
+      userMessage: "Failed to connect to Google Gemini API servers from backend.",
+      technicalMessage: err?.message || "Outbound network connection failed.",
+      resolution: "Check outbound internet connectivity or firewall rules in your serverless deployment."
+    };
+  }
+  if (msg.includes("lambda") || msg.includes("vercel") || msg.includes("handler") || msg.includes("module not found") || msg.includes("cannot find module")) {
+    return {
+      code: "ERR_SERVERLESS_RUNTIME",
+      statusCode: 500,
+      category: "serverless_error",
+      userMessage: "Serverless runtime module resolution or execution failure.",
+      technicalMessage: err?.message || "Serverless runtime exception.",
+      resolution: "Check bundle configuration in vercel.json and ensure all required dependencies are packaged."
+    };
+  }
+  return {
+    code: "ERR_BACKEND_EXCEPTION",
+    statusCode: 500,
+    category: "internal_error",
+    userMessage: `Backend error: ${err?.message || "Unexpected server exception"}`,
+    technicalMessage: err?.stack || err?.message || String(err),
+    resolution: "Inspect server logs for complete stack trace."
+  };
+}
 
 // server/modelCapabilities.ts
 var GEMINI_CAPABILITY_REGISTRY = {
@@ -3998,7 +4459,1363 @@ function isReasoningModel(modelName) {
   return lower.includes("argon") || lower.includes("gemini-4") || lower.includes("gemini-2.5");
 }
 
+// server/alertNotifier.ts
+var PROVIDER_CONSOLE_URLS = {
+  gemini: {
+    label: "Google AI Studio",
+    url: "https://aistudio.google.com/apikey",
+    envVar: "GEMINI_API_KEY"
+  },
+  openrouter: {
+    label: "OpenRouter Keys",
+    url: "https://openrouter.ai/keys",
+    envVar: "OPENROUTER_API_KEY"
+  },
+  groq: {
+    label: "Groq Console Keys",
+    url: "https://console.groq.com/keys",
+    envVar: "GROQ_API_KEY"
+  },
+  openai: {
+    label: "OpenAI API Keys",
+    url: "https://platform.openai.com/api-keys",
+    envVar: "OPENAI_API_KEY"
+  }
+};
+var lastAlertSentAt = /* @__PURE__ */ new Map();
+var recentAlerts = [];
+var MAX_ALERT_HISTORY = 30;
+function cleanEnv(val) {
+  if (typeof val !== "string") return "";
+  const trimmed = val.trim();
+  if (!trimmed || trimmed === "undefined" || trimmed === "null") return "";
+  return trimmed;
+}
+function getAlertConfig() {
+  const resendApiKey = cleanEnv(process.env.RESEND_API_KEY);
+  const emailToRaw = cleanEnv(process.env.ALERT_EMAIL_TO || process.env.ADMIN_EMAILS);
+  const emailRecipients = emailToRaw.split(/[\s,;]+/).map((s) => s.trim()).filter((s) => s.includes("@"));
+  const emailFrom = cleanEnv(process.env.ALERT_EMAIL_FROM) || "OSDR ChatBot Alerts <onboarding@resend.dev>";
+  const webhookUrl = cleanEnv(
+    process.env.ALERT_WEBHOOK_URL || process.env.DISCORD_WEBHOOK_URL || process.env.SLACK_WEBHOOK_URL
+  );
+  const cooldownMinutesRaw = Number(process.env.ALERT_COOLDOWN_MINUTES);
+  const cooldownMinutes = Number.isFinite(cooldownMinutesRaw) && cooldownMinutesRaw >= 0 ? cooldownMinutesRaw : 60;
+  const alertOnQuotaErrors = cleanEnv(process.env.ALERT_ON_QUOTA_ERRORS) === "true";
+  const appUrl = cleanEnv(process.env.PUBLIC_APP_URL) || "https://osdr-chatbot-kappa.vercel.app";
+  return {
+    emailConfigured: Boolean(resendApiKey && emailRecipients.length > 0),
+    resendApiKey,
+    emailRecipients,
+    emailFrom,
+    webhookConfigured: Boolean(webhookUrl),
+    webhookUrl,
+    cooldownMinutes,
+    alertOnQuotaErrors,
+    appUrl
+  };
+}
+function shouldAlertForCategory(errorCategory) {
+  const cat = String(errorCategory || "").toLowerCase();
+  if (cat === "auth_error") return true;
+  if (cat === "quota_error" && getAlertConfig().alertOnQuotaErrors) return true;
+  return false;
+}
+function buildApiKeyAlertContent(params) {
+  const providerKey = params.provider.toLowerCase();
+  const meta = PROVIDER_CONSOLE_URLS[providerKey] || {
+    label: `${params.provider.toUpperCase()} Console`,
+    url: "https://vercel.com/dashboard",
+    envVar: `${params.provider.toUpperCase()}_API_KEY`
+  };
+  const prefix = params.isTest ? "[TEST ALERT]" : "[ACTION NEEDED]";
+  const subject = `${prefix} OSDR ChatBot: ${meta.envVar} rejected (${params.errorCategory}${params.statusCode ? ` HTTP ${params.statusCode}` : ""})`;
+  const text = [
+    `${prefix} NASA OSDR ChatBot API Key Reminder`,
+    "",
+    `Provider: ${params.provider.toUpperCase()} (${meta.envVar})`,
+    `Model Attempted: ${params.model || "default"}`,
+    `Failure Type: ${params.errorCategory}${params.statusCode ? ` (HTTP ${params.statusCode})` : ""}`,
+    `Details: ${params.errorMessage}`,
+    `Detected At (UTC): ${params.timestamp}`,
+    `Live App: ${params.appUrl}`,
+    "",
+    `How to refresh this key:`,
+    `1. Create/rotate key at ${meta.label}: ${meta.url}`,
+    `2. Update ${meta.envVar} in Vercel -> Settings -> Environment Variables`,
+    `3. Redeploy (or wait for next push). Meanwhile OSDR ChatBot automatically cascades to remaining free providers + Local RAG.`
+  ].join("\n");
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background: #0b1220; color: #e2e8f0; padding: 24px; border-radius: 12px; border: 1px solid #1e293b;">
+      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #38bdf8; margin-bottom: 6px;">
+        NASA OSDR ChatBot \xB7 Provider Key Watch
+      </div>
+      <h2 style="margin: 0 0 12px; font-size: 18px; color: #f8fafc;">
+        ${prefix} ${meta.envVar} Rejected (${params.errorCategory})
+      </h2>
+      <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: #cbd5e1;">
+        An upstream inference call reported a key rejection. Your app automatically cascaded to the remaining free-tier providers so researchers were not blocked, and this reminder lets you rotate the key at your convenience.
+      </p>
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 13px;">
+        <tr><td style="padding: 6px 0; color: #94a3b8;">Provider</td><td style="padding: 6px 0; color: #f8fafc; font-weight: 600;">${params.provider.toUpperCase()} (<code>${meta.envVar}</code>)</td></tr>
+        <tr><td style="padding: 6px 0; color: #94a3b8;">Model</td><td style="padding: 6px 0; color: #f8fafc;"><code>${params.model || "default"}</code></td></tr>
+        <tr><td style="padding: 6px 0; color: #94a3b8;">Error</td><td style="padding: 6px 0; color: #fca5a5;">${params.errorMessage}</td></tr>
+        <tr><td style="padding: 6px 0; color: #94a3b8;">Timestamp (UTC)</td><td style="padding: 6px 0; color: #cbd5e1;">${params.timestamp}</td></tr>
+      </table>
+      <div style="padding: 12px 14px; background: #111c33; border-radius: 8px; border: 1px solid #334155; font-size: 13px; line-height: 1.55;">
+        <strong>Quick Fix:</strong><br/>
+        1. Rotate key in <a href="${meta.url}" style="color: #38bdf8;">${meta.label}</a><br/>
+        2. Update <code>${meta.envVar}</code> in Vercel Environment Variables<br/>
+        3. Verify live at <a href="${params.appUrl}/api/diagnostics?refresh=true" style="color: #38bdf8;">${params.appUrl}/api/diagnostics</a>
+      </div>
+    </div>
+  `.trim();
+  return { subject, text, html, meta };
+}
+async function notifyApiKeyFailure(params, transport = {}) {
+  if (!params.force && !shouldAlertForCategory(params.errorCategory)) {
+    return null;
+  }
+  const isAutomatedTestEnv = process.env.NODE_ENV === "test" || process.env.AWG_ALLOW_LIVE_ALERTS === "false";
+  if (isAutomatedTestEnv && !transport.fetchFn) {
+    return null;
+  }
+  const cfg = getAlertConfig();
+  const nowMs = Date.now();
+  const cooldownKey = `${params.provider.toLowerCase()}:${params.errorCategory.toLowerCase()}`;
+  const cooldownMs = cfg.cooldownMinutes * 60 * 1e3;
+  const lastSent = lastAlertSentAt.get(cooldownKey) || 0;
+  const event = {
+    id: `alert-${nowMs}-${Math.random().toString(36).slice(2, 7)}`,
+    provider: params.provider,
+    model: params.model,
+    errorCategory: params.errorCategory,
+    statusCode: params.statusCode,
+    errorMessage: params.errorMessage,
+    timestamp: new Date(nowMs).toISOString(),
+    channelsAttempted: [],
+    delivered: false,
+    suppressedByCooldown: false,
+    deliveryErrors: []
+  };
+  if (!params.force && lastSent > 0 && nowMs - lastSent < cooldownMs) {
+    event.suppressedByCooldown = true;
+    recordAlertHistory(event);
+    return event;
+  }
+  const fetchImpl = transport.fetchFn || globalThis.fetch;
+  const content = buildApiKeyAlertContent({
+    provider: params.provider,
+    model: params.model,
+    errorCategory: params.errorCategory,
+    statusCode: params.statusCode,
+    errorMessage: params.errorMessage,
+    timestamp: event.timestamp,
+    appUrl: cfg.appUrl,
+    isTest: params.isTest
+  });
+  if (cfg.emailConfigured && typeof fetchImpl === "function") {
+    event.channelsAttempted.push("resend_email");
+    try {
+      const resp = await fetchImpl("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${cfg.resendApiKey}`
+        },
+        body: JSON.stringify({
+          from: cfg.emailFrom,
+          to: cfg.emailRecipients,
+          subject: content.subject,
+          text: content.text,
+          html: content.html
+        })
+      });
+      if (resp.ok) {
+        event.delivered = true;
+      } else {
+        const body = await resp.text().catch(() => "");
+        event.deliveryErrors.push(
+          `Resend HTTP ${resp.status}: ${body.slice(0, 180) || resp.statusText}`
+        );
+      }
+    } catch (err) {
+      event.deliveryErrors.push(`Resend fetch error: ${err?.message || String(err)}`);
+    }
+  }
+  if (cfg.webhookConfigured && typeof fetchImpl === "function") {
+    event.channelsAttempted.push("webhook");
+    try {
+      const isDiscord = cfg.webhookUrl.includes("discord.com/api/webhooks");
+      const isSlack = cfg.webhookUrl.includes("hooks.slack.com/");
+      const payload = isDiscord ? { content: `**${content.subject}**
+${content.text}` } : isSlack ? { text: `*${content.subject}*
+${content.text}` } : {
+        event: "osdr_api_key_alert",
+        subject: content.subject,
+        provider: params.provider,
+        model: params.model,
+        errorCategory: params.errorCategory,
+        statusCode: params.statusCode,
+        errorMessage: params.errorMessage,
+        timestamp: event.timestamp,
+        appUrl: cfg.appUrl
+      };
+      const resp = await fetchImpl(cfg.webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (resp.ok) {
+        event.delivered = true;
+      } else {
+        event.deliveryErrors.push(`Webhook HTTP ${resp.status}`);
+      }
+    } catch (err) {
+      event.deliveryErrors.push(`Webhook fetch error: ${err?.message || String(err)}`);
+    }
+  }
+  if (event.delivered) {
+    lastAlertSentAt.set(cooldownKey, nowMs);
+  }
+  recordAlertHistory(event);
+  return event;
+}
+async function sendTestApiKeyAlert(transport = {}) {
+  const res = await notifyApiKeyFailure(
+    {
+      provider: "groq",
+      model: "openai/gpt-oss-120b",
+      errorCategory: "auth_error",
+      statusCode: 401,
+      errorMessage: "Synthetic test alert triggered from OSDR ChatBot Admin Portal to confirm email/webhook delivery.",
+      force: true,
+      isTest: true
+    },
+    transport
+  );
+  return res;
+}
+function recordAlertHistory(event) {
+  recentAlerts.unshift(event);
+  if (recentAlerts.length > MAX_ALERT_HISTORY) {
+    recentAlerts.length = MAX_ALERT_HISTORY;
+  }
+}
+function getAlertNotifierStatus() {
+  const cfg = getAlertConfig();
+  return {
+    emailConfigured: cfg.emailConfigured,
+    emailRecipientCount: cfg.emailRecipients.length,
+    emailRecipientsMasked: cfg.emailRecipients.map((e) => {
+      const [local, domain] = e.split("@");
+      if (!domain) return "***";
+      return `${local.slice(0, 2)}***@${domain}`;
+    }),
+    webhookConfigured: cfg.webhookConfigured,
+    cooldownMinutes: cfg.cooldownMinutes,
+    alertOnQuotaErrors: cfg.alertOnQuotaErrors,
+    recentAlertsCount: recentAlerts.length,
+    recentAlerts: recentAlerts.slice(0, 10)
+  };
+}
+
+// server/textProviders.ts
+var PROVIDER_ORDER = [
+  "gemini",
+  "groq",
+  "openrouter",
+  "local_deterministic"
+];
+var PROVIDER_COOLDOWN_MS = Number(process.env.LLM_PROVIDER_COOLDOWN_MS || 9e4);
+var DEFAULT_FIRST_TOKEN_TIMEOUT_MS = Number(process.env.LLM_FIRST_TOKEN_TIMEOUT_MS || 5500);
+var DEFAULT_STREAM_CHUNK_TIMEOUT_MS = Number(process.env.LLM_STREAM_CHUNK_TIMEOUT_MS || 12e3);
+var DEFAULT_NON_STREAM_TIMEOUT_MS = Number(process.env.LLM_NON_STREAM_TIMEOUT_MS || 9e3);
+var DEFAULT_TOTAL_CASCADE_BUDGET_MS = Number(process.env.LLM_TOTAL_CASCADE_BUDGET_MS || 14500);
+var providerRuntimeState = {
+  gemini: { consecutiveFailures: 0 },
+  openrouter: { consecutiveFailures: 0 },
+  groq: { consecutiveFailures: 0 },
+  local_deterministic: { consecutiveFailures: 0 }
+};
+var lastGlobalSuccessfulProvider = null;
+function isProviderInCooldown(provider, now = Date.now()) {
+  if (provider === "local_deterministic") return false;
+  const until = providerRuntimeState[provider]?.cooldownUntil;
+  return typeof until === "number" && until > now;
+}
+function createTimeoutError(label, timeoutMs) {
+  const err = new Error(`${label} timed out after ${timeoutMs}ms.`);
+  err.status = 504;
+  err.code = "ETIMEDOUT";
+  return err;
+}
+async function withTimeout(promise, timeoutMs, label, onTimeout) {
+  const safeTimeout = Math.max(250, timeoutMs);
+  let timer = null;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          try {
+            onTimeout?.();
+          } catch {
+          }
+          reject(createTimeoutError(label, safeTimeout));
+        }, safeTimeout);
+      })
+    ]);
+  } finally {
+    if (timer) {
+      clearTimeout(timer);
+    }
+  }
+}
+function chunkTextForFastStream(text, chunkSize = 220) {
+  const clean = String(text || "");
+  if (!clean) return [];
+  const chunks = [];
+  for (let i = 0; i < clean.length; i += chunkSize) {
+    chunks.push(clean.slice(i, i + chunkSize));
+  }
+  return chunks;
+}
+var PLACEHOLDER_DOI_MARKDOWN_RE = /\[[^\]]*?(?:10\.\d{4,9}\/[^\]]*?(?:xxx+|00000+|placeholder|tbd)|https?:\/\/(?:dx\.)?doi\.org\/10\.\d{4,9}\/[^\]]*?(?:xxx+|00000+|placeholder|tbd))[^\]]*\]\(https?:\/\/(?:dx\.)?doi\.org\/10\.\d{4,9}\/[^)]+\)/gi;
+var PLACEHOLDER_DOI_URL_RE = /https?:\/\/(?:dx\.)?doi\.org\/10\.\d{4,9}\/[^\s),;\]"']*?(?:xxx+|00000+|placeholder|tbd)(?:[^\s),;\]"']*[^\s.,;)\]\"'])?/gi;
+var PLACEHOLDER_DOI_RE = /(?:\bdoi:\s*)?10\.\d{4,9}\/[^\s),;\]"']*?(?:xxx+|00000+|placeholder|tbd)(?:[^\s),;\]"']*[^\s.,;)\]\"'])?/gi;
+var PLACEHOLDER_PMID_RE = /\bPMID:\s*(?:x{3,}|0{5,}|placeholder|tbd)\b/gi;
+function sanitizePlaceholderDois(text) {
+  if (!text || typeof text !== "string") return text;
+  let cleaned = text.replace(PLACEHOLDER_DOI_MARKDOWN_RE, "not listed in record");
+  cleaned = cleaned.replace(PLACEHOLDER_DOI_URL_RE, "not listed in record");
+  cleaned = cleaned.replace(PLACEHOLDER_DOI_RE, "not listed in record");
+  cleaned = cleaned.replace(PLACEHOLDER_PMID_RE, "PMID: not listed in record");
+  return cleaned;
+}
+function createPlaceholderDoiStreamSanitizer() {
+  let buffer = "";
+  const MAX_HOLDBACK = 140;
+  function findHoldStart(buf) {
+    const scanStart = Math.max(0, buf.length - MAX_HOLDBACK);
+    const tail = buf.slice(scanStart);
+    const openBracketIdx = tail.lastIndexOf("[");
+    if (openBracketIdx !== -1 && tail.indexOf("]", openBracketIdx) === -1) {
+      return scanStart + openBracketIdx;
+    }
+    if (tail.endsWith("]") && openBracketIdx !== -1) {
+      return scanStart + openBracketIdx;
+    }
+    const closeBracketParenIdx = tail.lastIndexOf("](");
+    if (closeBracketParenIdx !== -1 && tail.indexOf(")", closeBracketParenIdx) === -1) {
+      const linkStart = tail.lastIndexOf("[", closeBracketParenIdx);
+      if (linkStart !== -1) {
+        return scanStart + linkStart;
+      }
+    }
+    const doiOrUrlMatch = tail.match(/(?:https?:\/\/\S*|(?:doi|pmid):\s*\S*|10\.\d*\S*)$/i);
+    if (doiOrUrlMatch && doiOrUrlMatch.index !== void 0) {
+      return scanStart + doiOrUrlMatch.index;
+    }
+    const partialPrefixMatch = tail.match(
+      /(?:\s|^)(?:h(?:t(?:t(?:ps?)?)?)?|d(?:oi?)?|p(?:m(?:id?)?)?|10?)$/i
+    );
+    if (partialPrefixMatch && partialPrefixMatch.index !== void 0) {
+      return scanStart + partialPrefixMatch.index;
+    }
+    return buf.length;
+  }
+  return {
+    push(chunk) {
+      if (!chunk) return "";
+      buffer += chunk;
+      let holdStart = findHoldStart(buffer);
+      if (buffer.length - holdStart > MAX_HOLDBACK) {
+        holdStart = buffer.length - MAX_HOLDBACK;
+      }
+      if (holdStart <= 0) return "";
+      const ready = buffer.slice(0, holdStart);
+      buffer = buffer.slice(holdStart);
+      return sanitizePlaceholderDois(ready);
+    },
+    flush() {
+      if (!buffer) return "";
+      const remaining = sanitizePlaceholderDois(buffer);
+      buffer = "";
+      return remaining;
+    }
+  };
+}
+function classifyProviderError(provider, err, statusCode) {
+  const status = statusCode || err?.status || err?.code || err?.statusCode || 0;
+  const msg = String(err?.message || err || "").toLowerCase();
+  if (status === 401 || status === 403 || msg.includes("unauthorized") || msg.includes("invalid api key") || msg.includes("api_key_invalid") || msg.includes("permission_denied") || msg.includes("forbidden") || msg.includes("authentication")) {
+    return {
+      category: "auth_error",
+      message: `${provider.toUpperCase()} API key is unauthorized or invalid (HTTP ${status || 401}).`,
+      statusCode: status || 401
+    };
+  }
+  if (status === 429 || msg.includes("429") || msg.includes("resource_exhausted") || msg.includes("rate limit") || msg.includes("rate_limit") || msg.includes("quota") || msg.includes("insufficient_quota") || msg.includes("credits")) {
+    return {
+      category: "quota_error",
+      message: `${provider.toUpperCase()} quota or rate limit exceeded (HTTP 429).`,
+      statusCode: 429
+    };
+  }
+  if (status === 404 || msg.includes("not found") || msg.includes("model not supported") || msg.includes("unknown model") || msg.includes("model_not_found")) {
+    return {
+      category: "model_not_found",
+      message: `Requested model is not found on ${provider.toUpperCase()} (HTTP 404).`,
+      statusCode: 404
+    };
+  }
+  if (status === 400 || msg.includes("bad request") || msg.includes("invalid_request")) {
+    return {
+      category: "payload_error",
+      message: `${provider.toUpperCase()} request validation failed (HTTP 400).`,
+      statusCode: 400
+    };
+  }
+  if (msg.includes("empty stream") || msg.includes("empty text") || msg.includes("empty choices") || msg.includes("empty callback")) {
+    return {
+      category: "empty_response",
+      message: `${provider.toUpperCase()} returned an empty callback (0 tokens).`,
+      statusCode: 204
+    };
+  }
+  if (msg.includes("timeout") || msg.includes("etimedout") || msg.includes("timed out") || status === 504) {
+    return {
+      category: "timeout",
+      message: `${provider.toUpperCase()} request timed out.`,
+      statusCode: 504
+    };
+  }
+  if (status === 502 || status === 503 || msg.includes("fetch failed") || msg.includes("econnrefused") || msg.includes("network") || msg.includes("enotfound")) {
+    return {
+      category: "network_error",
+      message: `Network connection to ${provider.toUpperCase()} failed (HTTP ${status || 502}).`,
+      statusCode: status || 502
+    };
+  }
+  return {
+    category: "unknown_error",
+    message: err?.message || `${provider.toUpperCase()} error occurred.`,
+    statusCode: typeof status === "number" && status > 0 ? status : 500
+  };
+}
+function recordProviderSuccess(provider) {
+  providerRuntimeState[provider].consecutiveFailures = 0;
+  providerRuntimeState[provider].lastSuccessfulCall = (/* @__PURE__ */ new Date()).toISOString();
+  providerRuntimeState[provider].lastErrorCategory = void 0;
+  providerRuntimeState[provider].lastErrorMessage = void 0;
+  providerRuntimeState[provider].cooldownUntil = void 0;
+  lastGlobalSuccessfulProvider = provider;
+}
+function recordProviderFailure(provider, category, errorMessage, meta) {
+  providerRuntimeState[provider].consecutiveFailures += 1;
+  providerRuntimeState[provider].lastErrorCategory = category;
+  providerRuntimeState[provider].lastErrorMessage = errorMessage;
+  if (provider !== "local_deterministic" && (category === "network_error" || category === "timeout" || category === "auth_error" || category === "quota_error" || providerRuntimeState[provider].consecutiveFailures >= 2)) {
+    providerRuntimeState[provider].cooldownUntil = Date.now() + PROVIDER_COOLDOWN_MS;
+  }
+  if (provider !== "local_deterministic" && (category === "auth_error" || category === "quota_error")) {
+    notifyApiKeyFailure({
+      provider,
+      model: meta?.model || "",
+      errorCategory: category,
+      statusCode: meta?.statusCode,
+      errorMessage
+    }).catch(() => {
+    });
+  }
+}
+function getProviderConfig(provider) {
+  switch (provider) {
+    case "gemini": {
+      const apiKey = (getGeminiApiKey() || "").trim();
+      const defaultModel = (process.env.GEMINI_TEXT_MODEL || "gemini-3.7-flash").trim();
+      return {
+        configured: Boolean(apiKey),
+        apiKey,
+        baseUrl: "https://generativelanguage.googleapis.com",
+        defaultModel
+      };
+    }
+    case "openrouter": {
+      const apiKey = (process.env.OPENROUTER_API_KEY || "").trim();
+      const baseUrl = (process.env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1").trim();
+      const defaultModel = (process.env.OPENROUTER_MODEL || "openrouter/free").trim();
+      return {
+        configured: Boolean(apiKey),
+        apiKey,
+        baseUrl,
+        defaultModel
+      };
+    }
+    case "groq": {
+      const apiKey = (process.env.GROQ_API_KEY || "").trim();
+      const baseUrl = (process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1").trim();
+      const defaultModel = (process.env.GROQ_MODEL || "openai/gpt-oss-120b").trim();
+      return {
+        configured: Boolean(apiKey),
+        apiKey,
+        baseUrl,
+        defaultModel
+      };
+    }
+    case "local_deterministic": {
+      return {
+        configured: true,
+        apiKey: "local-native",
+        baseUrl: "local://in-memory",
+        defaultModel: "local-rag-v1"
+      };
+    }
+  }
+}
+function getMultiProviderDiagnostics() {
+  const geminiCfg = getProviderConfig("gemini");
+  const openrouterCfg = getProviderConfig("openrouter");
+  const groqCfg = getProviderConfig("groq");
+  const localCfg = getProviderConfig("local_deterministic");
+  const providers = {
+    gemini: {
+      provider: "gemini",
+      displayName: "Google Gemini",
+      configured: geminiCfg.configured,
+      available: geminiCfg.configured && providerRuntimeState.gemini.consecutiveFailures < 5,
+      priority: 1,
+      defaultModel: geminiCfg.defaultModel,
+      currentModel: geminiCfg.defaultModel,
+      lastErrorCategory: providerRuntimeState.gemini.lastErrorCategory,
+      lastErrorMessage: providerRuntimeState.gemini.lastErrorMessage,
+      lastSuccessfulCall: providerRuntimeState.gemini.lastSuccessfulCall
+    },
+    openrouter: {
+      provider: "openrouter",
+      displayName: "OpenRouter",
+      configured: openrouterCfg.configured,
+      available: openrouterCfg.configured && providerRuntimeState.openrouter.consecutiveFailures < 5,
+      priority: 2,
+      defaultModel: openrouterCfg.defaultModel,
+      currentModel: openrouterCfg.defaultModel,
+      lastErrorCategory: providerRuntimeState.openrouter.lastErrorCategory,
+      lastErrorMessage: providerRuntimeState.openrouter.lastErrorMessage,
+      lastSuccessfulCall: providerRuntimeState.openrouter.lastSuccessfulCall
+    },
+    groq: {
+      provider: "groq",
+      displayName: "Groq",
+      configured: groqCfg.configured,
+      available: groqCfg.configured && providerRuntimeState.groq.consecutiveFailures < 5,
+      priority: 3,
+      defaultModel: groqCfg.defaultModel,
+      currentModel: groqCfg.defaultModel,
+      lastErrorCategory: providerRuntimeState.groq.lastErrorCategory,
+      lastErrorMessage: providerRuntimeState.groq.lastErrorMessage,
+      lastSuccessfulCall: providerRuntimeState.groq.lastSuccessfulCall
+    },
+    local_deterministic: {
+      provider: "local_deterministic",
+      displayName: "Local Deterministic Synthesis",
+      configured: true,
+      available: true,
+      priority: 4,
+      defaultModel: localCfg.defaultModel,
+      currentModel: localCfg.defaultModel,
+      lastSuccessfulCall: providerRuntimeState.local_deterministic.lastSuccessfulCall
+    }
+  };
+  let readiness = "local_only";
+  if (geminiCfg.configured && (openrouterCfg.configured || groqCfg.configured)) {
+    readiness = "all_ready";
+  } else if (geminiCfg.configured) {
+    readiness = "primary_ready";
+  } else if (openrouterCfg.configured || groqCfg.configured) {
+    readiness = "fallback_only";
+  }
+  return {
+    primaryProvider: "gemini",
+    fallbackChain: PROVIDER_ORDER,
+    providers,
+    lastSuccessfulProvider: lastGlobalSuccessfulProvider,
+    overallTextReadiness: readiness
+  };
+}
+function buildOpenAiMessages(prompt, systemInstruction, history = []) {
+  const messages = [];
+  if (systemInstruction && systemInstruction.trim()) {
+    messages.push({
+      role: "system",
+      content: systemInstruction.trim()
+    });
+  }
+  for (const h of history) {
+    const role = h.role === "assistant" || h.role === "model" ? "assistant" : "user";
+    messages.push({
+      role,
+      content: h.content
+    });
+  }
+  messages.push({
+    role: "user",
+    content: prompt
+  });
+  return messages;
+}
+async function executeGeminiContent(req, modelName, timeoutMs = DEFAULT_NON_STREAM_TIMEOUT_MS) {
+  const { client } = getSafeGeminiClient();
+  if (!client) {
+    throw new Error("GEMINI_API_KEY is not configured.");
+  }
+  const contents = [];
+  if (req.history && req.history.length > 0) {
+    for (const h of req.history) {
+      contents.push({
+        role: h.role === "assistant" || h.role === "model" ? "model" : "user",
+        parts: [{ text: h.content }]
+      });
+    }
+  }
+  contents.push({
+    role: "user",
+    parts: [{ text: req.prompt }]
+  });
+  const controller = new AbortController();
+  const config = {
+    abortSignal: controller.signal,
+    httpOptions: {
+      timeout: timeoutMs,
+      retryOptions: { attempts: 1 }
+    }
+  };
+  if (req.systemInstruction) {
+    config.systemInstruction = req.systemInstruction;
+  }
+  if (req.temperature !== void 0) {
+    config.temperature = req.temperature;
+  }
+  if (req.responseMimeType) {
+    config.responseMimeType = req.responseMimeType;
+  }
+  if (isReasoningModel(modelName)) {
+    const lowerModel = modelName.toLowerCase();
+    config.thinkingConfig = {
+      thinkingBudget: lowerModel.includes("argon") || lowerModel.includes("gemini-4") ? 2048 : 512
+    };
+    if (req.maxOutputTokens) {
+      config.maxOutputTokens = req.maxOutputTokens;
+    } else {
+      config.maxOutputTokens = 65536;
+    }
+  } else if (req.maxOutputTokens) {
+    config.maxOutputTokens = req.maxOutputTokens;
+  }
+  const res = await withTimeout(
+    client.models.generateContent({
+      model: modelName,
+      contents,
+      config
+    }),
+    timeoutMs,
+    `GEMINI (${modelName})`,
+    () => controller.abort()
+  );
+  const text = res.text?.trim() || "";
+  if (!text) {
+    throw new Error("Gemini returned empty text response.");
+  }
+  return text;
+}
+async function* streamGeminiContent(req, modelName, timeoutMs = DEFAULT_FIRST_TOKEN_TIMEOUT_MS, externalController) {
+  const { client } = getSafeGeminiClient();
+  if (!client) {
+    throw new Error("GEMINI_API_KEY is not configured.");
+  }
+  const contents = [];
+  if (req.history && req.history.length > 0) {
+    for (const h of req.history) {
+      contents.push({
+        role: h.role === "assistant" || h.role === "model" ? "model" : "user",
+        parts: [{ text: h.content }]
+      });
+    }
+  }
+  contents.push({
+    role: "user",
+    parts: [{ text: req.prompt }]
+  });
+  const controller = externalController || new AbortController();
+  const config = {
+    abortSignal: controller.signal,
+    httpOptions: {
+      timeout: timeoutMs,
+      retryOptions: { attempts: 1 }
+    }
+  };
+  if (req.systemInstruction) {
+    config.systemInstruction = req.systemInstruction;
+  }
+  if (req.temperature !== void 0) {
+    config.temperature = req.temperature;
+  }
+  if (isReasoningModel(modelName)) {
+    const lowerModel = modelName.toLowerCase();
+    config.thinkingConfig = {
+      thinkingBudget: lowerModel.includes("argon") || lowerModel.includes("gemini-4") ? 2048 : 512
+    };
+    if (req.maxOutputTokens) {
+      config.maxOutputTokens = req.maxOutputTokens;
+    } else {
+      config.maxOutputTokens = 65536;
+    }
+  } else if (req.maxOutputTokens) {
+    config.maxOutputTokens = req.maxOutputTokens;
+  }
+  const stream = await withTimeout(
+    client.models.generateContentStream({
+      model: modelName,
+      contents,
+      config
+    }),
+    timeoutMs,
+    `GEMINI (${modelName})`,
+    () => controller.abort()
+  );
+  for await (const chunk of stream) {
+    const t = chunk.text;
+    if (t) {
+      yield t;
+    }
+  }
+}
+async function executeOpenAiCompatibleContent(provider, req, modelName, timeoutMs = DEFAULT_NON_STREAM_TIMEOUT_MS) {
+  const cfg = getProviderConfig(provider);
+  if (!cfg.configured) {
+    throw new Error(`${provider.toUpperCase()}_API_KEY is not configured.`);
+  }
+  const messages = buildOpenAiMessages(req.prompt, req.systemInstruction, req.history);
+  const endpoint = `${cfg.baseUrl.replace(/\/+$/, "")}/chat/completions`;
+  const headers = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${cfg.apiKey}`
+  };
+  if (provider === "openrouter") {
+    headers["HTTP-Referer"] = "https://osdr.nasa.gov";
+    headers["X-Title"] = "NASA OSDR ChatBot";
+  }
+  const body = {
+    model: modelName,
+    messages,
+    temperature: req.temperature ?? 0.2
+  };
+  if (req.maxOutputTokens) {
+    body.max_tokens = req.maxOutputTokens;
+  }
+  const controller = new AbortController();
+  const resp = await withTimeout(
+    fetch(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      signal: controller.signal
+    }),
+    timeoutMs,
+    `${provider.toUpperCase()} (${modelName})`,
+    () => controller.abort()
+  );
+  if (!resp.ok) {
+    let errBody = "";
+    try {
+      const j = await resp.json();
+      errBody = j.error?.message || j.message || JSON.stringify(j);
+    } catch {
+      errBody = await resp.text().catch(() => "");
+    }
+    const err = new Error(`[HTTP ${resp.status}] ${errBody || resp.statusText}`);
+    err.status = resp.status;
+    throw err;
+  }
+  const json = await withTimeout(
+    resp.json(),
+    timeoutMs,
+    `${provider.toUpperCase()} (${modelName}) JSON parse`,
+    () => controller.abort()
+  );
+  const choice = json.choices?.[0];
+  const text = choice?.message?.content?.trim() || "";
+  if (!text) {
+    throw new Error(`${provider.toUpperCase()} returned empty choices.`);
+  }
+  return text;
+}
+async function* streamOpenAiCompatibleContent(provider, req, modelName, timeoutMs = DEFAULT_FIRST_TOKEN_TIMEOUT_MS, externalController) {
+  const cfg = getProviderConfig(provider);
+  if (!cfg.configured) {
+    throw new Error(`${provider.toUpperCase()}_API_KEY is not configured.`);
+  }
+  const messages = buildOpenAiMessages(req.prompt, req.systemInstruction, req.history);
+  const endpoint = `${cfg.baseUrl.replace(/\/+$/, "")}/chat/completions`;
+  const headers = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${cfg.apiKey}`
+  };
+  if (provider === "openrouter") {
+    headers["HTTP-Referer"] = "https://osdr.nasa.gov";
+    headers["X-Title"] = "NASA OSDR ChatBot";
+  }
+  const body = {
+    model: modelName,
+    messages,
+    stream: true,
+    temperature: req.temperature ?? 0.2
+  };
+  if (req.maxOutputTokens) {
+    body.max_tokens = req.maxOutputTokens;
+  }
+  const controller = externalController || new AbortController();
+  const resp = await withTimeout(
+    fetch(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      signal: controller.signal
+    }),
+    timeoutMs,
+    `${provider.toUpperCase()} (${modelName})`,
+    () => controller.abort()
+  );
+  if (!resp.ok || !resp.body) {
+    let errBody = "";
+    try {
+      const j = await resp.json();
+      errBody = j.error?.message || j.message || JSON.stringify(j);
+    } catch {
+      errBody = await resp.text().catch(() => "");
+    }
+    const err = new Error(`[HTTP ${resp.status}] ${errBody || resp.statusText}`);
+    err.status = resp.status;
+    throw err;
+  }
+  const reader = resp.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+      for (const line of lines) {
+        const clean = line.trim();
+        if (!clean || !clean.startsWith("data:")) continue;
+        const dataStr = clean.slice(5).trim();
+        if (dataStr === "[DONE]") {
+          return;
+        }
+        try {
+          const parsed = JSON.parse(dataStr);
+          const delta = parsed.choices?.[0]?.delta?.content || "";
+          if (delta) {
+            yield delta;
+          }
+        } catch {
+        }
+      }
+    }
+  } finally {
+    try {
+      reader.releaseLock?.();
+    } catch {
+    }
+  }
+}
+function getGeminiModelCandidates(primaryModel) {
+  const cleanPrimary = (primaryModel || "gemini-3.7-flash").trim();
+  const record = Object.values(GEMINI_CAPABILITY_REGISTRY).find(
+    (r) => r.capabilityType === "text" && (r.canonicalId === cleanPrimary || r.apiModelName === cleanPrimary)
+  );
+  const fallbacks = record?.fallbackIds || [];
+  return Array.from(
+    /* @__PURE__ */ new Set([cleanPrimary, ...fallbacks, "gemini-3.7-flash", "gemini-2.5-flash", "gemini-3-flash-preview"])
+  ).filter(Boolean);
+}
+function getOpenRouterModelCandidates(primaryModel) {
+  const trimmed = (primaryModel || "openrouter/free").trim();
+  const rawClean = trimmed.toLowerCase() === "openrouter/free" ? "openrouter/free" : trimmed.replace(/^openrouter\/(?=.+\/)/i, "");
+  const isGeminiOrGroqSlug = rawClean.startsWith("gemini-") || rawClean === "gemma4" || rawClean.startsWith("groq/");
+  const cleanPrimary = isGeminiOrGroqSlug ? "openrouter/free" : rawClean;
+  const freeTierFirst = process.env.OPENROUTER_FREE_TIER_FIRST !== "false";
+  const freeOnly = process.env.OPENROUTER_FREE_ONLY === "true";
+  const isFreeAutoRouter = cleanPrimary.toLowerCase() === "openrouter/free";
+  const baseId = cleanPrimary.replace(/:free$/i, "");
+  const freeVariant = isFreeAutoRouter ? "openrouter/free" : `${baseId}:free`;
+  const candidates = [];
+  if (freeTierFirst || cleanPrimary.endsWith(":free") || isFreeAutoRouter) {
+    candidates.push(freeVariant);
+    candidates.push("openrouter/free");
+    candidates.push("google/gemma-4-31b-it:free");
+    candidates.push("nvidia/nemotron-3-ultra-550b-a55b:free");
+    candidates.push("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free");
+    candidates.push("google/gemma-4-26b-a4b-it:free");
+  }
+  if (!freeOnly && !isFreeAutoRouter) {
+    candidates.push(cleanPrimary);
+    candidates.push(baseId);
+  }
+  return Array.from(new Set(candidates)).filter(Boolean);
+}
+function getGroqModelCandidates(primaryModel) {
+  const rawClean = (primaryModel || "openai/gpt-oss-120b").trim().replace(/^groq\//i, "");
+  const isGroqModel = rawClean.startsWith("openai/gpt-oss-") || rawClean.startsWith("llama-3.3-") || rawClean.startsWith("llama-3.1-") || rawClean.startsWith("meta-llama/llama-4-") || rawClean.startsWith("qwen/qwen3") || rawClean.startsWith("mixtral-") || rawClean.startsWith("gemma2-");
+  const primary = isGroqModel ? rawClean : "openai/gpt-oss-120b";
+  return Array.from(
+    /* @__PURE__ */ new Set([
+      primary,
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b",
+      "llama-3.1-8b-instant",
+      "llama-3.3-70b-versatile"
+    ])
+  );
+}
+function detectPreferredProviderFromModel(preferredModel) {
+  const m = String(preferredModel || "").trim().toLowerCase();
+  if (!m) return "gemini";
+  if (m.startsWith("groq/") || m === "llama-3.3-70b-versatile" || m === "llama-3.1-8b-instant") {
+    return "groq";
+  }
+  if (m.startsWith("openrouter/") || m.endsWith(":free") || m.startsWith("meta-llama/") || m.startsWith("deepseek/") || m.startsWith("qwen/") || m.startsWith("nvidia/") || m.startsWith("google/gemma-3") || m.startsWith("google/gemma-4") || m.startsWith("mistralai/") || m.startsWith("anthropic/") || m.startsWith("openai/")) {
+    return "openrouter";
+  }
+  return "gemini";
+}
+function resolveProviderCascadeOrder(preferredModel) {
+  const preferredProvider = detectPreferredProviderFromModel(preferredModel);
+  if (preferredProvider === "gemini") {
+    return PROVIDER_ORDER;
+  }
+  return [
+    preferredProvider,
+    ...PROVIDER_ORDER.filter((p) => p !== preferredProvider)
+  ];
+}
+function resolveRuntimeProviderOrder(preferredModel, skipCooldown = false) {
+  const base = resolveProviderCascadeOrder(preferredModel);
+  if (skipCooldown) return base;
+  const now = Date.now();
+  const healthyRemote = [];
+  const cooledRemote = [];
+  for (const p of base) {
+    if (p === "local_deterministic") continue;
+    if (isProviderInCooldown(p, now)) {
+      cooledRemote.push(p);
+    } else {
+      healthyRemote.push(p);
+    }
+  }
+  return [...healthyRemote, ...cooledRemote, "local_deterministic"];
+}
+async function generateTextWithFallback(req, deterministicFallback, options = {}) {
+  const startTime = Date.now();
+  const attemptedProviders = [];
+  const providerSequence = resolveRuntimeProviderOrder(req.preferredModel, options.skipCooldown);
+  const perAttemptTimeoutMs = options.firstTokenTimeoutMs ?? DEFAULT_NON_STREAM_TIMEOUT_MS;
+  const totalBudgetMs = options.totalCascadeBudgetMs ?? DEFAULT_TOTAL_CASCADE_BUDGET_MS;
+  const maxPerProvider = options.maxCandidatesPerProvider ?? 2;
+  for (let depth = 0; depth < providerSequence.length; depth++) {
+    const provider = providerSequence[depth];
+    const cfg = getProviderConfig(provider);
+    const pStart = Date.now();
+    if (provider === "local_deterministic") {
+      const localText = deterministicFallback ? deterministicFallback() : "Local deterministic RAG synthesis completed.";
+      recordProviderSuccess("local_deterministic");
+      attemptedProviders.push({
+        provider: "local_deterministic",
+        model: cfg.defaultModel,
+        success: true,
+        latencyMs: Math.max(1, Date.now() - pStart)
+      });
+      return {
+        text: sanitizePlaceholderDois(localText),
+        provider: "local_deterministic",
+        model: cfg.defaultModel,
+        fallbackTriggered: depth > 0,
+        fallbackDepth: depth,
+        isLocalFallback: true,
+        attemptedProviders,
+        latencyMs: Math.max(1, Date.now() - startTime),
+        status: depth === 0 ? "success" : "fallback"
+      };
+    }
+    if (!cfg.configured) {
+      attemptedProviders.push({
+        provider,
+        model: cfg.defaultModel,
+        success: false,
+        errorCategory: "provider_unavailable",
+        errorMessage: `${provider.toUpperCase()}_API_KEY is not configured in server environment.`,
+        latencyMs: 0
+      });
+      continue;
+    }
+    const elapsedSoFar = Date.now() - startTime;
+    const remainingBudget = totalBudgetMs - elapsedSoFar;
+    const minNeededMs = Math.min(1e3, Math.max(250, perAttemptTimeoutMs));
+    if (remainingBudget < minNeededMs) {
+      attemptedProviders.push({
+        provider,
+        model: cfg.defaultModel,
+        success: false,
+        errorCategory: "timeout",
+        errorMessage: `Skipped ${provider.toUpperCase()} because total cascade budget (${totalBudgetMs}ms) was exhausted.`,
+        statusCode: 504,
+        latencyMs: 0
+      });
+      continue;
+    }
+    const preferredProvider = detectPreferredProviderFromModel(req.preferredModel);
+    const primaryModel = req.preferredModel && preferredProvider === provider ? req.preferredModel : cfg.defaultModel;
+    const fullCandidates = provider === "gemini" ? getGeminiModelCandidates(primaryModel) : provider === "openrouter" ? getOpenRouterModelCandidates(primaryModel) : provider === "groq" ? getGroqModelCandidates(primaryModel) : [primaryModel];
+    const modelCandidates = fullCandidates.slice(0, Math.max(1, maxPerProvider));
+    for (let mIdx = 0; mIdx < modelCandidates.length; mIdx++) {
+      const selectedModel = modelCandidates[mIdx];
+      const attemptStart = Date.now();
+      const remainingForAttempt = totalBudgetMs - (Date.now() - startTime);
+      if (remainingForAttempt < 250) break;
+      const attemptBudget = Math.min(perAttemptTimeoutMs, remainingForAttempt);
+      try {
+        let resultText = "";
+        if (provider === "gemini") {
+          resultText = await executeGeminiContent(req, selectedModel, attemptBudget);
+        } else if (provider === "openrouter" || provider === "groq") {
+          resultText = await executeOpenAiCompatibleContent(provider, req, selectedModel, attemptBudget);
+        }
+        recordProviderSuccess(provider);
+        attemptedProviders.push({
+          provider,
+          model: selectedModel,
+          success: true,
+          latencyMs: Math.max(1, Date.now() - attemptStart)
+        });
+        return {
+          text: sanitizePlaceholderDois(resultText),
+          provider,
+          model: selectedModel,
+          fallbackTriggered: depth > 0 || mIdx > 0,
+          fallbackDepth: depth,
+          isLocalFallback: false,
+          attemptedProviders,
+          latencyMs: Math.max(1, Date.now() - startTime),
+          status: depth === 0 && mIdx === 0 ? "success" : "fallback"
+        };
+      } catch (err) {
+        const classified = classifyProviderError(provider, err);
+        recordProviderFailure(provider, classified.category, classified.message, {
+          model: selectedModel,
+          statusCode: classified.statusCode
+        });
+        attemptedProviders.push({
+          provider,
+          model: selectedModel,
+          success: false,
+          errorCategory: classified.category,
+          errorMessage: classified.message,
+          statusCode: classified.statusCode,
+          latencyMs: Math.max(1, Date.now() - attemptStart)
+        });
+        console.warn(
+          `[Text Provider Fallback] ${provider} (${selectedModel}) failed with ${classified.category}: ${classified.message}. Cascading to next candidate...`
+        );
+        const canTryNextModel = (provider === "gemini" || provider === "openrouter" || provider === "groq") && mIdx + 1 < modelCandidates.length && (classified.category === "model_not_found" || classified.category === "quota_error" || classified.category === "payload_error" || classified.category === "empty_response");
+        if (!canTryNextModel) {
+          break;
+        }
+      }
+    }
+  }
+  const fallbackText = deterministicFallback ? deterministicFallback() : "Grounded response completed.";
+  return {
+    text: sanitizePlaceholderDois(fallbackText),
+    provider: "local_deterministic",
+    model: "local-rag-v1",
+    fallbackTriggered: true,
+    fallbackDepth: 3,
+    isLocalFallback: true,
+    attemptedProviders,
+    latencyMs: Math.max(1, Date.now() - startTime),
+    status: "fallback"
+  };
+}
+async function* streamTextWithFallback(req, deterministicFallback, onProviderMeta, options = {}) {
+  const cascadeStart = Date.now();
+  const attemptedProviders = [];
+  const providerSequence = resolveRuntimeProviderOrder(req.preferredModel, options.skipCooldown);
+  const firstTokenTimeoutMs = options.firstTokenTimeoutMs ?? DEFAULT_FIRST_TOKEN_TIMEOUT_MS;
+  const chunkTimeoutMs = options.chunkTimeoutMs ?? DEFAULT_STREAM_CHUNK_TIMEOUT_MS;
+  const totalBudgetMs = options.totalCascadeBudgetMs ?? DEFAULT_TOTAL_CASCADE_BUDGET_MS;
+  const maxPerProvider = options.maxCandidatesPerProvider ?? 2;
+  const doiSanitizer = createPlaceholderDoiStreamSanitizer();
+  for (let depth = 0; depth < providerSequence.length; depth++) {
+    const provider = providerSequence[depth];
+    const cfg = getProviderConfig(provider);
+    const pStart = Date.now();
+    if (provider === "local_deterministic") {
+      const modelName = cfg.defaultModel;
+      attemptedProviders.push({
+        provider: "local_deterministic",
+        model: modelName,
+        success: true,
+        latencyMs: Math.max(1, Date.now() - pStart)
+      });
+      recordProviderSuccess("local_deterministic");
+      onProviderMeta?.({
+        provider: "local_deterministic",
+        model: modelName,
+        fallbackTriggered: depth > 0,
+        fallbackDepth: depth,
+        isLocalFallback: true,
+        attemptedProviders
+      });
+      yield {
+        type: "provider_selected",
+        data: {
+          provider: "local_deterministic",
+          model: modelName,
+          fallbackTriggered: depth > 0,
+          fallbackDepth: depth,
+          isLocalFallback: true,
+          attemptedProviders
+        }
+      };
+      if (deterministicFallback) {
+        const localRes = deterministicFallback();
+        if (typeof localRes?.[Symbol.asyncIterator] === "function") {
+          for await (const chunk of localRes) {
+            const cleanChunk = doiSanitizer.push(chunk);
+            if (cleanChunk) {
+              yield { type: "token", data: cleanChunk };
+            }
+          }
+        } else {
+          for (const chunk of chunkTextForFastStream(String(localRes))) {
+            const cleanChunk = doiSanitizer.push(chunk);
+            if (cleanChunk) {
+              yield { type: "token", data: cleanChunk };
+            }
+          }
+        }
+      } else {
+        const cleanChunk = doiSanitizer.push("Grounded analysis completed.");
+        if (cleanChunk) {
+          yield { type: "token", data: cleanChunk };
+        }
+      }
+      const trailingLocal = doiSanitizer.flush();
+      if (trailingLocal) {
+        yield { type: "token", data: trailingLocal };
+      }
+      yield { type: "done", data: true };
+      return;
+    }
+    if (!cfg.configured) {
+      attemptedProviders.push({
+        provider,
+        model: cfg.defaultModel,
+        success: false,
+        errorCategory: "provider_unavailable",
+        errorMessage: `${provider.toUpperCase()}_API_KEY is not configured in server environment.`,
+        latencyMs: 0
+      });
+      continue;
+    }
+    const elapsedSoFar = Date.now() - cascadeStart;
+    const remainingBudget = totalBudgetMs - elapsedSoFar;
+    const minNeededMs = Math.min(1e3, Math.max(250, firstTokenTimeoutMs));
+    if (remainingBudget < minNeededMs) {
+      attemptedProviders.push({
+        provider,
+        model: cfg.defaultModel,
+        success: false,
+        errorCategory: "timeout",
+        errorMessage: `Skipped ${provider.toUpperCase()} because total cascade budget (${totalBudgetMs}ms) was exhausted.`,
+        statusCode: 504,
+        latencyMs: 0
+      });
+      continue;
+    }
+    const preferredProvider = detectPreferredProviderFromModel(req.preferredModel);
+    const primaryModel = req.preferredModel && preferredProvider === provider ? req.preferredModel : cfg.defaultModel;
+    const fullCandidates = provider === "gemini" ? getGeminiModelCandidates(primaryModel) : provider === "openrouter" ? getOpenRouterModelCandidates(primaryModel) : provider === "groq" ? getGroqModelCandidates(primaryModel) : [primaryModel];
+    const modelCandidates = fullCandidates.slice(0, Math.max(1, maxPerProvider));
+    for (let mIdx = 0; mIdx < modelCandidates.length; mIdx++) {
+      const selectedModel = modelCandidates[mIdx];
+      const attemptStart = Date.now();
+      const remainingForAttempt = totalBudgetMs - (Date.now() - cascadeStart);
+      if (remainingForAttempt < 250) break;
+      const attemptTimeoutMs = Math.min(firstTokenTimeoutMs, remainingForAttempt);
+      const controller = new AbortController();
+      let streamGenerator = null;
+      try {
+        if (provider === "gemini") {
+          streamGenerator = streamGeminiContent(req, selectedModel, attemptTimeoutMs, controller);
+        } else if (provider === "openrouter" || provider === "groq") {
+          streamGenerator = streamOpenAiCompatibleContent(
+            provider,
+            req,
+            selectedModel,
+            attemptTimeoutMs,
+            controller
+          );
+        }
+        if (streamGenerator) {
+          let firstNonEmptyChunk = "";
+          const firstTokenDeadline = Date.now() + attemptTimeoutMs;
+          while (true) {
+            const leftMs = firstTokenDeadline - Date.now();
+            if (leftMs <= 0) {
+              controller.abort();
+              throw createTimeoutError(`${provider.toUpperCase()} (${selectedModel}) first token`, attemptTimeoutMs);
+            }
+            const nextStep = await withTimeout(
+              streamGenerator.next(),
+              leftMs,
+              `${provider.toUpperCase()} (${selectedModel}) first token`,
+              () => controller.abort()
+            );
+            if (nextStep.done) {
+              break;
+            }
+            if (typeof nextStep.value === "string" && nextStep.value.trim().length > 0) {
+              firstNonEmptyChunk = nextStep.value;
+              break;
+            }
+          }
+          if (!firstNonEmptyChunk) {
+            throw new Error(
+              `${provider.toUpperCase()} (${selectedModel}) returned an empty stream callback (0 tokens).`
+            );
+          }
+          recordProviderSuccess(provider);
+          attemptedProviders.push({
+            provider,
+            model: selectedModel,
+            success: true,
+            latencyMs: Math.max(1, Date.now() - attemptStart)
+          });
+          onProviderMeta?.({
+            provider,
+            model: selectedModel,
+            fallbackTriggered: depth > 0 || mIdx > 0,
+            fallbackDepth: depth,
+            isLocalFallback: false,
+            attemptedProviders
+          });
+          yield {
+            type: "provider_selected",
+            data: {
+              provider,
+              model: selectedModel,
+              fallbackTriggered: depth > 0 || mIdx > 0,
+              fallbackDepth: depth,
+              isLocalFallback: false,
+              attemptedProviders
+            }
+          };
+          const cleanFirst = doiSanitizer.push(firstNonEmptyChunk);
+          if (cleanFirst) {
+            yield { type: "token", data: cleanFirst };
+          }
+          try {
+            while (true) {
+              const nextStep = await withTimeout(
+                streamGenerator.next(),
+                chunkTimeoutMs,
+                `${provider.toUpperCase()} (${selectedModel}) stream chunk`,
+                () => controller.abort()
+              );
+              if (nextStep.done) break;
+              if (nextStep.value) {
+                const cleanChunk = doiSanitizer.push(nextStep.value);
+                if (cleanChunk) {
+                  yield { type: "token", data: cleanChunk };
+                }
+              }
+            }
+          } catch (midStreamErr) {
+            console.warn(
+              `[Streaming Text Provider Mid-Stream Warning] ${provider} (${selectedModel}) interrupted after first token:`,
+              midStreamErr?.message || midStreamErr
+            );
+          }
+          const trailingRemote = doiSanitizer.flush();
+          if (trailingRemote) {
+            yield { type: "token", data: trailingRemote };
+          }
+          yield { type: "done", data: true };
+          return;
+        }
+      } catch (err) {
+        try {
+          controller.abort();
+          await streamGenerator?.return?.(void 0);
+        } catch {
+        }
+        const classified = classifyProviderError(provider, err);
+        recordProviderFailure(provider, classified.category, classified.message, {
+          model: selectedModel,
+          statusCode: classified.statusCode
+        });
+        attemptedProviders.push({
+          provider,
+          model: selectedModel,
+          success: false,
+          errorCategory: classified.category,
+          errorMessage: classified.message,
+          statusCode: classified.statusCode,
+          latencyMs: Math.max(1, Date.now() - attemptStart)
+        });
+        console.warn(
+          `[Streaming Text Provider Fallback] ${provider} (${selectedModel}) failed: ${classified.category} (${classified.message}). Cascading to next candidate...`
+        );
+        const canTryNextModel = (provider === "gemini" || provider === "openrouter" || provider === "groq") && mIdx + 1 < modelCandidates.length && (classified.category === "model_not_found" || classified.category === "quota_error" || classified.category === "payload_error" || classified.category === "empty_response");
+        if (!canTryNextModel) {
+          break;
+        }
+      }
+    }
+  }
+  yield {
+    type: "provider_selected",
+    data: {
+      provider: "local_deterministic",
+      model: "local-rag-v1",
+      fallbackTriggered: true,
+      fallbackDepth: 3,
+      isLocalFallback: true,
+      attemptedProviders
+    }
+  };
+  const fallbackText = deterministicFallback ? String(deterministicFallback()) : "Grounded response completed.";
+  for (const chunk of chunkTextForFastStream(fallbackText)) {
+    const cleanChunk = doiSanitizer.push(chunk);
+    if (cleanChunk) {
+      yield { type: "token", data: cleanChunk };
+    }
+  }
+  const trailingFallback = doiSanitizer.flush();
+  if (trailingFallback) {
+    yield { type: "token", data: trailingFallback };
+  }
+  yield { type: "done", data: true };
+}
+
 // server/mediaGen.ts
+import crypto2 from "crypto";
+import { GoogleGenAI as GoogleGenAI2 } from "@google/genai";
+init_accessionValidator();
 var liveVeoSmokeCount = 0;
 var MAX_LIVE_VEO_SMOKE_REQUESTS = 1;
 function getLiveMediaRuntimeMode() {
@@ -4222,7 +6039,7 @@ function getImageAi() {
   const key = getImageApiKey();
   if (!key) return null;
   if (!cachedImageClient || lastImageKey !== key) {
-    cachedImageClient = new GoogleGenAI({
+    cachedImageClient = new GoogleGenAI2({
       apiKey: key,
       httpOptions: {
         headers: {
@@ -4240,7 +6057,7 @@ function getVideoAi() {
   const key = getVideoApiKey();
   if (!key) return null;
   if (!cachedVideoClient || lastVideoKey !== key) {
-    cachedVideoClient = new GoogleGenAI({
+    cachedVideoClient = new GoogleGenAI2({
       apiKey: key,
       httpOptions: {
         headers: {
@@ -4270,7 +6087,7 @@ function getMediaConfigStatus() {
 var cachedVideoDiscovery = null;
 var lastDiscoveryCheckKey = void 0;
 var lastDiscoveryTime = 0;
-var DISCOVERY_CACHE_TTL_MS = 60 * 1e3;
+var DISCOVERY_CACHE_TTL_MS2 = 60 * 1e3;
 function getCachedVideoDiscovery() {
   return cachedVideoDiscovery;
 }
@@ -4313,7 +6130,7 @@ async function discoverVideoProviderCapabilities(forceRefresh = false) {
     return res;
   }
   const now = Date.now();
-  if (!forceRefresh && cachedVideoDiscovery && lastDiscoveryCheckKey === apiKey && now - lastDiscoveryTime < DISCOVERY_CACHE_TTL_MS) {
+  if (!forceRefresh && cachedVideoDiscovery && lastDiscoveryCheckKey === apiKey && now - lastDiscoveryTime < DISCOVERY_CACHE_TTL_MS2) {
     return cachedVideoDiscovery;
   }
   const ai = getVideoAi();
@@ -4518,7 +6335,7 @@ function deriveStudyCapabilities(study) {
   } else if (normId === "OSD-681") {
     primaryAssayLabel = "Intracranial Pressure & Temperature Biotelemetry";
   } else if (normId === "OSD-583") {
-    primaryAssayLabel = "Intraocular Pressure (IOP) & Retinal Histology";
+    primaryAssayLabel = "Intraocular Pressure (IOP) Tonometry";
   } else if (normId === "OSD-557") {
     primaryAssayLabel = "Micro-CT Imaging, Retinal Histology & 4-HNE/PNA Immunostaining";
   } else if (normId === "OSD-568") {
@@ -5176,6 +6993,7 @@ function validateAndSanitizeText(text, caps) {
   if (!text || typeof text !== "string") return text;
   let sanitized = text;
   sanitized = sanitized.replace(/\b(Author et al\., Year, DOI\/PMID|Author et al\., Year|\[Full citation with DOI link\])\b/gi, "NASA OSDR repository record");
+  sanitized = sanitizePlaceholderDois(sanitized);
   if (!caps) return sanitized;
   if (caps.isImagingPhysiologyOnly) {
     sanitized = sanitized.replace(/\b(Cephalad Fluid Shift & Multi-Omics Ocular Remodeling \(SANS\))\b/gi, "Cephalad Fluid Shift & Ocular Imaging in a Ground-Based SANS Analog");
@@ -7494,1612 +9312,6 @@ async function generateTranslationalClip(req) {
     geminiVideoConfigured: Boolean(videoAi)
   };
   return validateAndSanitizeTranslationalClip(rawResponse, caps);
-}
-
-// server/modelDiscovery.ts
-import { GoogleGenAI as GoogleGenAI2 } from "@google/genai";
-var bootTime = /* @__PURE__ */ new Date();
-var lastStartupError = null;
-var cachedAiClient = null;
-var cachedAiClientKey = null;
-var cachedDiagnostics = null;
-var lastDiscoveryTimestamp = 0;
-var DISCOVERY_CACHE_TTL_MS2 = 1e3 * 60 * 5;
-function detectEnvironment() {
-  if (process.env.VERCEL === "1" || process.env.VERCEL_ENV) {
-    return { env: "vercel", isVercel: true };
-  }
-  if (process.env.K_SERVICE || process.env.CLOUD_RUN_JOB) {
-    return { env: "cloud_run", isVercel: false };
-  }
-  if (process.env.NODE_ENV === "production") {
-    return { env: "production", isVercel: false };
-  }
-  if (process.env.NODE_ENV === "development") {
-    return { env: "development", isVercel: false };
-  }
-  return { env: "local", isVercel: false };
-}
-function getSafeGeminiClient() {
-  const rawKey = getGeminiApiKey();
-  const apiKey = typeof rawKey === "string" ? rawKey.trim() : "";
-  if (!apiKey) {
-    return {
-      client: null,
-      error: "GEMINI_API_KEY environment variable is not configured or is empty.",
-      keyPresent: false
-    };
-  }
-  if (cachedAiClient && cachedAiClientKey === apiKey) {
-    return {
-      client: cachedAiClient,
-      error: null,
-      keyPresent: true
-    };
-  }
-  try {
-    const client = new GoogleGenAI2({
-      apiKey,
-      httpOptions: {
-        timeout: 8e3,
-        retryOptions: {
-          attempts: 1
-        },
-        headers: {
-          "User-Agent": "aistudio-build"
-        }
-      }
-    });
-    cachedAiClient = client;
-    cachedAiClientKey = apiKey;
-    return {
-      client,
-      error: null,
-      keyPresent: true
-    };
-  } catch (err) {
-    const errMsg = err?.message || "Failed to instantiate GoogleGenAI client.";
-    return {
-      client: null,
-      error: errMsg,
-      keyPresent: true
-    };
-  }
-}
-var FALLBACK_TEXT_MODELS = [
-  "gemini-4-argon",
-  "gemini-3.7-flash",
-  "gemini-2.5-flash",
-  "gemini-3.1-pro-preview",
-  "gemma4",
-  "openrouter/free",
-  "google/gemma-4-31b-it:free",
-  "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-  "groq/openai/gpt-oss-120b",
-  "groq/openai/gpt-oss-20b",
-  "groq/llama-3.1-8b-instant"
-];
-var FALLBACK_IMAGE_MODELS = [
-  "imagen-3.0-generate-002"
-];
-function isCuratedChatModel(modelName) {
-  const lower = String(modelName || "").trim().toLowerCase();
-  if (!lower) return false;
-  if (FALLBACK_TEXT_MODELS.includes(modelName)) return true;
-  const excludedTokens = [
-    "-tts",
-    "-image",
-    "imagen",
-    "veo",
-    "lyria",
-    "robotics",
-    "transcribe",
-    "live",
-    "audio",
-    "omni",
-    "computer-use",
-    "customtools",
-    "deep-research",
-    "nano-banana",
-    "antigravity",
-    "decision",
-    "embedding",
-    "embed",
-    "-latest"
-  ];
-  if (excludedTokens.some((tok) => lower.includes(tok))) {
-    return false;
-  }
-  return lower.startsWith("gemini-4") || lower.startsWith("gemini-3") || lower.startsWith("gemini-2.5") || lower.startsWith("gemma-4");
-}
-function categorizeModelName(name, supportedActions = []) {
-  const clean = name.replace(/^models\//, "").toLowerCase();
-  if (clean.includes("veo") || supportedActions.includes("generateVideos") || supportedActions.includes("predictLongRunning")) {
-    return "video_generation";
-  }
-  if (clean.includes("imagen") || clean.includes("image") || supportedActions.includes("generateImages")) {
-    return "image_generation";
-  }
-  if (clean.includes("embedding") || clean.includes("embed")) {
-    return "embedding";
-  }
-  if (clean.includes("argon") || clean.includes("gemini") || clean.includes("gemma") || clean.includes("learnlm") || supportedActions.includes("generateContent")) {
-    return "text_chat";
-  }
-  return "other";
-}
-async function runModelDiscovery(forceRefresh = false) {
-  const now = Date.now();
-  const rawKey = getGeminiApiKey();
-  const apiKey = typeof rawKey === "string" ? rawKey.trim() : "";
-  const { env: env2, isVercel: isVercel2 } = detectEnvironment();
-  if (!forceRefresh && cachedDiagnostics && now - lastDiscoveryTimestamp < DISCOVERY_CACHE_TTL_MS2 && cachedAiClientKey === (apiKey || null)) {
-    return {
-      ...cachedDiagnostics,
-      uptimeSeconds: Math.floor((now - bootTime.getTime()) / 1e3),
-      timestamp: (/* @__PURE__ */ new Date()).toISOString()
-    };
-  }
-  const apiKeyPresent = Boolean(apiKey);
-  const apiKeyPrefix = apiKey ? `${apiKey.slice(0, 4)}...${apiKey.slice(-3)}` : void 0;
-  const { client, error: clientInitError } = getSafeGeminiClient();
-  if (!apiKeyPresent || !client) {
-    const diag = {
-      serverBootSuccess: true,
-      serverBootTime: bootTime.toISOString(),
-      uptimeSeconds: Math.floor((now - bootTime.getTime()) / 1e3),
-      environment: env2,
-      isVercel: isVercel2,
-      geminiApiKeyConfigured: false,
-      geminiApiKeyPresent: false,
-      geminiClientInitialized: false,
-      discoveryStatus: "key_missing",
-      discoveryError: clientInitError || "GEMINI_API_KEY environment variable is not configured. Local space biology RAG engine active.",
-      discoveryDetails: "Configure GEMINI_API_KEY in Vercel project environment variables or Settings menu to enable live Gemini inference.",
-      textProviders: getMultiProviderDiagnostics(),
-      counts: {
-        allModels: 0,
-        textChatModels: FALLBACK_TEXT_MODELS.length,
-        imageModels: 0,
-        videoModels: 0
-      },
-      models: {
-        textChat: FALLBACK_TEXT_MODELS,
-        defaultTextChat: getProviderConfig("groq").configured ? "groq/openai/gpt-oss-120b" : "gemini-3.7-flash",
-        image: [],
-        video: []
-      },
-      lastStartupError,
-      timestamp: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    cachedDiagnostics = diag;
-    lastDiscoveryTimestamp = now;
-    return diag;
-  }
-  try {
-    const listResult = await client.models.list();
-    const allModels = [];
-    for await (const m of listResult) {
-      const name = m.name || "";
-      const cleanName = name.replace(/^models\//, "");
-      const supportedActions = Array.isArray(m.supportedActions) ? m.supportedActions : [];
-      const category = categorizeModelName(name, supportedActions);
-      allModels.push({
-        name,
-        cleanName,
-        displayName: m.displayName || cleanName,
-        category,
-        supportedActions,
-        description: m.description
-      });
-    }
-    const textChatModels = allModels.filter((m) => m.category === "text_chat" || m.supportedActions?.includes("generateContent")).map((m) => m.cleanName).filter((cleanName) => isCuratedChatModel(cleanName));
-    const imageModels = allModels.filter((m) => m.category === "image_generation" || m.supportedActions?.includes("generateImages")).map((m) => m.cleanName);
-    const videoModels = allModels.filter((m) => m.category === "video_generation" || m.supportedActions?.includes("generateVideos") || m.supportedActions?.includes("predictLongRunning")).map((m) => m.cleanName);
-    const combinedChat = Array.from(
-      /* @__PURE__ */ new Set([
-        ...FALLBACK_TEXT_MODELS,
-        ...textChatModels
-      ])
-    ).filter(Boolean).slice(0, 18);
-    const diag = {
-      serverBootSuccess: true,
-      serverBootTime: bootTime.toISOString(),
-      uptimeSeconds: Math.floor((now - bootTime.getTime()) / 1e3),
-      environment: env2,
-      isVercel: isVercel2,
-      geminiApiKeyConfigured: true,
-      geminiApiKeyPresent: true,
-      geminiApiKeyPrefix: apiKeyPrefix,
-      geminiClientInitialized: true,
-      discoveryStatus: "live_success",
-      textProviders: getMultiProviderDiagnostics(),
-      counts: {
-        allModels: allModels.length,
-        textChatModels: combinedChat.length,
-        imageModels: imageModels.length,
-        videoModels: videoModels.length
-      },
-      models: {
-        textChat: combinedChat,
-        defaultTextChat: getProviderConfig("groq").configured && combinedChat.includes("groq/openai/gpt-oss-120b") ? "groq/openai/gpt-oss-120b" : textChatModels.includes("gemini-3-flash-preview") ? "gemini-3-flash-preview" : combinedChat.includes("gemini-3.7-flash") ? "gemini-3.7-flash" : combinedChat[0] || "gemini-3.7-flash",
-        image: imageModels.length > 0 ? imageModels : FALLBACK_IMAGE_MODELS,
-        defaultImage: imageModels[0] || FALLBACK_IMAGE_MODELS[0],
-        video: videoModels,
-        defaultVideo: videoModels[0]
-      },
-      lastStartupError,
-      timestamp: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    cachedDiagnostics = diag;
-    lastDiscoveryTimestamp = now;
-    return diag;
-  } catch (err) {
-    const errorDetails = classifyGeminiError(err);
-    const diag = {
-      serverBootSuccess: true,
-      serverBootTime: bootTime.toISOString(),
-      uptimeSeconds: Math.floor((now - bootTime.getTime()) / 1e3),
-      environment: env2,
-      isVercel: isVercel2,
-      geminiApiKeyConfigured: true,
-      geminiApiKeyPresent: true,
-      geminiApiKeyPrefix: apiKeyPrefix,
-      geminiClientInitialized: true,
-      discoveryStatus: errorDetails.category === "auth_error" ? "auth_error" : errorDetails.category === "quota_error" ? "quota_error" : "discovery_error",
-      discoveryError: errorDetails.userMessage,
-      discoveryDetails: errorDetails.technicalMessage,
-      textProviders: getMultiProviderDiagnostics(),
-      counts: {
-        allModels: 0,
-        textChatModels: FALLBACK_TEXT_MODELS.length,
-        imageModels: 0,
-        videoModels: 0
-      },
-      models: {
-        textChat: FALLBACK_TEXT_MODELS,
-        defaultTextChat: getProviderConfig("groq").configured ? "groq/openai/gpt-oss-120b" : "gemini-3.7-flash",
-        image: FALLBACK_IMAGE_MODELS,
-        defaultImage: FALLBACK_IMAGE_MODELS[0],
-        video: []
-      },
-      lastStartupError: errorDetails.userMessage,
-      timestamp: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    cachedDiagnostics = diag;
-    lastDiscoveryTimestamp = now;
-    return diag;
-  }
-}
-function classifyGeminiError(err) {
-  if (!process.env.GEMINI_API_KEY) {
-    return {
-      code: "ERR_GEMINI_KEY_MISSING",
-      statusCode: 401,
-      category: "key_missing",
-      userMessage: "GEMINI_API_KEY environment variable is not configured.",
-      technicalMessage: "process.env.GEMINI_API_KEY is undefined or empty in this deployment environment.",
-      resolution: "Add GEMINI_API_KEY in the Vercel dashboard / project environment settings or in AI Studio settings."
-    };
-  }
-  const msg = String(err?.message || err || "").toLowerCase();
-  const status = err?.status || err?.code || err?.statusCode || 0;
-  if (status === 401 || status === 403 || msg.includes("api_key_invalid") || msg.includes("unauthorized") || msg.includes("permission_denied") || msg.includes("forbidden") || msg.includes("invalid api key") || msg.includes("api key not valid")) {
-    return {
-      code: "ERR_GEMINI_AUTH_INVALID",
-      statusCode: 401,
-      category: "auth_error",
-      userMessage: "GEMINI_API_KEY is invalid or unauthorized for Google Gemini models.",
-      technicalMessage: err?.message || "Google API returned 401/403 authorization failure.",
-      resolution: "Verify your API key in Google AI Studio / GCP Console and update the GEMINI_API_KEY environment variable."
-    };
-  }
-  if (status === 429 || msg.includes("429") || msg.includes("resource_exhausted") || msg.includes("quota") || msg.includes("rate limit") || msg.includes("rate_limit")) {
-    return {
-      code: "ERR_GEMINI_QUOTA_EXCEEDED",
-      statusCode: 429,
-      category: "quota_error",
-      userMessage: "Gemini API rate limit or quota exceeded.",
-      technicalMessage: err?.message || "Google API returned 429 RESOURCE_EXHAUSTED.",
-      resolution: "Wait a moment for quota to replenish, check your project billing tier, or switch to a high-capacity model (e.g., gemini-2.5-flash)."
-    };
-  }
-  if (status === 404 || msg.includes("not found") || msg.includes("model not supported") || msg.includes("unsupported model")) {
-    return {
-      code: "ERR_MODEL_NOT_FOUND",
-      statusCode: 404,
-      category: "model_error",
-      userMessage: "Requested Gemini model is not available or not supported on this account.",
-      technicalMessage: err?.message || "Model endpoint returned 404 Not Found.",
-      resolution: "Select a supported text model from the model selector (e.g. gemini-3.7-flash or gemini-2.5-flash)."
-    };
-  }
-  if (msg.includes("fetch failed") || msg.includes("econnrefused") || msg.includes("etimedout") || msg.includes("enotfound") || msg.includes("network")) {
-    return {
-      code: "ERR_NETWORK_UNREACHABLE",
-      statusCode: 502,
-      category: "network_error",
-      userMessage: "Failed to connect to Google Gemini API servers from backend.",
-      technicalMessage: err?.message || "Outbound network connection failed.",
-      resolution: "Check outbound internet connectivity or firewall rules in your serverless deployment."
-    };
-  }
-  if (msg.includes("lambda") || msg.includes("vercel") || msg.includes("handler") || msg.includes("module not found") || msg.includes("cannot find module")) {
-    return {
-      code: "ERR_SERVERLESS_RUNTIME",
-      statusCode: 500,
-      category: "serverless_error",
-      userMessage: "Serverless runtime module resolution or execution failure.",
-      technicalMessage: err?.message || "Serverless runtime exception.",
-      resolution: "Check bundle configuration in vercel.json and ensure all required dependencies are packaged."
-    };
-  }
-  return {
-    code: "ERR_BACKEND_EXCEPTION",
-    statusCode: 500,
-    category: "internal_error",
-    userMessage: `Backend error: ${err?.message || "Unexpected server exception"}`,
-    technicalMessage: err?.stack || err?.message || String(err),
-    resolution: "Inspect server logs for complete stack trace."
-  };
-}
-
-// server/alertNotifier.ts
-var PROVIDER_CONSOLE_URLS = {
-  gemini: {
-    label: "Google AI Studio",
-    url: "https://aistudio.google.com/apikey",
-    envVar: "GEMINI_API_KEY"
-  },
-  openrouter: {
-    label: "OpenRouter Keys",
-    url: "https://openrouter.ai/keys",
-    envVar: "OPENROUTER_API_KEY"
-  },
-  groq: {
-    label: "Groq Console Keys",
-    url: "https://console.groq.com/keys",
-    envVar: "GROQ_API_KEY"
-  },
-  openai: {
-    label: "OpenAI API Keys",
-    url: "https://platform.openai.com/api-keys",
-    envVar: "OPENAI_API_KEY"
-  }
-};
-var lastAlertSentAt = /* @__PURE__ */ new Map();
-var recentAlerts = [];
-var MAX_ALERT_HISTORY = 30;
-function cleanEnv(val) {
-  if (typeof val !== "string") return "";
-  const trimmed = val.trim();
-  if (!trimmed || trimmed === "undefined" || trimmed === "null") return "";
-  return trimmed;
-}
-function getAlertConfig() {
-  const resendApiKey = cleanEnv(process.env.RESEND_API_KEY);
-  const emailToRaw = cleanEnv(process.env.ALERT_EMAIL_TO || process.env.ADMIN_EMAILS);
-  const emailRecipients = emailToRaw.split(/[\s,;]+/).map((s) => s.trim()).filter((s) => s.includes("@"));
-  const emailFrom = cleanEnv(process.env.ALERT_EMAIL_FROM) || "OSDR ChatBot Alerts <onboarding@resend.dev>";
-  const webhookUrl = cleanEnv(
-    process.env.ALERT_WEBHOOK_URL || process.env.DISCORD_WEBHOOK_URL || process.env.SLACK_WEBHOOK_URL
-  );
-  const cooldownMinutesRaw = Number(process.env.ALERT_COOLDOWN_MINUTES);
-  const cooldownMinutes = Number.isFinite(cooldownMinutesRaw) && cooldownMinutesRaw >= 0 ? cooldownMinutesRaw : 60;
-  const alertOnQuotaErrors = cleanEnv(process.env.ALERT_ON_QUOTA_ERRORS) === "true";
-  const appUrl = cleanEnv(process.env.PUBLIC_APP_URL) || "https://osdr-chatbot-kappa.vercel.app";
-  return {
-    emailConfigured: Boolean(resendApiKey && emailRecipients.length > 0),
-    resendApiKey,
-    emailRecipients,
-    emailFrom,
-    webhookConfigured: Boolean(webhookUrl),
-    webhookUrl,
-    cooldownMinutes,
-    alertOnQuotaErrors,
-    appUrl
-  };
-}
-function shouldAlertForCategory(errorCategory) {
-  const cat = String(errorCategory || "").toLowerCase();
-  if (cat === "auth_error") return true;
-  if (cat === "quota_error" && getAlertConfig().alertOnQuotaErrors) return true;
-  return false;
-}
-function buildApiKeyAlertContent(params) {
-  const providerKey = params.provider.toLowerCase();
-  const meta = PROVIDER_CONSOLE_URLS[providerKey] || {
-    label: `${params.provider.toUpperCase()} Console`,
-    url: "https://vercel.com/dashboard",
-    envVar: `${params.provider.toUpperCase()}_API_KEY`
-  };
-  const prefix = params.isTest ? "[TEST ALERT]" : "[ACTION NEEDED]";
-  const subject = `${prefix} OSDR ChatBot: ${meta.envVar} rejected (${params.errorCategory}${params.statusCode ? ` HTTP ${params.statusCode}` : ""})`;
-  const text = [
-    `${prefix} NASA OSDR ChatBot API Key Reminder`,
-    "",
-    `Provider: ${params.provider.toUpperCase()} (${meta.envVar})`,
-    `Model Attempted: ${params.model || "default"}`,
-    `Failure Type: ${params.errorCategory}${params.statusCode ? ` (HTTP ${params.statusCode})` : ""}`,
-    `Details: ${params.errorMessage}`,
-    `Detected At (UTC): ${params.timestamp}`,
-    `Live App: ${params.appUrl}`,
-    "",
-    `How to refresh this key:`,
-    `1. Create/rotate key at ${meta.label}: ${meta.url}`,
-    `2. Update ${meta.envVar} in Vercel -> Settings -> Environment Variables`,
-    `3. Redeploy (or wait for next push). Meanwhile OSDR ChatBot automatically cascades to remaining free providers + Local RAG.`
-  ].join("\n");
-  const html = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background: #0b1220; color: #e2e8f0; padding: 24px; border-radius: 12px; border: 1px solid #1e293b;">
-      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #38bdf8; margin-bottom: 6px;">
-        NASA OSDR ChatBot \xB7 Provider Key Watch
-      </div>
-      <h2 style="margin: 0 0 12px; font-size: 18px; color: #f8fafc;">
-        ${prefix} ${meta.envVar} Rejected (${params.errorCategory})
-      </h2>
-      <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: #cbd5e1;">
-        An upstream inference call reported a key rejection. Your app automatically cascaded to the remaining free-tier providers so researchers were not blocked, and this reminder lets you rotate the key at your convenience.
-      </p>
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 13px;">
-        <tr><td style="padding: 6px 0; color: #94a3b8;">Provider</td><td style="padding: 6px 0; color: #f8fafc; font-weight: 600;">${params.provider.toUpperCase()} (<code>${meta.envVar}</code>)</td></tr>
-        <tr><td style="padding: 6px 0; color: #94a3b8;">Model</td><td style="padding: 6px 0; color: #f8fafc;"><code>${params.model || "default"}</code></td></tr>
-        <tr><td style="padding: 6px 0; color: #94a3b8;">Error</td><td style="padding: 6px 0; color: #fca5a5;">${params.errorMessage}</td></tr>
-        <tr><td style="padding: 6px 0; color: #94a3b8;">Timestamp (UTC)</td><td style="padding: 6px 0; color: #cbd5e1;">${params.timestamp}</td></tr>
-      </table>
-      <div style="padding: 12px 14px; background: #111c33; border-radius: 8px; border: 1px solid #334155; font-size: 13px; line-height: 1.55;">
-        <strong>Quick Fix:</strong><br/>
-        1. Rotate key in <a href="${meta.url}" style="color: #38bdf8;">${meta.label}</a><br/>
-        2. Update <code>${meta.envVar}</code> in Vercel Environment Variables<br/>
-        3. Verify live at <a href="${params.appUrl}/api/diagnostics?refresh=true" style="color: #38bdf8;">${params.appUrl}/api/diagnostics</a>
-      </div>
-    </div>
-  `.trim();
-  return { subject, text, html, meta };
-}
-async function notifyApiKeyFailure(params, transport = {}) {
-  if (!params.force && !shouldAlertForCategory(params.errorCategory)) {
-    return null;
-  }
-  const isAutomatedTestEnv = process.env.NODE_ENV === "test" || process.env.AWG_ALLOW_LIVE_ALERTS === "false";
-  if (isAutomatedTestEnv && !transport.fetchFn) {
-    return null;
-  }
-  const cfg = getAlertConfig();
-  const nowMs = Date.now();
-  const cooldownKey = `${params.provider.toLowerCase()}:${params.errorCategory.toLowerCase()}`;
-  const cooldownMs = cfg.cooldownMinutes * 60 * 1e3;
-  const lastSent = lastAlertSentAt.get(cooldownKey) || 0;
-  const event = {
-    id: `alert-${nowMs}-${Math.random().toString(36).slice(2, 7)}`,
-    provider: params.provider,
-    model: params.model,
-    errorCategory: params.errorCategory,
-    statusCode: params.statusCode,
-    errorMessage: params.errorMessage,
-    timestamp: new Date(nowMs).toISOString(),
-    channelsAttempted: [],
-    delivered: false,
-    suppressedByCooldown: false,
-    deliveryErrors: []
-  };
-  if (!params.force && lastSent > 0 && nowMs - lastSent < cooldownMs) {
-    event.suppressedByCooldown = true;
-    recordAlertHistory(event);
-    return event;
-  }
-  const fetchImpl = transport.fetchFn || globalThis.fetch;
-  const content = buildApiKeyAlertContent({
-    provider: params.provider,
-    model: params.model,
-    errorCategory: params.errorCategory,
-    statusCode: params.statusCode,
-    errorMessage: params.errorMessage,
-    timestamp: event.timestamp,
-    appUrl: cfg.appUrl,
-    isTest: params.isTest
-  });
-  if (cfg.emailConfigured && typeof fetchImpl === "function") {
-    event.channelsAttempted.push("resend_email");
-    try {
-      const resp = await fetchImpl("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${cfg.resendApiKey}`
-        },
-        body: JSON.stringify({
-          from: cfg.emailFrom,
-          to: cfg.emailRecipients,
-          subject: content.subject,
-          text: content.text,
-          html: content.html
-        })
-      });
-      if (resp.ok) {
-        event.delivered = true;
-      } else {
-        const body = await resp.text().catch(() => "");
-        event.deliveryErrors.push(
-          `Resend HTTP ${resp.status}: ${body.slice(0, 180) || resp.statusText}`
-        );
-      }
-    } catch (err) {
-      event.deliveryErrors.push(`Resend fetch error: ${err?.message || String(err)}`);
-    }
-  }
-  if (cfg.webhookConfigured && typeof fetchImpl === "function") {
-    event.channelsAttempted.push("webhook");
-    try {
-      const isDiscord = cfg.webhookUrl.includes("discord.com/api/webhooks");
-      const isSlack = cfg.webhookUrl.includes("hooks.slack.com/");
-      const payload = isDiscord ? { content: `**${content.subject}**
-${content.text}` } : isSlack ? { text: `*${content.subject}*
-${content.text}` } : {
-        event: "osdr_api_key_alert",
-        subject: content.subject,
-        provider: params.provider,
-        model: params.model,
-        errorCategory: params.errorCategory,
-        statusCode: params.statusCode,
-        errorMessage: params.errorMessage,
-        timestamp: event.timestamp,
-        appUrl: cfg.appUrl
-      };
-      const resp = await fetchImpl(cfg.webhookUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (resp.ok) {
-        event.delivered = true;
-      } else {
-        event.deliveryErrors.push(`Webhook HTTP ${resp.status}`);
-      }
-    } catch (err) {
-      event.deliveryErrors.push(`Webhook fetch error: ${err?.message || String(err)}`);
-    }
-  }
-  if (event.delivered) {
-    lastAlertSentAt.set(cooldownKey, nowMs);
-  }
-  recordAlertHistory(event);
-  return event;
-}
-async function sendTestApiKeyAlert(transport = {}) {
-  const res = await notifyApiKeyFailure(
-    {
-      provider: "groq",
-      model: "openai/gpt-oss-120b",
-      errorCategory: "auth_error",
-      statusCode: 401,
-      errorMessage: "Synthetic test alert triggered from OSDR ChatBot Admin Portal to confirm email/webhook delivery.",
-      force: true,
-      isTest: true
-    },
-    transport
-  );
-  return res;
-}
-function recordAlertHistory(event) {
-  recentAlerts.unshift(event);
-  if (recentAlerts.length > MAX_ALERT_HISTORY) {
-    recentAlerts.length = MAX_ALERT_HISTORY;
-  }
-}
-function getAlertNotifierStatus() {
-  const cfg = getAlertConfig();
-  return {
-    emailConfigured: cfg.emailConfigured,
-    emailRecipientCount: cfg.emailRecipients.length,
-    emailRecipientsMasked: cfg.emailRecipients.map((e) => {
-      const [local, domain] = e.split("@");
-      if (!domain) return "***";
-      return `${local.slice(0, 2)}***@${domain}`;
-    }),
-    webhookConfigured: cfg.webhookConfigured,
-    cooldownMinutes: cfg.cooldownMinutes,
-    alertOnQuotaErrors: cfg.alertOnQuotaErrors,
-    recentAlertsCount: recentAlerts.length,
-    recentAlerts: recentAlerts.slice(0, 10)
-  };
-}
-
-// server/textProviders.ts
-var PROVIDER_ORDER = [
-  "gemini",
-  "groq",
-  "openrouter",
-  "local_deterministic"
-];
-var PROVIDER_COOLDOWN_MS = Number(process.env.LLM_PROVIDER_COOLDOWN_MS || 9e4);
-var DEFAULT_FIRST_TOKEN_TIMEOUT_MS = Number(process.env.LLM_FIRST_TOKEN_TIMEOUT_MS || 5500);
-var DEFAULT_STREAM_CHUNK_TIMEOUT_MS = Number(process.env.LLM_STREAM_CHUNK_TIMEOUT_MS || 12e3);
-var DEFAULT_NON_STREAM_TIMEOUT_MS = Number(process.env.LLM_NON_STREAM_TIMEOUT_MS || 9e3);
-var DEFAULT_TOTAL_CASCADE_BUDGET_MS = Number(process.env.LLM_TOTAL_CASCADE_BUDGET_MS || 14500);
-var providerRuntimeState = {
-  gemini: { consecutiveFailures: 0 },
-  openrouter: { consecutiveFailures: 0 },
-  groq: { consecutiveFailures: 0 },
-  local_deterministic: { consecutiveFailures: 0 }
-};
-var lastGlobalSuccessfulProvider = null;
-function isProviderInCooldown(provider, now = Date.now()) {
-  if (provider === "local_deterministic") return false;
-  const until = providerRuntimeState[provider]?.cooldownUntil;
-  return typeof until === "number" && until > now;
-}
-function createTimeoutError(label, timeoutMs) {
-  const err = new Error(`${label} timed out after ${timeoutMs}ms.`);
-  err.status = 504;
-  err.code = "ETIMEDOUT";
-  return err;
-}
-async function withTimeout(promise, timeoutMs, label, onTimeout) {
-  const safeTimeout = Math.max(250, timeoutMs);
-  let timer = null;
-  try {
-    return await Promise.race([
-      promise,
-      new Promise((_, reject) => {
-        timer = setTimeout(() => {
-          try {
-            onTimeout?.();
-          } catch {
-          }
-          reject(createTimeoutError(label, safeTimeout));
-        }, safeTimeout);
-      })
-    ]);
-  } finally {
-    if (timer) {
-      clearTimeout(timer);
-    }
-  }
-}
-function chunkTextForFastStream(text, chunkSize = 220) {
-  const clean = String(text || "");
-  if (!clean) return [];
-  const chunks = [];
-  for (let i = 0; i < clean.length; i += chunkSize) {
-    chunks.push(clean.slice(i, i + chunkSize));
-  }
-  return chunks;
-}
-function classifyProviderError(provider, err, statusCode) {
-  const status = statusCode || err?.status || err?.code || err?.statusCode || 0;
-  const msg = String(err?.message || err || "").toLowerCase();
-  if (status === 401 || status === 403 || msg.includes("unauthorized") || msg.includes("invalid api key") || msg.includes("api_key_invalid") || msg.includes("permission_denied") || msg.includes("forbidden") || msg.includes("authentication")) {
-    return {
-      category: "auth_error",
-      message: `${provider.toUpperCase()} API key is unauthorized or invalid (HTTP ${status || 401}).`,
-      statusCode: status || 401
-    };
-  }
-  if (status === 429 || msg.includes("429") || msg.includes("resource_exhausted") || msg.includes("rate limit") || msg.includes("rate_limit") || msg.includes("quota") || msg.includes("insufficient_quota") || msg.includes("credits")) {
-    return {
-      category: "quota_error",
-      message: `${provider.toUpperCase()} quota or rate limit exceeded (HTTP 429).`,
-      statusCode: 429
-    };
-  }
-  if (status === 404 || msg.includes("not found") || msg.includes("model not supported") || msg.includes("unknown model") || msg.includes("model_not_found")) {
-    return {
-      category: "model_not_found",
-      message: `Requested model is not found on ${provider.toUpperCase()} (HTTP 404).`,
-      statusCode: 404
-    };
-  }
-  if (status === 400 || msg.includes("bad request") || msg.includes("invalid_request")) {
-    return {
-      category: "payload_error",
-      message: `${provider.toUpperCase()} request validation failed (HTTP 400).`,
-      statusCode: 400
-    };
-  }
-  if (msg.includes("empty stream") || msg.includes("empty text") || msg.includes("empty choices") || msg.includes("empty callback")) {
-    return {
-      category: "empty_response",
-      message: `${provider.toUpperCase()} returned an empty callback (0 tokens).`,
-      statusCode: 204
-    };
-  }
-  if (msg.includes("timeout") || msg.includes("etimedout") || msg.includes("timed out") || status === 504) {
-    return {
-      category: "timeout",
-      message: `${provider.toUpperCase()} request timed out.`,
-      statusCode: 504
-    };
-  }
-  if (status === 502 || status === 503 || msg.includes("fetch failed") || msg.includes("econnrefused") || msg.includes("network") || msg.includes("enotfound")) {
-    return {
-      category: "network_error",
-      message: `Network connection to ${provider.toUpperCase()} failed (HTTP ${status || 502}).`,
-      statusCode: status || 502
-    };
-  }
-  return {
-    category: "unknown_error",
-    message: err?.message || `${provider.toUpperCase()} error occurred.`,
-    statusCode: typeof status === "number" && status > 0 ? status : 500
-  };
-}
-function recordProviderSuccess(provider) {
-  providerRuntimeState[provider].consecutiveFailures = 0;
-  providerRuntimeState[provider].lastSuccessfulCall = (/* @__PURE__ */ new Date()).toISOString();
-  providerRuntimeState[provider].lastErrorCategory = void 0;
-  providerRuntimeState[provider].lastErrorMessage = void 0;
-  providerRuntimeState[provider].cooldownUntil = void 0;
-  lastGlobalSuccessfulProvider = provider;
-}
-function recordProviderFailure(provider, category, errorMessage, meta) {
-  providerRuntimeState[provider].consecutiveFailures += 1;
-  providerRuntimeState[provider].lastErrorCategory = category;
-  providerRuntimeState[provider].lastErrorMessage = errorMessage;
-  if (provider !== "local_deterministic" && (category === "network_error" || category === "timeout" || category === "auth_error" || category === "quota_error" || providerRuntimeState[provider].consecutiveFailures >= 2)) {
-    providerRuntimeState[provider].cooldownUntil = Date.now() + PROVIDER_COOLDOWN_MS;
-  }
-  if (provider !== "local_deterministic" && (category === "auth_error" || category === "quota_error")) {
-    notifyApiKeyFailure({
-      provider,
-      model: meta?.model || "",
-      errorCategory: category,
-      statusCode: meta?.statusCode,
-      errorMessage
-    }).catch(() => {
-    });
-  }
-}
-function getProviderConfig(provider) {
-  switch (provider) {
-    case "gemini": {
-      const apiKey = (getGeminiApiKey() || "").trim();
-      const defaultModel = (process.env.GEMINI_TEXT_MODEL || "gemini-3.7-flash").trim();
-      return {
-        configured: Boolean(apiKey),
-        apiKey,
-        baseUrl: "https://generativelanguage.googleapis.com",
-        defaultModel
-      };
-    }
-    case "openrouter": {
-      const apiKey = (process.env.OPENROUTER_API_KEY || "").trim();
-      const baseUrl = (process.env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1").trim();
-      const defaultModel = (process.env.OPENROUTER_MODEL || "openrouter/free").trim();
-      return {
-        configured: Boolean(apiKey),
-        apiKey,
-        baseUrl,
-        defaultModel
-      };
-    }
-    case "groq": {
-      const apiKey = (process.env.GROQ_API_KEY || "").trim();
-      const baseUrl = (process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1").trim();
-      const defaultModel = (process.env.GROQ_MODEL || "openai/gpt-oss-120b").trim();
-      return {
-        configured: Boolean(apiKey),
-        apiKey,
-        baseUrl,
-        defaultModel
-      };
-    }
-    case "local_deterministic": {
-      return {
-        configured: true,
-        apiKey: "local-native",
-        baseUrl: "local://in-memory",
-        defaultModel: "local-rag-v1"
-      };
-    }
-  }
-}
-function getMultiProviderDiagnostics() {
-  const geminiCfg = getProviderConfig("gemini");
-  const openrouterCfg = getProviderConfig("openrouter");
-  const groqCfg = getProviderConfig("groq");
-  const localCfg = getProviderConfig("local_deterministic");
-  const providers = {
-    gemini: {
-      provider: "gemini",
-      displayName: "Google Gemini",
-      configured: geminiCfg.configured,
-      available: geminiCfg.configured && providerRuntimeState.gemini.consecutiveFailures < 5,
-      priority: 1,
-      defaultModel: geminiCfg.defaultModel,
-      currentModel: geminiCfg.defaultModel,
-      lastErrorCategory: providerRuntimeState.gemini.lastErrorCategory,
-      lastErrorMessage: providerRuntimeState.gemini.lastErrorMessage,
-      lastSuccessfulCall: providerRuntimeState.gemini.lastSuccessfulCall
-    },
-    openrouter: {
-      provider: "openrouter",
-      displayName: "OpenRouter",
-      configured: openrouterCfg.configured,
-      available: openrouterCfg.configured && providerRuntimeState.openrouter.consecutiveFailures < 5,
-      priority: 2,
-      defaultModel: openrouterCfg.defaultModel,
-      currentModel: openrouterCfg.defaultModel,
-      lastErrorCategory: providerRuntimeState.openrouter.lastErrorCategory,
-      lastErrorMessage: providerRuntimeState.openrouter.lastErrorMessage,
-      lastSuccessfulCall: providerRuntimeState.openrouter.lastSuccessfulCall
-    },
-    groq: {
-      provider: "groq",
-      displayName: "Groq",
-      configured: groqCfg.configured,
-      available: groqCfg.configured && providerRuntimeState.groq.consecutiveFailures < 5,
-      priority: 3,
-      defaultModel: groqCfg.defaultModel,
-      currentModel: groqCfg.defaultModel,
-      lastErrorCategory: providerRuntimeState.groq.lastErrorCategory,
-      lastErrorMessage: providerRuntimeState.groq.lastErrorMessage,
-      lastSuccessfulCall: providerRuntimeState.groq.lastSuccessfulCall
-    },
-    local_deterministic: {
-      provider: "local_deterministic",
-      displayName: "Local Deterministic Synthesis",
-      configured: true,
-      available: true,
-      priority: 4,
-      defaultModel: localCfg.defaultModel,
-      currentModel: localCfg.defaultModel,
-      lastSuccessfulCall: providerRuntimeState.local_deterministic.lastSuccessfulCall
-    }
-  };
-  let readiness = "local_only";
-  if (geminiCfg.configured && (openrouterCfg.configured || groqCfg.configured)) {
-    readiness = "all_ready";
-  } else if (geminiCfg.configured) {
-    readiness = "primary_ready";
-  } else if (openrouterCfg.configured || groqCfg.configured) {
-    readiness = "fallback_only";
-  }
-  return {
-    primaryProvider: "gemini",
-    fallbackChain: PROVIDER_ORDER,
-    providers,
-    lastSuccessfulProvider: lastGlobalSuccessfulProvider,
-    overallTextReadiness: readiness
-  };
-}
-function buildOpenAiMessages(prompt, systemInstruction, history = []) {
-  const messages = [];
-  if (systemInstruction && systemInstruction.trim()) {
-    messages.push({
-      role: "system",
-      content: systemInstruction.trim()
-    });
-  }
-  for (const h of history) {
-    const role = h.role === "assistant" || h.role === "model" ? "assistant" : "user";
-    messages.push({
-      role,
-      content: h.content
-    });
-  }
-  messages.push({
-    role: "user",
-    content: prompt
-  });
-  return messages;
-}
-async function executeGeminiContent(req, modelName, timeoutMs = DEFAULT_NON_STREAM_TIMEOUT_MS) {
-  const { client } = getSafeGeminiClient();
-  if (!client) {
-    throw new Error("GEMINI_API_KEY is not configured.");
-  }
-  const contents = [];
-  if (req.history && req.history.length > 0) {
-    for (const h of req.history) {
-      contents.push({
-        role: h.role === "assistant" || h.role === "model" ? "model" : "user",
-        parts: [{ text: h.content }]
-      });
-    }
-  }
-  contents.push({
-    role: "user",
-    parts: [{ text: req.prompt }]
-  });
-  const controller = new AbortController();
-  const config = {
-    abortSignal: controller.signal,
-    httpOptions: {
-      timeout: timeoutMs,
-      retryOptions: { attempts: 1 }
-    }
-  };
-  if (req.systemInstruction) {
-    config.systemInstruction = req.systemInstruction;
-  }
-  if (req.temperature !== void 0) {
-    config.temperature = req.temperature;
-  }
-  if (req.responseMimeType) {
-    config.responseMimeType = req.responseMimeType;
-  }
-  if (isReasoningModel(modelName)) {
-    const lowerModel = modelName.toLowerCase();
-    config.thinkingConfig = {
-      thinkingBudget: lowerModel.includes("argon") || lowerModel.includes("gemini-4") ? 2048 : 512
-    };
-    if (req.maxOutputTokens) {
-      config.maxOutputTokens = req.maxOutputTokens;
-    } else {
-      config.maxOutputTokens = 65536;
-    }
-  } else if (req.maxOutputTokens) {
-    config.maxOutputTokens = req.maxOutputTokens;
-  }
-  const res = await withTimeout(
-    client.models.generateContent({
-      model: modelName,
-      contents,
-      config
-    }),
-    timeoutMs,
-    `GEMINI (${modelName})`,
-    () => controller.abort()
-  );
-  const text = res.text?.trim() || "";
-  if (!text) {
-    throw new Error("Gemini returned empty text response.");
-  }
-  return text;
-}
-async function* streamGeminiContent(req, modelName, timeoutMs = DEFAULT_FIRST_TOKEN_TIMEOUT_MS, externalController) {
-  const { client } = getSafeGeminiClient();
-  if (!client) {
-    throw new Error("GEMINI_API_KEY is not configured.");
-  }
-  const contents = [];
-  if (req.history && req.history.length > 0) {
-    for (const h of req.history) {
-      contents.push({
-        role: h.role === "assistant" || h.role === "model" ? "model" : "user",
-        parts: [{ text: h.content }]
-      });
-    }
-  }
-  contents.push({
-    role: "user",
-    parts: [{ text: req.prompt }]
-  });
-  const controller = externalController || new AbortController();
-  const config = {
-    abortSignal: controller.signal,
-    httpOptions: {
-      timeout: timeoutMs,
-      retryOptions: { attempts: 1 }
-    }
-  };
-  if (req.systemInstruction) {
-    config.systemInstruction = req.systemInstruction;
-  }
-  if (req.temperature !== void 0) {
-    config.temperature = req.temperature;
-  }
-  if (isReasoningModel(modelName)) {
-    const lowerModel = modelName.toLowerCase();
-    config.thinkingConfig = {
-      thinkingBudget: lowerModel.includes("argon") || lowerModel.includes("gemini-4") ? 2048 : 512
-    };
-    if (req.maxOutputTokens) {
-      config.maxOutputTokens = req.maxOutputTokens;
-    } else {
-      config.maxOutputTokens = 65536;
-    }
-  } else if (req.maxOutputTokens) {
-    config.maxOutputTokens = req.maxOutputTokens;
-  }
-  const stream = await withTimeout(
-    client.models.generateContentStream({
-      model: modelName,
-      contents,
-      config
-    }),
-    timeoutMs,
-    `GEMINI (${modelName})`,
-    () => controller.abort()
-  );
-  for await (const chunk of stream) {
-    const t = chunk.text;
-    if (t) {
-      yield t;
-    }
-  }
-}
-async function executeOpenAiCompatibleContent(provider, req, modelName, timeoutMs = DEFAULT_NON_STREAM_TIMEOUT_MS) {
-  const cfg = getProviderConfig(provider);
-  if (!cfg.configured) {
-    throw new Error(`${provider.toUpperCase()}_API_KEY is not configured.`);
-  }
-  const messages = buildOpenAiMessages(req.prompt, req.systemInstruction, req.history);
-  const endpoint = `${cfg.baseUrl.replace(/\/+$/, "")}/chat/completions`;
-  const headers = {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${cfg.apiKey}`
-  };
-  if (provider === "openrouter") {
-    headers["HTTP-Referer"] = "https://osdr.nasa.gov";
-    headers["X-Title"] = "NASA OSDR ChatBot";
-  }
-  const body = {
-    model: modelName,
-    messages,
-    temperature: req.temperature ?? 0.2
-  };
-  if (req.maxOutputTokens) {
-    body.max_tokens = req.maxOutputTokens;
-  }
-  const controller = new AbortController();
-  const resp = await withTimeout(
-    fetch(endpoint, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body),
-      signal: controller.signal
-    }),
-    timeoutMs,
-    `${provider.toUpperCase()} (${modelName})`,
-    () => controller.abort()
-  );
-  if (!resp.ok) {
-    let errBody = "";
-    try {
-      const j = await resp.json();
-      errBody = j.error?.message || j.message || JSON.stringify(j);
-    } catch {
-      errBody = await resp.text().catch(() => "");
-    }
-    const err = new Error(`[HTTP ${resp.status}] ${errBody || resp.statusText}`);
-    err.status = resp.status;
-    throw err;
-  }
-  const json = await withTimeout(
-    resp.json(),
-    timeoutMs,
-    `${provider.toUpperCase()} (${modelName}) JSON parse`,
-    () => controller.abort()
-  );
-  const choice = json.choices?.[0];
-  const text = choice?.message?.content?.trim() || "";
-  if (!text) {
-    throw new Error(`${provider.toUpperCase()} returned empty choices.`);
-  }
-  return text;
-}
-async function* streamOpenAiCompatibleContent(provider, req, modelName, timeoutMs = DEFAULT_FIRST_TOKEN_TIMEOUT_MS, externalController) {
-  const cfg = getProviderConfig(provider);
-  if (!cfg.configured) {
-    throw new Error(`${provider.toUpperCase()}_API_KEY is not configured.`);
-  }
-  const messages = buildOpenAiMessages(req.prompt, req.systemInstruction, req.history);
-  const endpoint = `${cfg.baseUrl.replace(/\/+$/, "")}/chat/completions`;
-  const headers = {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${cfg.apiKey}`
-  };
-  if (provider === "openrouter") {
-    headers["HTTP-Referer"] = "https://osdr.nasa.gov";
-    headers["X-Title"] = "NASA OSDR ChatBot";
-  }
-  const body = {
-    model: modelName,
-    messages,
-    stream: true,
-    temperature: req.temperature ?? 0.2
-  };
-  if (req.maxOutputTokens) {
-    body.max_tokens = req.maxOutputTokens;
-  }
-  const controller = externalController || new AbortController();
-  const resp = await withTimeout(
-    fetch(endpoint, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body),
-      signal: controller.signal
-    }),
-    timeoutMs,
-    `${provider.toUpperCase()} (${modelName})`,
-    () => controller.abort()
-  );
-  if (!resp.ok || !resp.body) {
-    let errBody = "";
-    try {
-      const j = await resp.json();
-      errBody = j.error?.message || j.message || JSON.stringify(j);
-    } catch {
-      errBody = await resp.text().catch(() => "");
-    }
-    const err = new Error(`[HTTP ${resp.status}] ${errBody || resp.statusText}`);
-    err.status = resp.status;
-    throw err;
-  }
-  const reader = resp.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() || "";
-      for (const line of lines) {
-        const clean = line.trim();
-        if (!clean || !clean.startsWith("data:")) continue;
-        const dataStr = clean.slice(5).trim();
-        if (dataStr === "[DONE]") {
-          return;
-        }
-        try {
-          const parsed = JSON.parse(dataStr);
-          const delta = parsed.choices?.[0]?.delta?.content || "";
-          if (delta) {
-            yield delta;
-          }
-        } catch {
-        }
-      }
-    }
-  } finally {
-    try {
-      reader.releaseLock?.();
-    } catch {
-    }
-  }
-}
-function getGeminiModelCandidates(primaryModel) {
-  const cleanPrimary = (primaryModel || "gemini-3.7-flash").trim();
-  const record = Object.values(GEMINI_CAPABILITY_REGISTRY).find(
-    (r) => r.capabilityType === "text" && (r.canonicalId === cleanPrimary || r.apiModelName === cleanPrimary)
-  );
-  const fallbacks = record?.fallbackIds || [];
-  return Array.from(
-    /* @__PURE__ */ new Set([cleanPrimary, ...fallbacks, "gemini-3.7-flash", "gemini-2.5-flash", "gemini-3-flash-preview"])
-  ).filter(Boolean);
-}
-function getOpenRouterModelCandidates(primaryModel) {
-  const trimmed = (primaryModel || "openrouter/free").trim();
-  const rawClean = trimmed.toLowerCase() === "openrouter/free" ? "openrouter/free" : trimmed.replace(/^openrouter\/(?=.+\/)/i, "");
-  const isGeminiOrGroqSlug = rawClean.startsWith("gemini-") || rawClean === "gemma4" || rawClean.startsWith("groq/");
-  const cleanPrimary = isGeminiOrGroqSlug ? "openrouter/free" : rawClean;
-  const freeTierFirst = process.env.OPENROUTER_FREE_TIER_FIRST !== "false";
-  const freeOnly = process.env.OPENROUTER_FREE_ONLY === "true";
-  const isFreeAutoRouter = cleanPrimary.toLowerCase() === "openrouter/free";
-  const baseId = cleanPrimary.replace(/:free$/i, "");
-  const freeVariant = isFreeAutoRouter ? "openrouter/free" : `${baseId}:free`;
-  const candidates = [];
-  if (freeTierFirst || cleanPrimary.endsWith(":free") || isFreeAutoRouter) {
-    candidates.push(freeVariant);
-    candidates.push("openrouter/free");
-    candidates.push("google/gemma-4-31b-it:free");
-    candidates.push("nvidia/nemotron-3-ultra-550b-a55b:free");
-    candidates.push("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free");
-    candidates.push("google/gemma-4-26b-a4b-it:free");
-  }
-  if (!freeOnly && !isFreeAutoRouter) {
-    candidates.push(cleanPrimary);
-    candidates.push(baseId);
-  }
-  return Array.from(new Set(candidates)).filter(Boolean);
-}
-function getGroqModelCandidates(primaryModel) {
-  const rawClean = (primaryModel || "openai/gpt-oss-120b").trim().replace(/^groq\//i, "");
-  const isGroqModel = rawClean.startsWith("openai/gpt-oss-") || rawClean.startsWith("llama-3.3-") || rawClean.startsWith("llama-3.1-") || rawClean.startsWith("meta-llama/llama-4-") || rawClean.startsWith("qwen/qwen3") || rawClean.startsWith("mixtral-") || rawClean.startsWith("gemma2-");
-  const primary = isGroqModel ? rawClean : "openai/gpt-oss-120b";
-  return Array.from(
-    /* @__PURE__ */ new Set([
-      primary,
-      "openai/gpt-oss-120b",
-      "openai/gpt-oss-20b",
-      "llama-3.1-8b-instant",
-      "llama-3.3-70b-versatile"
-    ])
-  );
-}
-function detectPreferredProviderFromModel(preferredModel) {
-  const m = String(preferredModel || "").trim().toLowerCase();
-  if (!m) return "gemini";
-  if (m.startsWith("groq/") || m === "llama-3.3-70b-versatile" || m === "llama-3.1-8b-instant") {
-    return "groq";
-  }
-  if (m.startsWith("openrouter/") || m.endsWith(":free") || m.startsWith("meta-llama/") || m.startsWith("deepseek/") || m.startsWith("qwen/") || m.startsWith("nvidia/") || m.startsWith("google/gemma-3") || m.startsWith("google/gemma-4") || m.startsWith("mistralai/") || m.startsWith("anthropic/") || m.startsWith("openai/")) {
-    return "openrouter";
-  }
-  return "gemini";
-}
-function resolveProviderCascadeOrder(preferredModel) {
-  const preferredProvider = detectPreferredProviderFromModel(preferredModel);
-  if (preferredProvider === "gemini") {
-    return PROVIDER_ORDER;
-  }
-  return [
-    preferredProvider,
-    ...PROVIDER_ORDER.filter((p) => p !== preferredProvider)
-  ];
-}
-function resolveRuntimeProviderOrder(preferredModel, skipCooldown = false) {
-  const base = resolveProviderCascadeOrder(preferredModel);
-  if (skipCooldown) return base;
-  const now = Date.now();
-  const healthyRemote = [];
-  const cooledRemote = [];
-  for (const p of base) {
-    if (p === "local_deterministic") continue;
-    if (isProviderInCooldown(p, now)) {
-      cooledRemote.push(p);
-    } else {
-      healthyRemote.push(p);
-    }
-  }
-  return [...healthyRemote, ...cooledRemote, "local_deterministic"];
-}
-async function generateTextWithFallback(req, deterministicFallback, options = {}) {
-  const startTime = Date.now();
-  const attemptedProviders = [];
-  const providerSequence = resolveRuntimeProviderOrder(req.preferredModel, options.skipCooldown);
-  const perAttemptTimeoutMs = options.firstTokenTimeoutMs ?? DEFAULT_NON_STREAM_TIMEOUT_MS;
-  const totalBudgetMs = options.totalCascadeBudgetMs ?? DEFAULT_TOTAL_CASCADE_BUDGET_MS;
-  const maxPerProvider = options.maxCandidatesPerProvider ?? 2;
-  for (let depth = 0; depth < providerSequence.length; depth++) {
-    const provider = providerSequence[depth];
-    const cfg = getProviderConfig(provider);
-    const pStart = Date.now();
-    if (provider === "local_deterministic") {
-      const localText = deterministicFallback ? deterministicFallback() : "Local deterministic RAG synthesis completed.";
-      recordProviderSuccess("local_deterministic");
-      attemptedProviders.push({
-        provider: "local_deterministic",
-        model: cfg.defaultModel,
-        success: true,
-        latencyMs: Math.max(1, Date.now() - pStart)
-      });
-      return {
-        text: localText,
-        provider: "local_deterministic",
-        model: cfg.defaultModel,
-        fallbackTriggered: depth > 0,
-        fallbackDepth: depth,
-        isLocalFallback: true,
-        attemptedProviders,
-        latencyMs: Math.max(1, Date.now() - startTime),
-        status: depth === 0 ? "success" : "fallback"
-      };
-    }
-    if (!cfg.configured) {
-      attemptedProviders.push({
-        provider,
-        model: cfg.defaultModel,
-        success: false,
-        errorCategory: "provider_unavailable",
-        errorMessage: `${provider.toUpperCase()}_API_KEY is not configured in server environment.`,
-        latencyMs: 0
-      });
-      continue;
-    }
-    const elapsedSoFar = Date.now() - startTime;
-    const remainingBudget = totalBudgetMs - elapsedSoFar;
-    const minNeededMs = Math.min(1e3, Math.max(250, perAttemptTimeoutMs));
-    if (remainingBudget < minNeededMs) {
-      attemptedProviders.push({
-        provider,
-        model: cfg.defaultModel,
-        success: false,
-        errorCategory: "timeout",
-        errorMessage: `Skipped ${provider.toUpperCase()} because total cascade budget (${totalBudgetMs}ms) was exhausted.`,
-        statusCode: 504,
-        latencyMs: 0
-      });
-      continue;
-    }
-    const preferredProvider = detectPreferredProviderFromModel(req.preferredModel);
-    const primaryModel = req.preferredModel && preferredProvider === provider ? req.preferredModel : cfg.defaultModel;
-    const fullCandidates = provider === "gemini" ? getGeminiModelCandidates(primaryModel) : provider === "openrouter" ? getOpenRouterModelCandidates(primaryModel) : provider === "groq" ? getGroqModelCandidates(primaryModel) : [primaryModel];
-    const modelCandidates = fullCandidates.slice(0, Math.max(1, maxPerProvider));
-    for (let mIdx = 0; mIdx < modelCandidates.length; mIdx++) {
-      const selectedModel = modelCandidates[mIdx];
-      const attemptStart = Date.now();
-      const remainingForAttempt = totalBudgetMs - (Date.now() - startTime);
-      if (remainingForAttempt < 250) break;
-      const attemptBudget = Math.min(perAttemptTimeoutMs, remainingForAttempt);
-      try {
-        let resultText = "";
-        if (provider === "gemini") {
-          resultText = await executeGeminiContent(req, selectedModel, attemptBudget);
-        } else if (provider === "openrouter" || provider === "groq") {
-          resultText = await executeOpenAiCompatibleContent(provider, req, selectedModel, attemptBudget);
-        }
-        recordProviderSuccess(provider);
-        attemptedProviders.push({
-          provider,
-          model: selectedModel,
-          success: true,
-          latencyMs: Math.max(1, Date.now() - attemptStart)
-        });
-        return {
-          text: resultText,
-          provider,
-          model: selectedModel,
-          fallbackTriggered: depth > 0 || mIdx > 0,
-          fallbackDepth: depth,
-          isLocalFallback: false,
-          attemptedProviders,
-          latencyMs: Math.max(1, Date.now() - startTime),
-          status: depth === 0 && mIdx === 0 ? "success" : "fallback"
-        };
-      } catch (err) {
-        const classified = classifyProviderError(provider, err);
-        recordProviderFailure(provider, classified.category, classified.message, {
-          model: selectedModel,
-          statusCode: classified.statusCode
-        });
-        attemptedProviders.push({
-          provider,
-          model: selectedModel,
-          success: false,
-          errorCategory: classified.category,
-          errorMessage: classified.message,
-          statusCode: classified.statusCode,
-          latencyMs: Math.max(1, Date.now() - attemptStart)
-        });
-        console.warn(
-          `[Text Provider Fallback] ${provider} (${selectedModel}) failed with ${classified.category}: ${classified.message}. Cascading to next candidate...`
-        );
-        const canTryNextModel = (provider === "gemini" || provider === "openrouter" || provider === "groq") && mIdx + 1 < modelCandidates.length && (classified.category === "model_not_found" || classified.category === "quota_error" || classified.category === "payload_error" || classified.category === "empty_response");
-        if (!canTryNextModel) {
-          break;
-        }
-      }
-    }
-  }
-  const fallbackText = deterministicFallback ? deterministicFallback() : "Grounded response completed.";
-  return {
-    text: fallbackText,
-    provider: "local_deterministic",
-    model: "local-rag-v1",
-    fallbackTriggered: true,
-    fallbackDepth: 3,
-    isLocalFallback: true,
-    attemptedProviders,
-    latencyMs: Math.max(1, Date.now() - startTime),
-    status: "fallback"
-  };
-}
-async function* streamTextWithFallback(req, deterministicFallback, onProviderMeta, options = {}) {
-  const cascadeStart = Date.now();
-  const attemptedProviders = [];
-  const providerSequence = resolveRuntimeProviderOrder(req.preferredModel, options.skipCooldown);
-  const firstTokenTimeoutMs = options.firstTokenTimeoutMs ?? DEFAULT_FIRST_TOKEN_TIMEOUT_MS;
-  const chunkTimeoutMs = options.chunkTimeoutMs ?? DEFAULT_STREAM_CHUNK_TIMEOUT_MS;
-  const totalBudgetMs = options.totalCascadeBudgetMs ?? DEFAULT_TOTAL_CASCADE_BUDGET_MS;
-  const maxPerProvider = options.maxCandidatesPerProvider ?? 2;
-  for (let depth = 0; depth < providerSequence.length; depth++) {
-    const provider = providerSequence[depth];
-    const cfg = getProviderConfig(provider);
-    const pStart = Date.now();
-    if (provider === "local_deterministic") {
-      const modelName = cfg.defaultModel;
-      attemptedProviders.push({
-        provider: "local_deterministic",
-        model: modelName,
-        success: true,
-        latencyMs: Math.max(1, Date.now() - pStart)
-      });
-      recordProviderSuccess("local_deterministic");
-      onProviderMeta?.({
-        provider: "local_deterministic",
-        model: modelName,
-        fallbackTriggered: depth > 0,
-        fallbackDepth: depth,
-        isLocalFallback: true,
-        attemptedProviders
-      });
-      yield {
-        type: "provider_selected",
-        data: {
-          provider: "local_deterministic",
-          model: modelName,
-          fallbackTriggered: depth > 0,
-          fallbackDepth: depth,
-          isLocalFallback: true,
-          attemptedProviders
-        }
-      };
-      if (deterministicFallback) {
-        const localRes = deterministicFallback();
-        if (typeof localRes?.[Symbol.asyncIterator] === "function") {
-          for await (const chunk of localRes) {
-            yield { type: "token", data: chunk };
-          }
-        } else {
-          for (const chunk of chunkTextForFastStream(String(localRes))) {
-            yield { type: "token", data: chunk };
-          }
-        }
-      } else {
-        yield { type: "token", data: "Grounded analysis completed." };
-      }
-      yield { type: "done", data: true };
-      return;
-    }
-    if (!cfg.configured) {
-      attemptedProviders.push({
-        provider,
-        model: cfg.defaultModel,
-        success: false,
-        errorCategory: "provider_unavailable",
-        errorMessage: `${provider.toUpperCase()}_API_KEY is not configured in server environment.`,
-        latencyMs: 0
-      });
-      continue;
-    }
-    const elapsedSoFar = Date.now() - cascadeStart;
-    const remainingBudget = totalBudgetMs - elapsedSoFar;
-    const minNeededMs = Math.min(1e3, Math.max(250, firstTokenTimeoutMs));
-    if (remainingBudget < minNeededMs) {
-      attemptedProviders.push({
-        provider,
-        model: cfg.defaultModel,
-        success: false,
-        errorCategory: "timeout",
-        errorMessage: `Skipped ${provider.toUpperCase()} because total cascade budget (${totalBudgetMs}ms) was exhausted.`,
-        statusCode: 504,
-        latencyMs: 0
-      });
-      continue;
-    }
-    const preferredProvider = detectPreferredProviderFromModel(req.preferredModel);
-    const primaryModel = req.preferredModel && preferredProvider === provider ? req.preferredModel : cfg.defaultModel;
-    const fullCandidates = provider === "gemini" ? getGeminiModelCandidates(primaryModel) : provider === "openrouter" ? getOpenRouterModelCandidates(primaryModel) : provider === "groq" ? getGroqModelCandidates(primaryModel) : [primaryModel];
-    const modelCandidates = fullCandidates.slice(0, Math.max(1, maxPerProvider));
-    for (let mIdx = 0; mIdx < modelCandidates.length; mIdx++) {
-      const selectedModel = modelCandidates[mIdx];
-      const attemptStart = Date.now();
-      const remainingForAttempt = totalBudgetMs - (Date.now() - cascadeStart);
-      if (remainingForAttempt < 250) break;
-      const attemptTimeoutMs = Math.min(firstTokenTimeoutMs, remainingForAttempt);
-      const controller = new AbortController();
-      let streamGenerator = null;
-      try {
-        if (provider === "gemini") {
-          streamGenerator = streamGeminiContent(req, selectedModel, attemptTimeoutMs, controller);
-        } else if (provider === "openrouter" || provider === "groq") {
-          streamGenerator = streamOpenAiCompatibleContent(
-            provider,
-            req,
-            selectedModel,
-            attemptTimeoutMs,
-            controller
-          );
-        }
-        if (streamGenerator) {
-          let firstNonEmptyChunk = "";
-          const firstTokenDeadline = Date.now() + attemptTimeoutMs;
-          while (true) {
-            const leftMs = firstTokenDeadline - Date.now();
-            if (leftMs <= 0) {
-              controller.abort();
-              throw createTimeoutError(`${provider.toUpperCase()} (${selectedModel}) first token`, attemptTimeoutMs);
-            }
-            const nextStep = await withTimeout(
-              streamGenerator.next(),
-              leftMs,
-              `${provider.toUpperCase()} (${selectedModel}) first token`,
-              () => controller.abort()
-            );
-            if (nextStep.done) {
-              break;
-            }
-            if (typeof nextStep.value === "string" && nextStep.value.trim().length > 0) {
-              firstNonEmptyChunk = nextStep.value;
-              break;
-            }
-          }
-          if (!firstNonEmptyChunk) {
-            throw new Error(
-              `${provider.toUpperCase()} (${selectedModel}) returned an empty stream callback (0 tokens).`
-            );
-          }
-          recordProviderSuccess(provider);
-          attemptedProviders.push({
-            provider,
-            model: selectedModel,
-            success: true,
-            latencyMs: Math.max(1, Date.now() - attemptStart)
-          });
-          onProviderMeta?.({
-            provider,
-            model: selectedModel,
-            fallbackTriggered: depth > 0 || mIdx > 0,
-            fallbackDepth: depth,
-            isLocalFallback: false,
-            attemptedProviders
-          });
-          yield {
-            type: "provider_selected",
-            data: {
-              provider,
-              model: selectedModel,
-              fallbackTriggered: depth > 0 || mIdx > 0,
-              fallbackDepth: depth,
-              isLocalFallback: false,
-              attemptedProviders
-            }
-          };
-          yield { type: "token", data: firstNonEmptyChunk };
-          try {
-            while (true) {
-              const nextStep = await withTimeout(
-                streamGenerator.next(),
-                chunkTimeoutMs,
-                `${provider.toUpperCase()} (${selectedModel}) stream chunk`,
-                () => controller.abort()
-              );
-              if (nextStep.done) break;
-              if (nextStep.value) {
-                yield { type: "token", data: nextStep.value };
-              }
-            }
-          } catch (midStreamErr) {
-            console.warn(
-              `[Streaming Text Provider Mid-Stream Warning] ${provider} (${selectedModel}) interrupted after first token:`,
-              midStreamErr?.message || midStreamErr
-            );
-          }
-          yield { type: "done", data: true };
-          return;
-        }
-      } catch (err) {
-        try {
-          controller.abort();
-          await streamGenerator?.return?.(void 0);
-        } catch {
-        }
-        const classified = classifyProviderError(provider, err);
-        recordProviderFailure(provider, classified.category, classified.message, {
-          model: selectedModel,
-          statusCode: classified.statusCode
-        });
-        attemptedProviders.push({
-          provider,
-          model: selectedModel,
-          success: false,
-          errorCategory: classified.category,
-          errorMessage: classified.message,
-          statusCode: classified.statusCode,
-          latencyMs: Math.max(1, Date.now() - attemptStart)
-        });
-        console.warn(
-          `[Streaming Text Provider Fallback] ${provider} (${selectedModel}) failed: ${classified.category} (${classified.message}). Cascading to next candidate...`
-        );
-        const canTryNextModel = (provider === "gemini" || provider === "openrouter" || provider === "groq") && mIdx + 1 < modelCandidates.length && (classified.category === "model_not_found" || classified.category === "quota_error" || classified.category === "payload_error" || classified.category === "empty_response");
-        if (!canTryNextModel) {
-          break;
-        }
-      }
-    }
-  }
-  yield {
-    type: "provider_selected",
-    data: {
-      provider: "local_deterministic",
-      model: "local-rag-v1",
-      fallbackTriggered: true,
-      fallbackDepth: 3,
-      isLocalFallback: true,
-      attemptedProviders
-    }
-  };
-  const fallbackText = deterministicFallback ? String(deterministicFallback()) : "Grounded response completed.";
-  for (const chunk of chunkTextForFastStream(fallbackText)) {
-    yield { type: "token", data: chunk };
-  }
-  yield { type: "done", data: true };
 }
 
 // server/memeGen.ts
@@ -18079,22 +18291,21 @@ Chaining multiple slash commands in a single prompt is not supported. Please sub
           analysisNotes: preset.analysisNotes
         }
       };
+      const presetCompatBlock = formatPresetCompatibilityContext(studies);
       context = [
         `Curated AWG Research Preset: ${preset.title}`,
         `Research question: ${preset.researchQuestion}`,
         "Analysis notes:",
         ...preset.analysisNotes.map((note) => `- ${note}`),
         "",
-        ...studies.flatMap((study) => [
-          `[METADATA] ${study.study_id}: ${study.title}`,
-          `Organism: ${study.organism}`,
-          `Tissue/material: ${study.material_type}`,
-          `Assay: ${study.assay_measurement}; technology: ${study.assay_technology}; platform: ${study.assay_platform}`,
-          `Factor: ${study.study_factor}; mission: ${study.mission}; flight program: ${study.flight_program}`,
-          `Description: ${study.description}`,
-          `Repository: https://osdr.nasa.gov/bio/repo/data/studies/${study.study_id}`,
-          ""
-        ])
+        "STRICT GROUNDING MANDATE FOR THIS PRESET:",
+        `- Use ONLY the canonical OSDR manifest blocks below (identical to /awg compare).`,
+        `- If a field, linked publication, DOI/PMID, or study result is absent from the record, output "not listed in record".`,
+        `- Never invent placeholder DOIs (such as 10.1101/xxxxxx or .xxx) or OSDR Data Quality Tiers ("Tier 1", "Tier 2") \u2014 report App Grounding Status strictly as "App Heuristic (not listed in OSDR record)".`,
+        `- Report ONLY the deterministic 7-axis compatibility scores listed below (with active denominator sum/7; never divide 4 dimensions by 5).`,
+        "",
+        ...studies.flatMap((study) => [formatStudyManifestContextBlock(study), ""]),
+        ...presetCompatBlock ? [presetCompatBlock, ""] : []
       ].join("\n");
     }
     if (awgParsed.action === "guided_chooser") {
@@ -18562,18 +18773,12 @@ Common Scientific Axis: ${awgPair.commonScientificAxis}
           `Shared Phenotype: ${awgPair.evidenceMap.sharedPhenotype}`,
           `Biological Correlation: ${awgPair.evidenceMap.biologicalCorrelation}`,
           systemSelectionNotice,
-          `
-[Study A: ${awgPair.studyA.study_id}] ${awgPair.studyA.title}`,
-          `  Organism: ${awgPair.studyA.organism} | Tissue/Material: ${awgPair.studyA.material_type}`,
-          `  Assay: ${awgPair.studyA.assay_measurement} (${awgPair.studyA.assay_technology}) / ${awgPair.studyA.assay_platform}`,
-          `  Factor: ${awgPair.studyA.study_factor} | Mission: ${awgPair.studyA.mission}`,
-          `  Description: ${awgPair.studyA.description}`,
-          `
-[Study B: ${awgPair.studyB.study_id}] ${awgPair.studyB.title}`,
-          `  Organism: ${awgPair.studyB.organism} | Tissue/Material: ${awgPair.studyB.material_type}`,
-          `  Assay: ${awgPair.studyB.assay_measurement} (${awgPair.studyB.assay_technology}) / ${awgPair.studyB.assay_platform}`,
-          `  Factor: ${awgPair.studyB.study_factor} | Mission: ${awgPair.studyB.mission}`,
-          `  Description: ${awgPair.studyB.description}`,
+          "",
+          formatStudyManifestContextBlock(awgPair.studyA),
+          "",
+          formatStudyManifestContextBlock(awgPair.studyB),
+          "",
+          formatPresetCompatibilityContext([awgPair.studyA, awgPair.studyB]),
           `
 Observed Facts:`,
           ...awgPair.evidenceMap.groundedFacts.map((f) => `  - [${f.study_id}] ${f.observedFinding}`),
@@ -18679,30 +18884,26 @@ ${context || "No specific study records retrieved."}`;
   }
 }
 function createAwgResearchPresetFallback(preset, sources) {
+  const studies = [];
   const studySections = sources.map((studyId) => {
     const study = getStudyById(studyId);
     if (!study) return `- **${studyId}**: Curated record unavailable; no substitution was made.`;
-    return [
-      `#### ${study.study_id}: ${study.title}`,
-      `- Organism: ${study.organism}`,
-      `- Tissue/material: ${study.material_type}`,
-      `- Assay: ${study.assay_measurement} (${study.assay_technology}; ${study.assay_platform})`,
-      `- Mission/factor: ${study.mission}; ${study.study_factor}`,
-      `- Source: [NASA OSDR ${study.study_id}](https://osdr.nasa.gov/bio/repo/data/studies/${study.study_id})`
-    ].join("\n");
+    studies.push(study);
+    return formatStudyManifestContextBlock(study);
   });
+  const compatBlock = formatPresetCompatibilityContext(studies);
   return [
     `### ${preset.title}`,
     "",
     `**Research question:** ${preset.researchQuestion}`,
     "",
-    "#### Curated study metadata",
-    ...studySections,
-    "",
+    "#### Curated OSDR Manifest Metadata & Linked Publication Results",
+    ...studySections.flatMap((block) => [block, ""]),
+    ...compatBlock ? ["#### Deterministic Pairwise Compatibility", compatBlock, ""] : [],
     "#### Analysis notes",
     ...preset.analysisNotes.map((note) => `- ${note}`),
     "",
-    "This deterministic response reports curated metadata only. Verify study-level sample counts, controls, methods, and findings in the linked OSDR records before drawing biological conclusions.",
+    "This deterministic response reports curated OSDR manifest records only. Fields absent from the OSDR record are explicitly marked `not listed in record`, and DOIs/results are pulled strictly from linked publications.",
     "",
     `**Cited OSDR studies:** ${sources.join(", ")}`
   ].join("\n");
@@ -18885,7 +19086,7 @@ In NASA space biology research, studies like **${nameA}** and **${nameB}** are n
     response += `1. **${sources[0]}** & ground-based Head-Down Tilt (HDT) models (e.g. **OSD-679**, **OSD-680**, **OSD-681**) evaluate cephalad venous engorgement and elevated intracranial/intraocular pressures. These studies quantify in vivo retinal layer thickness changes, optic nerve sheath dimensions, and continuous intracranial pressure dynamics under simulated fluid shifts.
 
 `;
-    response += `2. **OSD-583** (Rodent Research-9 / RR-9 on the ISS) provides direct flight evidence of mouse ocular responses, showing acute IOP shifts and blood-retinal barrier alterations after 35 days in spaceflight.
+    response += `2. **OSD-583** (Rodent Research-9 / RR-9 on the ISS) measures mouse ocular intraocular pressure via rebound tonometry only, reporting lower postflight than preflight left-eye IOP (14.4-19.3 vs. 16.3-20.3 mmHg; DOI: 10.1038/s41598-019-44696-0).
 
 `;
     response += `3. **OSD-87** (STS-135) and **OSD-194** (RR-3) document photoreceptor layer adaptations, cellular pathways, and neurovascular remodeling in flight mice.
@@ -21144,6 +21345,7 @@ function getAdminBillingSchematics() {
 }
 
 // server/evidenceBundle.ts
+init_osdrClient();
 function asText(value) {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -21165,27 +21367,85 @@ function collectAccessions(entry) {
   const normalized = [...supplied, ...found].map(canonicalizeAccession).filter((accession) => accession !== void 0);
   return Array.from(new Set(normalized));
 }
-function normalizeEntry(entry) {
+function resolveSourceProvenance(entry, provider) {
+  const raw = asText(entry.sourceProvenance);
+  if (raw === "osdr_record" || raw === "llm_synthesis") {
+    return raw;
+  }
+  return provider === "local_deterministic" ? "osdr_record" : "llm_synthesis";
+}
+function buildOsdrRecords(accessions, generatedAt) {
+  return accessions.map((accession) => {
+    const manifest = getStudyManifest(accession);
+    const study = getStudyById(accession);
+    const osdrRecordVersion = manifest?.osdrRecordVersion || "Not specified in local OSDR manifest";
+    const retrievedUtc = study?.fetched_at || manifest?.sourceRetrievalTimestamp || generatedAt;
+    const sourceUrl = manifest?.osdrRecordUrl || `https://osdr.nasa.gov/bio/repo/data/studies/${accession}`;
+    const rawTier = manifest?.confidence || study?.data_quality || "unresolved";
+    const linkedPublicationCount = manifest ? manifest.linkedPublications.length : study?.doi || study?.pmid ? 1 : 0;
+    return {
+      accession,
+      osdr_record_version: osdrRecordVersion,
+      retrieved_utc: retrievedUtc,
+      source_url: sourceUrl,
+      data_quality: `${rawTier} (App Heuristic, not listed in OSDR record)`,
+      linked_publication_count: linkedPublicationCount
+    };
+  });
+}
+function summarizeRecordVersions(records) {
+  const versions = Array.from(
+    new Set(records.map((rec) => `${rec.accession}:${rec.osdr_record_version}`))
+  );
+  return versions.length > 0 ? versions.join(", ") : "not listed in record";
+}
+function summarizeRetrievedUtc(records, fallbackUtc) {
+  const timestamps = Array.from(new Set(records.map((rec) => rec.retrieved_utc).filter(Boolean)));
+  if (timestamps.length === 0) return fallbackUtc;
+  if (timestamps.length === 1) return timestamps[0];
+  return timestamps.join(", ");
+}
+function normalizeEntry(entry, generatedAt) {
+  const provider = asText(entry.provider) || "Not reported";
+  const citedAccessions = collectAccessions(entry);
+  const osdrRecords = buildOsdrRecords(citedAccessions, generatedAt);
   return {
     userPrompt: asText(entry.prompt),
     assistantResponse: asText(entry.response),
-    citedAccessions: collectAccessions(entry),
+    citedAccessions,
     model: asText(entry.model) || "Not reported",
-    provider: asText(entry.provider) || "Not reported"
+    provider,
+    source_provenance: resolveSourceProvenance(entry, provider),
+    osdr_record_version: summarizeRecordVersions(osdrRecords),
+    retrieved_utc: summarizeRetrievedUtc(osdrRecords, generatedAt),
+    osdr_records: osdrRecords
   };
 }
 function createEvidenceBundle(input, format, timestamp = /* @__PURE__ */ new Date()) {
   const generatedAt = timestamp.toISOString();
-  const entries = input.map(normalizeEntry);
+  const entries = input.map((entry) => normalizeEntry(entry, generatedAt));
+  const uniqueRecordsMap = /* @__PURE__ */ new Map();
+  for (const entry of entries) {
+    for (const rec of entry.osdr_records) {
+      if (!uniqueRecordsMap.has(rec.accession)) {
+        uniqueRecordsMap.set(rec.accession, rec);
+      }
+    }
+  }
+  const osdrRecordsSummary = Array.from(uniqueRecordsMap.values());
   if (format === "json") {
     const latest = entries[entries.length - 1];
     return {
       body: JSON.stringify(
         {
-          formatVersion: "1.0",
+          formatVersion: "1.1",
           generatedAt,
+          retrieved_utc: generatedAt,
+          osdr_record_version: summarizeRecordVersions(osdrRecordsSummary),
           activeModel: latest?.model || "Not reported",
           activeProvider: latest?.provider || "Not reported",
+          activeSourceProvenance: latest?.source_provenance || "llm_synthesis",
+          osdr_records: osdrRecordsSummary,
           entries
         },
         null,
@@ -21196,6 +21456,12 @@ function createEvidenceBundle(input, format, timestamp = /* @__PURE__ */ new Dat
     };
   }
   const sections = entries.map((entry, index) => {
+    const recordLines = entry.osdr_records.length > 0 ? [
+      `**OSDR record metadata (\`osdr_records\`):**`,
+      ...entry.osdr_records.map(
+        (rec) => `- ${rec.accession}: version=${rec.osdr_record_version}; retrieved_utc=${rec.retrieved_utc}; source=${rec.source_url}; data_quality=${rec.data_quality}; linked_publications=${rec.linked_publication_count}`
+      )
+    ] : [`**OSDR record metadata (\`osdr_records\`):** None cited`];
     return [
       `## Exchange ${index + 1}`,
       "",
@@ -21209,14 +21475,21 @@ function createEvidenceBundle(input, format, timestamp = /* @__PURE__ */ new Dat
       "",
       `**Cited OSDR accessions:** ${entry.citedAccessions.join(", ") || "None"}`,
       `**Model:** ${entry.model}`,
-      `**Provider:** ${entry.provider}`
+      `**Provider:** ${entry.provider}`,
+      `**Source provenance (\`source_provenance\`):** ${entry.source_provenance}`,
+      `**OSDR record version (\`osdr_record_version\`):** ${entry.osdr_record_version}`,
+      `**Retrieved UTC (\`retrieved_utc\`):** ${entry.retrieved_utc}`,
+      ...recordLines
     ].join("\n");
   });
   return {
     body: [
       "# OSDR ChatBot Evidence Bundle",
       "",
+      `**Format version:** 1.1`,
       `**Generated (UTC):** ${generatedAt}`,
+      `**Retrieved (UTC):** ${generatedAt}`,
+      `**OSDR record versions:** ${summarizeRecordVersions(osdrRecordsSummary)}`,
       "",
       ...sections,
       ""

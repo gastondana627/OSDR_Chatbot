@@ -265,12 +265,14 @@ export default function App() {
         if (message.role === "user") {
           latestPrompt = typeof message.content === "string" ? message.content : "";
         } else if (message.role === "assistant" && typeof message.content === "string" && message.content.trim()) {
+          const resolvedProvider = message.provider || "Not reported";
           entries.push({
             prompt: latestPrompt,
             response: message.content,
             citedAccessions: message.sources || [],
             model: message.model || model,
-            provider: message.provider || "Not reported",
+            provider: resolvedProvider,
+            sourceProvenance: resolvedProvider === "local_deterministic" ? "osdr_record" : "llm_synthesis",
           });
         }
       }

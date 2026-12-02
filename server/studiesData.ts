@@ -27,13 +27,13 @@ export const INITIAL_STUDIES: OSDRStudy[] = [
   {
     study_id: "OSD-583",
     title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
-    description: "Rodent Research-9 (RR-9 / SpaceX-12) spaceflight study aboard ISS (100 total samples across Space Flight, Ground Control, Vivarium Control, and Cohort Controls CC1 & CC2). Investigated intraocular pressure (IOP) via rebound tonometry and retinal histopathology/immunohistochemistry (TUNEL, AQP-4) in male C57BL/6J mice after 35 days in spaceflight, demonstrating lower post-flight IOP, retinal apoptosis, and blood-retinal barrier alteration.",
+    description: "Rodent Research-9 (RR-9 / SpaceX-12) spaceflight study aboard ISS (100 total samples across Space Flight, Ground Control, Vivarium Control, and Cohort Controls CC1 & CC2) evaluating intraocular pressure (IOP) via rebound tonometry in the left eye of male C57BL/6J mice after 35 days in spaceflight (14.4-19.3 mmHg post-flight vs. 16.3-20.3 mmHg pre-flight). Assays in OSD-583 are tonometry only (companion cellular microscopy datasets reside in OSD-568).",
     organism: "Mus musculus (Mouse, C57BL/6J male)",
-    material_type: "Whole Eye, Retina, Retinal microvasculature",
-    assay_measurement: "Intraocular Pressure (IOP) & Retinal Histology/Immunofluorescence",
-    assay_platform: "TonoLab-ICARE Tonometer & Confocal Microscopy",
-    assay_technology: "Rebound Tonometry & Immunohistochemistry",
-    study_factor: "Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls)",
+    material_type: "Whole Eye (Left Eye IOP Tonometry)",
+    assay_measurement: "Intraocular Pressure (IOP) Tonometry",
+    assay_platform: "TonoLab-ICARE Tonometer",
+    assay_technology: "Rebound Tonometry",
+    study_factor: "Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls)",
     mission: "ISS Rodent Research-9 (RR-9) / SpaceX-12",
     flight_program: "NASA Space Biology",
     publication_title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
@@ -45,8 +45,7 @@ export const INITIAL_STUDIES: OSDRStudy[] = [
     data_quality: "verified",
     file_count: 42,
     files: [
-      { file_name: "OSD-583_IOP_measurements.csv", category: "Physiological Data", file_size: 150000 },
-      { file_name: "OSD-583_histology_protocols.pdf", category: "Documentation", file_size: 450000 }
+      { file_name: "OSD-583_IOP_measurements.csv", category: "Physiological Data", file_size: 150000 }
     ]
   },
   {
@@ -99,17 +98,17 @@ export const INITIAL_STUDIES: OSDRStudy[] = [
   {
     study_id: "OSD-680",
     title: "Head-down tilt as a model for intracranial and intraocular pressures and retinal changes during spaceflight: Optic Nerve / Magnetic Resonance Imaging",
-    description: "Ground-based rodent SANS analog study (ALSDA LSDS-82) evaluating the optic nerve in rats under head-down tilt hindlimb unloading. Utilizes high-resolution in vivo Magnetic Resonance Imaging (MRI) to measure optic nerve diameter, sheath distension, optic nerve head swelling, and optic globe distances.",
-    organism: "Rattus norvegicus (Rat)",
-    material_type: "Optic Nerve, Optic Nerve Sheath, Retrobulbar Space",
+    description: "Ground-based rodent SANS analog study (ALSDA LSDS-82) evaluating the optic nerve via Magnetic Resonance Imaging (MRI) in male and female Long Evans rats (3 and 9 months) under hindlimb unloading (90 days unloading + 90 days reloading; 180 days total). Factors: age (3 and 9 months), sex (male and female), and hindlimb unloading. No linked publication or study results are listed in the OSDR record.",
+    organism: "Rattus norvegicus (Long Evans rat, male & female; 3 and 9 months)",
+    material_type: "Optic Nerve",
     assay_measurement: "Magnetic Resonance Imaging (MRI) - Optic Nerve Morphometry",
     assay_platform: "Small Animal High-Field MRI Scanner",
     assay_technology: "Magnetic Resonance Imaging",
-    study_factor: "Head-Down Tilt Hindlimb Unloading (14-90 days), CO2 Treatment, Reloading",
+    study_factor: "Age (3 and 9 months), Sex (male and female), Hindlimb Unloading (90 days unloading + 90 days reloading; 180 days total)",
     mission: "Ground-based SANS Analog (LSDS-82)",
     flight_program: "NASA Human Research Program (HRP) / ALSDA",
-    publication_title: "MRI Quantification of Optic Nerve Sheath Diameter and Optic Nerve Head Swelling in a Rodent SANS Analog",
-    publication_authors: "NASA ALSDA / HRP SANS Research Team, 2022",
+    publication_title: "",
+    publication_authors: "",
     managing_center: "NASA Ames Research Center / JSC",
     release_date: "2022-06-20",
     data_quality: "verified",
@@ -140,7 +139,7 @@ export const INITIAL_STUDIES: OSDRStudy[] = [
   {
     study_id: "OSD-557",
     title: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress related damage in the murine retina (RR-9)",
-    description: "Rodent Research-9 (RR-9 / SpaceX-12) 35-day ISS ocular imaging and histological study in adult male C57BL/6J mice (35 left-eye samples across Space Flight, Ground Control, and Cohort Controls CC1 & CC2). Quantifies global ocular geometry via SkyScan 1272 Micro-Computed Tomography (Micro-CT), retinal morphology via inverted fluorescence light microscopy, and oxidative lipid peroxidation / photoreceptor cone integrity via 4-HNE and PNA immunostaining.",
+    description: "Rodent Research-9 (RR-9 / SpaceX-12) 35-day ISS ocular imaging and histological study in adult male C57BL/6J mice (35 left-eye samples across Space Flight, Ground Control, and Cohort Controls CC1 & CC2). SkyScan 1272 Micro-CT showed lower total retinal, RPE, and choroid thickness (axial elongation is not reported in the OSDR record), while inverted fluorescence microscopy and 4-HNE/PNA immunofluorescence staining evaluated oxidative lipid peroxidation and cone photoreceptor integrity (PMIDs: 31527661, 33191924).",
     organism: "Mus musculus (Mouse, C57BL/6J male)",
     material_type: "Left eye, Retina, Photoreceptor layer",
     assay_measurement: "Micro-Computed Tomography (Micro-CT), Histological Light Microscopy & 4-HNE/PNA Immunostaining",
@@ -154,7 +153,7 @@ export const INITIAL_STUDIES: OSDRStudy[] = [
     managing_center: "NASA Ames Research Center (ARC)",
     release_date: "2023-05-30",
     doi: "10.3791/61227",
-    pmid: "33191924",
+    pmid: "31527661, 33191924",
     data_quality: "verified",
     file_count: 62
   },
@@ -305,7 +304,7 @@ export const INITIAL_STUDIES: OSDRStudy[] = [
   {
     study_id: "OSD-255",
     title: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress-related damage in the murine retina",
-    description: "Rodent Research-9 (RR-9 / SpaceX-12) 35-day ISS RNA sequencing dataset (16 distinct male C57BL/6J mouse right-retina samples: 8 Space Flight, 8 Ground Control; GEO GSE131954). Evaluates spaceflight-induced transcriptional changes across phototransduction, mitochondrial oxidative stress, and apoptosis pathways under extreme p >> n (n=16) constraints.",
+    description: "Rodent Research-9 (RR-9 / SpaceX-12) 35-day ISS RNA sequencing dataset (16 distinct male C57BL/6J mouse right-retina samples: 8 Space Flight, 8 Ground Control; GEO GSE131954). GEO GSE131954 RNA-seq enrichment covers visual perception, phototransduction, and retina/photoreceptor phenotype categories under extreme p >> n (n=16) constraints (oxidative stress comes from companion immunofluorescence staining; apoptosis is not listed in GSE131954 RNA-seq pathway summaries).",
     organism: "Mus musculus (Mouse, C57BL/6J male)",
     material_type: "Retina, Photoreceptor layer (Right retina)",
     assay_measurement: "transcription profiling / RNA-seq (Transcriptomics)",

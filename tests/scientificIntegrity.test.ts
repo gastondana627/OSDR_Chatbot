@@ -5,6 +5,8 @@ import {
   scoreStudyCompatibility,
   getSuggestedAwgPairs,
   buildAwgEvidenceMap,
+  computeNormalizedDimensionMean,
+  extractObservedResultsForStudy,
 } from "../server/awg";
 import { deriveStudyCapabilities } from "../server/mediaGen";
 import { INITIAL_STUDIES } from "../server/studiesData";
@@ -41,8 +43,21 @@ async function runScientificIntegrityTests() {
       assert.ok(manifest.tissueMaterial.exactScope.length > 0, `${sid} must have exact verified tissue scope`);
       assert.ok(manifest.assays.length > 0, `${sid} must have verified assays`);
       assert.ok(manifest.experimentalGroups.factors.length > 0, `${sid} must have documented experimental groups`);
-      assert.ok(manifest.linkedPublications.length > 0, `${sid} must link to peer-reviewed publication or DOI/PMID`);
-      assert.ok(manifest.directPublicationSupportedFindings.length > 0, `${sid} must have empirical publication-supported findings`);
+      if (sid === "OSD-680") {
+        assert.strictEqual(
+          manifest.linkedPublications.length,
+          0,
+          "OSD-680 must have 0 linked publications (not listed in record)"
+        );
+        assert.strictEqual(
+          manifest.directPublicationSupportedFindings.length,
+          0,
+          "OSD-680 must have 0 publication-supported findings (not listed in record)"
+        );
+      } else {
+        assert.ok(manifest.linkedPublications.length > 0, `${sid} must link to peer-reviewed publication or DOI/PMID`);
+        assert.ok(manifest.directPublicationSupportedFindings.length > 0, `${sid} must have empirical publication-supported findings`);
+      }
     }
 
     console.log("  ✔ All 15 target studies have complete, verified canonical manifests with DOI/PMID links");
@@ -51,15 +66,26 @@ async function runScientificIntegrityTests() {
   // Test 2: Specific Metadata Anti-Hallucination Invariants
   console.log("\nTest 2: Specific Metadata Anti-Hallucination Invariants");
   {
-    // OSD-583: Must NOT claim transcriptomics/RNA-seq (RR-9 RNA-seq resides in OSD-255). OSD-583 is IOP tonometry & histology/AQP4.
+    // OSD-583: Must NOT claim transcriptomics/RNA-seq or histology/confocal (IOP rebound tonometry only).
     const s583 = getStudyManifest("OSD-583")!;
+    assert.strictEqual(s583.assays.length, 1, "OSD-583 assays must be restricted to tonometry only");
     assert.ok(
-      s583.assays.some(a => a.name.toLowerCase().includes("intraocular") || a.name.toLowerCase().includes("histopath") || a.measurementType.toLowerCase().includes("iop")),
-      "OSD-583 assays must include Intraocular Pressure / Histopathology"
+      s583.assays.some(a => a.name.toLowerCase().includes("intraocular") || a.measurementType.toLowerCase().includes("iop")),
+      "OSD-583 assay must be Intraocular Pressure (IOP) Tonometry"
     );
     assert.ok(
-      !s583.assays.some(a => a.name.toLowerCase().includes("rna-seq") || a.technology.toLowerCase().includes("sequencing")),
-      "OSD-583 must NOT claim RNA-seq (OSD-255 holds the RR-9 retinal RNA-seq data)"
+      !s583.assays.some(
+        a =>
+          a.name.toLowerCase().includes("rna-seq") ||
+          a.technology.toLowerCase().includes("sequencing") ||
+          a.name.toLowerCase().includes("histolog") ||
+          a.name.toLowerCase().includes("confocal")
+      ),
+      "OSD-583 must NOT claim RNA-seq, histology, or confocal microscopy"
+    );
+    assert.ok(
+      s583.linkedPublications.some(p => p.doi === "10.1038/s41598-019-44696-0"),
+      "OSD-583 must carry verified Mao et al. (2019) DOI 10.1038/s41598-019-44696-0"
     );
 
     // OSD-557: Verified RR-9 left-eye Micro-CT (SkyScan 1272), Light Microscopy & 4-HNE/PNA Immunostaining (NO RNA-seq)
@@ -77,14 +103,48 @@ async function runScientificIntegrityTests() {
     assert.strictEqual(s557Caps.hasTranscriptomics, false, "OSD-557 must NOT be classified as transcriptomics");
     assert.strictEqual(s557Caps.hasImaging, true, "OSD-557 must be flagged as Micro-CT imaging");
     assert.strictEqual(s557Caps.hasHistology, true, "OSD-557 must be flagged as histology/immunostaining");
+    assert.ok(
+      s557Manifest.linkedPublications.some(p => p.pmid === "31527661") &&
+        s557Manifest.linkedPublications.some(p => p.pmid === "33191924"),
+      "OSD-557 must include PMIDs 31527661 and 33191924"
+    );
+    const s557FindingsText = s557Manifest.directPublicationSupportedFindings
+      .map(f => f.finding)
+      .join(" ")
+      .toLowerCase();
+    assert.ok(
+      s557FindingsText.includes("lower total retinal") &&
+        s557FindingsText.includes("rpe") &&
+        s557FindingsText.includes("choroid thickness"),
+      "OSD-557 findings must reflect lower retinal, RPE, and choroid thickness"
+    );
+    assert.ok(
+      s557FindingsText.includes("does not report axial elongation"),
+      "OSD-557 findings must explicitly guard against unverified axial elongation claims"
+    );
 
-    // OSD-255: Verified RR-9 right-retina Illumina RNA-seq (n=16: 8 flight, 8 ground control)
+    // OSD-255: Verified RR-9 right-retina Illumina RNA-seq (n=16: 8 flight, 8 ground control; GSE131954)
     const s255Manifest = getStudyManifest("OSD-255")!;
     const s255Study = getStudyById("OSD-255")!;
     const s255Caps = deriveStudyCapabilities(s255Study);
     assert.strictEqual(s255Manifest.organism.sampleCount, 16, "OSD-255 must have 16 right-retina animals");
     assert.strictEqual(s255Caps.hasRnaSeq, true, "OSD-255 must be classified as bulk RNA-seq");
     assert.strictEqual(s255Manifest.linkedPublications[0].doi, "10.1038/s41598-019-49453-x");
+    const s255FindingsText = s255Manifest.directPublicationSupportedFindings
+      .map(f => f.finding)
+      .join(" ")
+      .toLowerCase();
+    assert.ok(
+      s255FindingsText.includes("gse131954") &&
+        s255FindingsText.includes("visual perception") &&
+        s255FindingsText.includes("phototransduction") &&
+        s255FindingsText.includes("immunofluorescence"),
+      "OSD-255 findings must align to GSE131954 visual perception, phototransduction, and immunofluorescence attribution"
+    );
+    assert.ok(
+      s255FindingsText.includes("apoptosis is not reported"),
+      "OSD-255 RNA-seq findings must state apoptosis is not reported"
+    );
 
     // OSD-685 & OSD-698: Verified RR-18 / SpaceX-24 brain Nanostring GeoMx DSP spatial transcriptomics (n=12 each)
     const s685Manifest = getStudyManifest("OSD-685")!;
@@ -250,6 +310,52 @@ async function runScientificIntegrityTests() {
     );
 
     console.log("  ✔ Evidence map & schema contracts strictly separate verified tiers and enforce ML/ingestion guardrails");
+  }
+
+  // Test 6: v1.1 Validation Fixes (OSD-680 Grounding, OSD-583 Tonometry-Only, & Denominator Mean Fix)
+  console.log("\nTest 6: v1.1 Validation Fixes (OSD-680, OSD-583, Normalized Mean Denominator)");
+  {
+    const m680 = getStudyManifest("OSD-680")!;
+    const s680Study = getStudyById("OSD-680")!;
+    assert.strictEqual(m680.organism.strain, "Long Evans");
+    assert.strictEqual(m680.organism.sex, "Male & Female");
+    assert.strictEqual(m680.organism.age, "3 and 9 months");
+    assert.ok(m680.mission.duration.includes("90 days unloading + 90 days reloading"));
+    assert.ok(!JSON.stringify(m680.experimentalGroups.factors).includes("CO2"));
+    assert.ok(!JSON.stringify(m680).toLowerCase().includes("optic nerve sheath distension"));
+    const observed680 = extractObservedResultsForStudy(s680Study);
+    assert.ok(
+      observed680.some((r) => r.finding.toLowerCase().includes("not listed in record")),
+      "OSD-680 observed results must report 'not listed in record' when no linked publication exists"
+    );
+
+    const s583Study = getStudyById("OSD-583")!;
+    assert.ok(
+      s583Study.description.includes("14.4") &&
+        s583Study.description.includes("16.3") &&
+        s583Study.description.toLowerCase().includes("tonometry only"),
+      "OSD-583 description must reflect pre/post-flight left-eye IOP tonometry only"
+    );
+
+    // Denominator regression: 4 active dimensions with normalized values 0.5 + 0.2 + 0.3 + 0.1 = 1.1 => sum/4 = 0.275
+    const fourDimMean = computeNormalizedDimensionMean([
+      { key: "d1", label: "D1", score: 10, maxScore: 20, normalized: 0.5 },
+      { key: "d2", label: "D2", score: 4, maxScore: 20, normalized: 0.2 },
+      { key: "d3", label: "D3", score: 3, maxScore: 10, normalized: 0.3 },
+      { key: "d4", label: "D4", score: 1, maxScore: 10, normalized: 0.1 },
+    ]);
+    assert.strictEqual(fourDimMean.activeDimensionCount, 4);
+    assert.strictEqual(fourDimMean.formulaLabel, "sum/4");
+    assert.strictEqual(fourDimMean.normalizedScore, 0.275);
+
+    const s255Study = getStudyById("OSD-255")!;
+    const fullPair = scoreStudyCompatibility(s583Study, s255Study);
+    assert.strictEqual(fullPair.dimensions.length, 7);
+    assert.strictEqual(fullPair.activeDimensionCount, 7);
+    assert.strictEqual(fullPair.normalizedFormulaLabel, "sum/7");
+    assert.ok(fullPair.normalizedMeanScore > 0 && fullPair.normalizedMeanScore <= 1);
+
+    console.log("  ✔ OSD-680/OSD-583 manifests and normalized dimension denominator math (sum/4 = 0.275, sum/7) verified");
   }
 
   console.log("\n============================================================");

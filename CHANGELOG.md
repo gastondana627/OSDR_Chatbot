@@ -2,6 +2,27 @@
 
 All notable releases of **NASA OSDR ChatBot & AWG Evidence Engine** are documented here.
 
+## [1.1.0] - 2026-12-02
+
+### Manifest & Citation Grounding (AWG Validation Audit by Hitaeshi `@lilmisscupcake`)
+- **Strict `"not listed in record"` & Linked-Publications-Only Policy (`server/studyManifests.ts`, `server/studiesData.ts`, `server/awg.ts`, `server/rag.ts`):** When a study has no linked publication or empirical result in its OSDR record, endpoints, presets, and prompts explicitly return `"not listed in record"` instead of synthesizing unverified conclusions or DOIs.
+- **One-Click Preset Manifest Parity (`server/awg.ts`, `server/gemini.ts`):** Wired `formatStudyManifestContextBlock()` and `formatPresetCompatibilityContext()` into `/awg preset <id>` and `createAwgResearchPresetFallback()` so one-click research presets receive the same canonical metadata block and citation constraints as `/awg compare`.
+- **`OSD-680` Record Correction (`server/studyManifests.ts`, `server/studiesData.ts`):** Updated metadata to male and female **Long Evans** rats (3 and 9 months), factors (`age`, `sex`, `hindlimb unloading`, removing CO2), duration (`90 days unloading + 90 days reloading; 180 days total`), removed fabricated optic nerve sheath distension / diameter findings, and cleared `linkedPublications` and `directPublicationSupportedFindings` to return `"not listed in record"`.
+- **`OSD-583` Assay & Comparator Lock (`server/studyManifests.ts`, `server/studiesData.ts`, `server/mediaGen.ts`, `server/gemini.ts`):** Restricted `OSD-583` assays to **rebound tonometry only** (left eye, postflight `14.4-19.3 mmHg` vs. preflight `16.3-20.3 mmHg`; comparator locked to postflight vs. preflight), separated companion microscopy (`OSD-568` / `OSD-557`), and populated Mao et al. (2019) DOI `10.1038/s41598-019-44696-0` (PMID `31160660`).
+- **`OSD-557` & `OSD-255` Publication Alignment (`server/studyManifests.ts`, `server/studiesData.ts`):** Added verified `OSD-557` PMIDs (`31527661`, `33191924`) and corrected micro-CT summary to lower total retinal, RPE, and choroid thickness (no axial elongation); aligned `OSD-255` RNA-seq (`GSE131954`, `n=16` right retinas) to visual perception, phototransduction, and retina/photoreceptor phenotype categories, strictly attributing oxidative stress to immunofluorescence staining and removing unverified RNA-seq apoptosis claims.
+- **Placeholder DOI/PMID Sanitization Guardrail (`server/textProviders.ts`, `server/mediaGen.ts`):** Added `sanitizePlaceholderDois()` and streaming `createPlaceholderDoiStreamSanitizer()` across `generateTextWithFallback`, `streamTextWithFallback`, and `validateAndSanitizeText()` to strip LLM-invented placeholder identifiers (`10.1101/xxxxxx`, `.xxx`) even when split across SSE chunks.
+- **Transparent Heuristic Labeling (`src/components/audit/EvidenceAuditCard.jsx`, `server/awg.ts`):** Renamed app-computed quality badges and rubric tiers to `App Heuristic (not listed in OSDR record)`.
+
+### Scoring & Math
+- **Active-Dimension Denominator Fix (`server/awg.ts`):** Added `computeNormalizedDimensionMean()` alongside per-axis `dimensions`, `activeDimensionCount`, `normalizedMeanScore`, and `normalizedFormulaLabel` (`sum/<active_count>`) on `CompatibilityScoreBreakdown`, verified by regression tests (`sum/4 = 0.275` across 4 active dimensions and `sum/7` across the 7-axis rubric).
+
+### Evidence Bundle Provenance
+- **Traceable Bundle Exports (`server/evidenceBundle.ts`, `src/App.jsx`):** Upgraded Markdown and JSON Evidence Bundles to `formatVersion: "1.1"` with `source_provenance` (`osdr_record` vs. `llm_synthesis`), `osdr_record_version`, `retrieved_utc`, and per-accession `osdr_records` metadata while preserving v1.0 keys.
+
+### LEO Dosimetry v1.1 & RR-10 Attribution
+- **LEO Dosimetry Explorer & Python Parity (`scripts/leo_saa_eval.py`, `src/utils/leoDosimetry.js`, `src/components/leo/LeoDosimetryExplorer.jsx`):** Added auto-detected raw signed One-Class SVM anomaly scores (`-decision_function(x)`), nanoTesla B-field threshold scaling (`23,000 nT` strict / `23,230 nT` tolerant), `OFF_BOX_HIGH_FLUX` and `SPACEDOS` gap handling (**14 Python `pytest` tests**).
+- **RR-10 Guardrail Attribution (`server/awg.ts`, `paper/paper.md`, `paper/paper.bib`):** Updated Zenodo DOI to `10.5281/zenodo.24587171` (Concept DOI `10.5281/zenodo.24439496`) and credited Omar Rafael Perez Gallardo (OMROS LAB, ORCID `0009-0008-8328-6978`).
+
 ## [1.0.0] - 2026-11-24
 
 ### Highlights

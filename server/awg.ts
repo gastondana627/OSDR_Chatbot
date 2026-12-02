@@ -104,6 +104,43 @@ export function resolveAwgResearchPreset(id: string): {
   };
 }
 
+export interface CompatibilityDimensionScore {
+  key: string;
+  label: string;
+  score: number;
+  maxScore: number;
+  normalized: number;
+}
+
+export interface NormalizedDimensionMeanResult {
+  activeDimensionCount: number;
+  normalizedSum: number;
+  normalizedScore: number;
+  formulaLabel: string;
+}
+
+export function computeNormalizedDimensionMean(
+  dimensions: CompatibilityDimensionScore[]
+): NormalizedDimensionMeanResult {
+  const active = dimensions.filter((d) => Number.isFinite(d.maxScore) && d.maxScore > 0);
+  const activeDimensionCount = active.length;
+  const normalizedSum = Number(
+    active
+      .reduce((sum, d) => sum + (Number.isFinite(d.score) ? d.score / d.maxScore : 0), 0)
+      .toFixed(6)
+  );
+  const normalizedScore =
+    activeDimensionCount > 0
+      ? Number((normalizedSum / activeDimensionCount).toFixed(4))
+      : 0;
+  return {
+    activeDimensionCount,
+    normalizedSum,
+    normalizedScore,
+    formulaLabel: `sum/${activeDimensionCount}`,
+  };
+}
+
 export interface CompatibilityScoreBreakdown {
   organismMatch: number; // 0 - 20
   tissueOverlap: number; // 0 - 20
@@ -113,6 +150,10 @@ export interface CompatibilityScoreBreakdown {
   controlDesignComparability: number; // 0 - 10
   publicationEvidenceAvailability: number; // 0 - 5
   totalScore: number; // 0 - 100
+  dimensions: CompatibilityDimensionScore[];
+  activeDimensionCount: number;
+  normalizedMeanScore: number;
+  normalizedFormulaLabel: string;
   whyEarned: string[];
   whyWithheld: string[];
   verifiedFields: string[];
@@ -227,8 +268,45 @@ export interface SuggestedAwgPair {
  * Never display a score above 90 unless every major metadata field has authoritative evidence
  * and the pair has strong experimental comparability.
  */
+function buildCompatibilityDimensions(scores: {
+  organismMatch: number;
+  tissueOverlap: number;
+  exposurePlatformSimilarity: number;
+  assayComplementarity: number;
+  timepointDurationComparability: number;
+  controlDesignComparability: number;
+  publicationEvidenceAvailability: number;
+}): CompatibilityDimensionScore[] {
+  const axes: Array<[string, string, number, number]> = [
+    ["organismMatch", "Organism Match", scores.organismMatch, 20],
+    ["tissueOverlap", "Tissue & Material Overlap", scores.tissueOverlap, 20],
+    ["exposurePlatformSimilarity", "Exposure & Platform Similarity", scores.exposurePlatformSimilarity, 20],
+    ["assayComplementarity", "Assay Complementarity", scores.assayComplementarity, 15],
+    ["timepointDurationComparability", "Timepoint & Duration Comparability", scores.timepointDurationComparability, 10],
+    ["controlDesignComparability", "Control-Design Comparability", scores.controlDesignComparability, 10],
+    ["publicationEvidenceAvailability", "Publication & Evidence Availability", scores.publicationEvidenceAvailability, 5],
+  ];
+  return axes.map(([key, label, score, maxScore]) => ({
+    key,
+    label,
+    score,
+    maxScore,
+    normalized: maxScore > 0 ? Number((score / maxScore).toFixed(4)) : 0,
+  }));
+}
+
 export function scoreStudyCompatibility(a: OSDRStudy, b: OSDRStudy): CompatibilityScoreBreakdown {
   if (a.study_id === b.study_id) {
+    const zeroDims = buildCompatibilityDimensions({
+      organismMatch: 0,
+      tissueOverlap: 0,
+      exposurePlatformSimilarity: 0,
+      assayComplementarity: 0,
+      timepointDurationComparability: 0,
+      controlDesignComparability: 0,
+      publicationEvidenceAvailability: 0,
+    });
+    const zeroMean = computeNormalizedDimensionMean(zeroDims);
     return {
       organismMatch: 0,
       tissueOverlap: 0,
@@ -238,6 +316,10 @@ export function scoreStudyCompatibility(a: OSDRStudy, b: OSDRStudy): Compatibili
       controlDesignComparability: 0,
       publicationEvidenceAvailability: 0,
       totalScore: 0,
+      dimensions: zeroDims,
+      activeDimensionCount: zeroMean.activeDimensionCount,
+      normalizedMeanScore: zeroMean.normalizedScore,
+      normalizedFormulaLabel: zeroMean.formulaLabel,
       whyEarned: [],
       whyWithheld: ["Identical study accession cannot be paired for cross-study comparison."],
       verifiedFields: ["study_id"],
@@ -562,6 +644,16 @@ export function scoreStudyCompatibility(a: OSDRStudy, b: OSDRStudy): Compatibili
 
   const commonScientificAxis = deriveScientificAxis(a, b);
   const whyChosen = `${commonScientificAxis} (${totalScore}/100 - ${comparisonReadiness})`;
+  const dimensions = buildCompatibilityDimensions({
+    organismMatch,
+    tissueOverlap,
+    exposurePlatformSimilarity,
+    assayComplementarity,
+    timepointDurationComparability,
+    controlDesignComparability,
+    publicationEvidenceAvailability,
+  });
+  const normSummary = computeNormalizedDimensionMean(dimensions);
 
   return {
     organismMatch,
@@ -572,6 +664,10 @@ export function scoreStudyCompatibility(a: OSDRStudy, b: OSDRStudy): Compatibili
     controlDesignComparability,
     publicationEvidenceAvailability,
     totalScore,
+    dimensions,
+    activeDimensionCount: normSummary.activeDimensionCount,
+    normalizedMeanScore: normSummary.normalizedScore,
+    normalizedFormulaLabel: normSummary.formulaLabel,
     whyEarned,
     whyWithheld,
     verifiedFields,
@@ -589,13 +685,13 @@ function deriveScientificAxis(a: OSDRStudy, b: OSDRStudy): string {
   const pairSet = new Set([normA, normB]);
 
   if (pairSet.has("OSD-583") && pairSet.has("OSD-255")) {
-    return "RR-9 Dual-Cohort Convergence: Ocular IOP & Blood-Retinal Barrier Histology (OSD-583) × Right-Retina RNA-seq (OSD-255)";
+    return "RR-9 Dual-Cohort Convergence: Ocular IOP Tonometry (OSD-583) × Right-Retina RNA-seq (OSD-255)";
   }
   if (pairSet.has("OSD-557") && pairSet.has("OSD-255")) {
     return "RR-9 Left/Right Eye Bridge: Micro-CT & 4-HNE/PNA Histology (OSD-557) × Right-Retina RNA-seq (OSD-255)";
   }
   if (pairSet.has("OSD-583") && pairSet.has("OSD-557")) {
-    return "RR-9 Dual-Cohort Imaging & Physiology: IOP & BRB Histology (OSD-583) × Micro-CT & 4-HNE/PNA Histology (OSD-557)";
+    return "RR-9 Dual-Cohort Imaging & Physiology: IOP Tonometry (OSD-583) × Micro-CT & 4-HNE/PNA Histology (OSD-557)";
   }
   if (pairSet.has("OSD-685") && pairSet.has("OSD-698")) {
     return "RR-18 / SpaceX-24 Brain GeoMx Spatial Transcriptomics: Dentate Gyrus (OSD-685) × Frontal Cortex (OSD-698)";
@@ -614,7 +710,7 @@ function deriveScientificAxis(a: OSDRStudy, b: OSDRStudy): string {
     return "Neuro-Visual Pressure Dynamics: Optic Nerve MRI (OSD-680) × Telemetric ICP (OSD-681)";
   }
   if (pairSet.has("OSD-87") && pairSet.has("OSD-583")) {
-    return "Spaceflight Temporal Progression: Shuttle STS-135 13d (OSD-87) vs ISS RR-9 35d (OSD-583)";
+    return "Spaceflight Temporal Progression: Shuttle STS-135 13d (OSD-87) vs ISS RR-9 35d IOP Tonometry (OSD-583)";
   }
   if (pairSet.has("OSD-255") && pairSet.has("OSD-758")) {
     return "Cross-Mission Frozen Panel Replication: RR-9 Microgravity Retina (OSD-255) × MHU-8 Artificial Gravity Titration (OSD-758) - Zero Shared Animals";
@@ -634,13 +730,13 @@ function deriveScientificAxis(a: OSDRStudy, b: OSDRStudy): string {
 export function getSuggestedAwgPairs(): SuggestedAwgPair[] {
   const all = getAllStudies();
   const candidates: Array<[string, string, string]> = [
-    ["OSD-583", "OSD-255", "RR-9 Dual-Cohort: Ocular IOP & BRB Histology × Retina RNA-seq"],
+    ["OSD-583", "OSD-255", "RR-9 Dual-Cohort: Ocular IOP Tonometry × Retina RNA-seq"],
     ["OSD-557", "OSD-255", "RR-9 Eye Bridge: Micro-CT & 4-HNE/PNA Histology × Retina RNA-seq"],
     ["OSD-685", "OSD-698", "RR-18 Brain Spatial Transcriptomics: Dentate Gyrus × Frontal Cortex"],
     ["OSD-100", "OSD-194", "Cross-Mission ISS Comparison: RR-1 Eye Omics × RR-3 CASIS Retina"],
     ["OSD-679", "OSD-680", "Ground SANS Analog: Ocular OCT/IOP × Optic Nerve MRI"],
     ["OSD-680", "OSD-681", "Head-Down Tilt Analog: Optic Nerve MRI × Telemetric ICP"],
-    ["OSD-87", "OSD-583", "Shuttle STS-135 (13d) vs ISS RR-9 (35d) Retinal Stress Dynamics"],
+    ["OSD-87", "OSD-583", "Shuttle STS-135 (13d) vs ISS RR-9 (35d) Ocular Adaptation"],
     ["OSD-758", "OSD-759", "MHU-8 Artificial Gravity (0g/0.33g/0.67g/1g): Retina × Optic Nerve"],
     ["OSD-255", "OSD-758", "Cross-Mission Replication: RR-9 Retina (OSD-255) × MHU-8 Centrifugation (OSD-758)"],
     ["OSD-255", "OSD-203", "Flight vs. Ground Analog: RR-9 Retina × Longitudinal HLU + 0.04 Gy LDR (OSD-203)"],
@@ -1020,25 +1116,47 @@ export function extractObservedResultsForStudy(study: OSDRStudy): ObservedResult
   const normId = study.study_id.toUpperCase();
   const manifest = getStudyManifest(normId);
 
-  if (manifest && manifest.directPublicationSupportedFindings.length > 0) {
-    return manifest.directPublicationSupportedFindings.map(f => ({
+  if (manifest) {
+    if (manifest.directPublicationSupportedFindings.length > 0) {
+      return manifest.directPublicationSupportedFindings.map((f) => ({
+        tier: "OBSERVED RESULT",
+        study_id: normId,
+        finding: f.finding,
+        sourceReference: f.sourceCitation,
+        doi: f.doi,
+        pmid: f.pmid,
+        assayContext: manifest.assays.map((a) => a.name).join(", "),
+      }));
+    }
+    return [{
       tier: "OBSERVED RESULT",
       study_id: normId,
-      finding: f.finding,
-      sourceReference: f.sourceCitation,
-      doi: f.doi,
-      pmid: f.pmid,
-      assayContext: manifest.assays.map(a => a.name).join(", "),
-    }));
+      finding: "not listed in record (no linked publication or empirical study results listed in the OSDR record)",
+      sourceReference: "not listed in record",
+      doi: undefined,
+      pmid: undefined,
+      assayContext: manifest.assays.map((a) => a.name).join(", "),
+    }];
   }
 
-  // Fallback to study publication if no manifest
+  // Fallback to study publication if no manifest; print "not listed in record" if absent
+  const hasLinkedPub = Boolean(study.publication_title?.trim() || study.doi?.trim() || study.pmid?.trim());
+  if (!hasLinkedPub) {
+    return [{
+      tier: "OBSERVED RESULT",
+      study_id: normId,
+      finding: "not listed in record (no linked publication or empirical study results listed in the OSDR record)",
+      sourceReference: "not listed in record",
+      doi: undefined,
+      pmid: undefined,
+      assayContext: `${study.assay_measurement} (${study.assay_platform})`,
+    }];
+  }
+
   return [{
     tier: "OBSERVED RESULT",
     study_id: normId,
-    finding: study.publication_title
-      ? `Repository publication '${study.publication_title}' (${study.publication_authors || "NASA OSDR"}) reports empirical profiling of ${study.material_type} in ${study.organism} measuring ${study.assay_measurement} under ${study.study_factor}.`
-      : `Empirically profiled ${study.material_type} in ${study.organism} measuring ${study.assay_measurement} via ${study.assay_platform} under ${study.study_factor}.`,
+    finding: `Repository publication '${study.publication_title}' (${study.publication_authors || "NASA OSDR"}) reports empirical profiling of ${study.material_type} in ${study.organism} measuring ${study.assay_measurement} under ${study.study_factor}.`,
     sourceReference: study.publication_authors
       ? `${study.publication_authors} (${study.managing_center || "NASA OSDR"})`
       : `NASA OSDR Repository Record (${study.managing_center || "NASA Ames Research Center"})`,
@@ -1046,6 +1164,111 @@ export function extractObservedResultsForStudy(study: OSDRStudy): ObservedResult
     pmid: study.pmid,
     assayContext: `${study.assay_measurement} (${study.assay_platform})`,
   }];
+}
+
+export function formatStudyManifestContextBlock(study: OSDRStudy): string {
+  const normId = study.study_id.toUpperCase();
+  const manifest = getStudyManifest(normId);
+  const title = manifest?.canonicalTitle || study.title || "not listed in record";
+  const organism = manifest
+    ? `${manifest.organism.scientificName} (${manifest.organism.commonName})`
+    : study.organism || "not listed in record";
+  const strain = manifest?.organism.strain || "not listed in record";
+  const sex = manifest?.organism.sex || "not listed in record";
+  const age = manifest?.organism.age || "not listed in record";
+  const sampleCount =
+    typeof manifest?.organism.sampleCount === "number"
+      ? String(manifest.organism.sampleCount)
+      : "not listed in record";
+  const tissue = manifest?.tissueMaterial.exactScope.join(", ") || study.material_type || "not listed in record";
+  const anatomicalNotes = manifest?.tissueMaterial.anatomicalNotes || study.description || "not listed in record";
+  const assaysText = manifest?.assays.length
+    ? manifest.assays.map((a) => `${a.name} (${a.technology}; ${a.platform})`).join("; ")
+    : study.assay_measurement || "not listed in record";
+  const factorsText = manifest?.experimentalGroups.factors.length
+    ? manifest.experimentalGroups.factors.join("; ")
+    : study.study_factor || "not listed in record";
+  const controlsText = manifest?.experimentalGroups.controls.length
+    ? manifest.experimentalGroups.controls.join("; ")
+    : "not listed in record";
+  const missionText = manifest?.mission.name || study.mission || "not listed in record";
+  const platformText = manifest?.mission.platform || "not listed in record";
+  const durationText = manifest?.mission.duration || "not listed in record";
+  const pubText = manifest
+    ? manifest.linkedPublications.length > 0
+      ? manifest.linkedPublications
+          .map((p) => {
+            const ids = [
+              p.doi ? `DOI: ${p.doi}` : null,
+              p.pmid ? `PMID: ${p.pmid}` : null,
+            ]
+              .filter(Boolean)
+              .join(", ");
+            return `${p.authors} (${p.year}). ${p.title}${ids ? ` [${ids}]` : ""}`;
+          })
+          .join(" | ")
+      : "not listed in record"
+    : study.doi || study.pmid || study.publication_title
+    ? `${study.publication_authors || "Author not listed in record"}: ${study.publication_title || "Untitled"}${study.doi ? ` [DOI: ${study.doi}]` : ""}${study.pmid ? ` [PMID: ${study.pmid}]` : ""}`
+    : "not listed in record";
+
+  const resultsText = manifest
+    ? manifest.directPublicationSupportedFindings.length > 0
+      ? manifest.directPublicationSupportedFindings
+          .map((f) => {
+            const ids = [f.doi ? `DOI: ${f.doi}` : null, f.pmid ? `PMID: ${f.pmid}` : null]
+              .filter(Boolean)
+              .join(", ");
+            return `- ${f.finding} (Source: ${f.sourceCitation}${ids ? `; ${ids}` : ""})`;
+          })
+          .join("\n")
+      : "- not listed in record"
+    : extractObservedResultsForStudy(study)
+        .map((r) => `- ${r.finding} (Source: ${r.sourceReference})`)
+        .join("\n");
+
+  const confidenceLabel = manifest?.confidence || study.data_quality || "verified";
+  const recordVersion =
+    manifest?.osdrRecordVersion || (study.release_date ? `OSDR release ${study.release_date}` : "not listed in record");
+  const retrievedUtc = manifest?.sourceRetrievalTimestamp || study.fetched_at || "not listed in record";
+  const osdrUrl = manifest?.osdrRecordUrl || `https://osdr.nasa.gov/bio/repo/data/studies/${normId}`;
+
+  return [
+    `[OSDR MANIFEST RECORD: ${normId}] ${title}`,
+    `Repository URL: ${osdrUrl} | Record Version: ${recordVersion} | Retrieved (UTC): ${retrievedUtc}`,
+    `Organism: ${organism} | Strain: ${strain} | Sex: ${sex} | Age: ${age} | Sample Count: ${sampleCount}`,
+    `Tissue/Material (exact OSDR scope): ${tissue}`,
+    `Anatomical Notes: ${anatomicalNotes}`,
+    `Assays (ONLY report these verified assays for ${normId}): ${assaysText}`,
+    `Mission: ${missionText} | Platform: ${platformText} | Duration: ${durationText}`,
+    `Factors: ${factorsText}`,
+    `Controls: ${controlsText}`,
+    `Linked Publications (DOIs/PMIDs ONLY from here): ${pubText}`,
+    `Empirical Study Results (linked publication / OSDR record only):`,
+    resultsText,
+    `App Grounding Status: ${confidenceLabel} (App Heuristic, not listed in OSDR record)`,
+  ].join("\n");
+}
+
+export function formatPresetCompatibilityContext(studies: OSDRStudy[]): string {
+  if (studies.length < 2) return "";
+  const lines: string[] = [
+    "Deterministic 7-Axis Compatibility Scores (scoreStudyCompatibility engine):",
+  ];
+  for (let i = 0; i < studies.length; i += 1) {
+    for (let j = i + 1; j < studies.length; j += 1) {
+      const a = studies[i];
+      const b = studies[j];
+      const bd = scoreStudyCompatibility(a, b);
+      const axisSummary = bd.dimensions
+        .map((d) => `${d.label}: ${d.score}/${d.maxScore}`)
+        .join("; ");
+      lines.push(
+        `- ${a.study_id} × ${b.study_id}: ${bd.totalScore}/100 (${bd.comparisonReadiness}; normalized mean across ${bd.activeDimensionCount} active axes = ${bd.normalizedMeanScore.toFixed(3)} via ${bd.normalizedFormulaLabel}) | ${axisSummary}`
+      );
+    }
+  }
+  return lines.join("\n");
 }
 
 export function extractObservedResult(study: OSDRStudy): ObservedResult {
@@ -1081,32 +1304,32 @@ export function deriveInterpretationClaims(studyA: OSDRStudy, studyB: OSDRStudy)
 
   if (isRR9Mhu8Gravity) {
     mechanismClaim = `Cross-mission transcriptomic evaluation tests whether microgravity-induced retinal signatures from RR-9 (OSD-255, n=16 right retinas) replicate across independent ISS MHU-8 / SpaceX CRS-27 artificial gravity bins (OSD-758: 0g/µg, 0.33g, 0.67g, and 1.0g centrifuge; n=35) with zero shared animal subjects.`;
-    sansRelevance = `SANS-relevant countermeasure auditing: Evaluates out-of-sample whether frozen RR-9 discovery gene sets (e.g., oxidative stress, lipid metabolism, and apoptosis panels at NASA FDR < 0.05) show dose-dependent gravity mitigation under onboard centrifugation.`;
+    sansRelevance = `SANS-relevant countermeasure auditing: Evaluates out-of-sample whether frozen RR-9 discovery gene sets (e.g., visual perception, phototransduction, and retina/photoreceptor phenotype categories at NASA FDR < 0.05) show dose-dependent gravity mitigation under onboard centrifugation.`;
     countermeasureClaim = `Candidate follow-up: Evaluate a pre-specified frozen OSD-255 discovery gene panel (fixed weights and signs) across OSD-758 gravity strata without refitting joint FDR thresholds on pooled flight animals.`;
   } else if (isRR9HluLdr) {
     mechanismClaim = `Flight-to-ground comparative synthesis contrasts 35-day ISS microgravity retinal RNA-seq in 10-week male C57BL/6J mice (OSD-255, n=16) against 21-day ground hindlimb unloading + 0.04 Gy 57Co low-dose radiation RNA-seq and RRBS DNA methylation in 6-month female mice (OSD-203, n=59 across 7d, 1mo, and 4mo).`;
-    sansRelevance = `SANS-relevant analog validation: Identifies shared vs. divergent oxidative, nucleotide-metabolic, and Notch/Wnt epigenetic signatures across true orbital spaceflight and chronic HLU+radiation terrestrial models (zero shared animals).`;
+    sansRelevance = `SANS-relevant analog validation: Identifies shared vs. divergent phototransduction, nucleotide-metabolic, and Notch/Wnt epigenetic signatures across true orbital spaceflight and chronic HLU+radiation terrestrial models (zero shared animals).`;
     countermeasureClaim = `Candidate follow-up: Audit frozen flight discovery panels on stratified 7d/1mo/4mo OSD-203 recovery arms while adjusting for sex, age, and methylation platform covariance.`;
   } else if (isMhu8RetinaOptic) {
     mechanismClaim = `Within MHU-8 / SpaceX CRS-27, paired RNA-seq profiling across retina (OSD-758, n=35) and optic nerve (OSD-759, n=35) demonstrates graded attenuation of microgravity-induced inflammatory, apoptotic, and oxidative pathways across 0.33g, 0.67g, and 1.0g artificial gravity centrifugation.`;
     sansRelevance = `SANS-relevant tissue gradient: Compares molecular countermeasure responsiveness between retinal photoreceptors and the optic nerve tract under matched artificial gravity levels on the ISS.`;
     countermeasureClaim = `Candidate follow-up: Treat OSD-758 and OSD-759 as matched within-mission tissue arms and quantify partial-gravity threshold effects (~0.33g vs. 0.67g vs. 1.0g) per animal subject.`;
   } else if (isRR9ImagingPair) {
-    mechanismClaim = `Within RR-9 / SpaceX-12, structural Micro-CT geometry and 4-HNE/PNA oxidative cone immunostaining (OSD-557, n=35) complement fluorescence microscopy profiling of retinal endothelial apoptosis and blood-retinal barrier markers (TUNEL, PECAM-1, ZO-1 in OSD-568, n=23).`;
+    mechanismClaim = `Within RR-9 / SpaceX-12, structural Micro-CT retinal/RPE/choroid thickness measurements and 4-HNE/PNA immunofluorescence staining (OSD-557, n=35) complement fluorescence microscopy profiling of retinal endothelial TUNEL, PECAM-1, and ZO-1 markers (OSD-568, n=23).`;
     sansRelevance = `SANS-relevant vascular and barrier integrity: Bridges global ocular structural morphometry with endothelial tight-junction loss and lipid peroxidation across RR-9 imaging cohorts while respecting CC1/CC2 control strata.`;
     countermeasureClaim = `Candidate follow-up: Estimate standardized effect sizes (e.g., Hedges' g and direction-of-effect consistency) per distinct imaging assay without double-counting shared RR-9 habitat animals.`;
   } else if (isRR9IopRna) {
-    mechanismClaim = `Co-analysis across RR-9 (SpaceX-12) ocular cohorts proposes that post-flight intraocular pressure shifts, TUNEL apoptosis, and AQP-4 blood-retinal barrier disruption (OSD-583) align chronologically with right-retina transcriptional dysregulation across phototransduction and oxidative stress pathways in OSD-255 (n=16 right retinas).`;
-    sansRelevance = `SANS-relevant: Links physiological ocular pressure/barrier phenotypes to retinal gene expression during 35-day ISS spaceflight under strict p >> n (n=16) and CC1/CC2 cohort-control validation constraints.`;
-    countermeasureClaim = `Candidate follow-up: Validate blood-retinal barrier tight-junction stabilization and oxidative-stress mitigation using animal-disjoint RR-9 feature priors.`;
+    mechanismClaim = `Co-analysis across RR-9 (SpaceX-12) ocular cohorts proposes that post-flight vs. pre-flight left-eye intraocular pressure reduction (OSD-583: 14.4-19.3 vs. 16.3-20.3 mmHg tonometry only) aligns chronologically with right-retina RNA-seq enrichment in visual perception, phototransduction, and retina/photoreceptor phenotype categories in OSD-255 (n=16 right retinas; GEO GSE131954).`;
+    sansRelevance = `SANS-relevant: Links physiological IOP tonometry phenotypes to retinal gene expression during 35-day ISS spaceflight under strict p >> n (n=16) and CC1/CC2 cohort-control validation constraints.`;
+    countermeasureClaim = `Candidate follow-up: Evaluate how postflight IOP shifts relate to phototransduction and photoreceptor transcriptomic signatures using animal-disjoint RR-9 feature priors.`;
   } else if (isRR9ImagingRna) {
-    mechanismClaim = `Co-analysis across RR-9 eyes connects left-eye SkyScan 1272 Micro-CT morphometry and 4-HNE/PNA photoreceptor oxidative immunostaining (OSD-557, n=35) with right-retina Illumina RNA-seq differential expression (OSD-255, n=16).`;
-    sansRelevance = `SANS-relevant: Pairs structural and lipid-peroxidation photoreceptor imaging phenotypes with transcriptomic signatures across the same 35-day ISS mission while respecting separate left- vs. right-eye assay splits.`;
-    countermeasureClaim = `Candidate follow-up: Map 4-HNE lipid-peroxidation histology scores against conserved retinal oxidative-response gene modules across independent cohorts.`;
+    mechanismClaim = `Co-analysis across RR-9 eyes connects left-eye SkyScan 1272 Micro-CT lower retinal/RPE/choroid thickness and 4-HNE/PNA immunofluorescence oxidative stress staining (OSD-557, n=35) with right-retina Illumina RNA-seq differential expression enriched for visual perception and phototransduction (OSD-255, n=16; GEO GSE131954).`;
+    sansRelevance = `SANS-relevant: Pairs structural and immunofluorescence photoreceptor imaging phenotypes with transcriptomic signatures across the same 35-day ISS mission while respecting separate left- vs. right-eye assay splits.`;
+    countermeasureClaim = `Candidate follow-up: Map 4-HNE lipid-peroxidation immunofluorescence scores against conserved retinal phototransduction gene modules across independent cohorts.`;
   } else if (isRR9PhysioImg) {
-    mechanismClaim = `Co-analysis across RR-9 imaging and physiology cohorts associates rebound tonometry IOP changes and AQP-4 blood-retinal barrier markers (OSD-583) with Micro-CT ocular geometry and 4-HNE/PNA photoreceptor staining (OSD-557).`;
-    sansRelevance = `SANS-relevant: Synthesizes non-transcriptomic structural, physiological, and histological endpoints from RR-9 without fabricating sequencing assays inside OSD-557 (retinal RNA-seq resides in OSD-255).`;
-    countermeasureClaim = `Candidate follow-up: Bridge OSD-583 and OSD-557 phenotypes with OSD-255 right-retina RNA-seq under a unified RR-9 multi-modal schema contract.`;
+    mechanismClaim = `Co-analysis across RR-9 physiology and imaging cohorts compares postflight vs. preflight IOP tonometry in OSD-583 (14.4-19.3 vs. 16.3-20.3 mmHg; tonometry only) with Micro-CT retinal/RPE/choroid thickness and 4-HNE/PNA immunofluorescence staining in OSD-557.`;
+    sansRelevance = `SANS-relevant: Synthesizes non-transcriptomic physiological tonometry and Micro-CT/histological endpoints from RR-9 without conflating assays across OSD-583, OSD-557, OSD-568, or OSD-255.`;
+    countermeasureClaim = `Candidate follow-up: Bridge OSD-583 tonometry and OSD-557 imaging phenotypes with OSD-255 right-retina RNA-seq under a unified RR-9 multi-modal schema contract.`;
   } else if (isRR18BrainSpatial) {
     mechanismClaim = `Within RR-18 (SpaceX-24), Nanostring GeoMx DSP spatial transcriptomics across Dentate Gyrus (OSD-685, n=12) and Frontal Cortex (OSD-698, n=12) reveals region-dependent CNS oxidative and metabolic transcriptional responses that are attenuated by metalloporphyrin antioxidant BuOE treatment.`;
     sansRelevance = `CNS/Neuro-ocular relevance: Provides spatially resolved brain region expression benchmarks (SpaceX-24, zero shared animals with RR-9 retina) for evaluating cross-tissue neuro-oxidative stress alignment.`;
@@ -1121,13 +1344,13 @@ export function deriveInterpretationClaims(studyA: OSDRStudy, studyB: OSDRStudy)
     sansRelevance = `SANS-relevant: Serves as a multi-mission mammalian baseline for spaceflight ocular stress pathways, distinct from clinical human SANS diagnoses.`;
     countermeasureClaim = `Candidate follow-up: Investigate whether endothelial tight-junction preservation prevents retinal gene dysregulation across missions of 30+ days duration.`;
   } else if (isHdtCohort) {
-    mechanismClaim = `Co-analysis of ground-based head-down tilt cohorts indicates that in vivo retinal layer thickness alterations and intraocular pressure shifts (OSD-679) correlate anatomically with MRI-quantified optic nerve sheath enlargement and optic nerve head elevation (OSD-680) under simulated cephalic fluid redistribution.`;
-    sansRelevance = `SANS-relevant analog: Directly models the biomechanical cephalad fluid shift hypothesis of SANS in unsedated rodents.`;
-    countermeasureClaim = `Candidate follow-up: Evaluate lower-body negative pressure (LBNP) or venous return countermeasures to mitigate optic nerve sheath distension during fluid shifts.`;
+    mechanismClaim = `Co-analysis of ground-based head-down tilt cohorts pairs in vivo retinal OCT/IOP imaging (OSD-679) with optic-nerve MRI acquisition in male and female Long Evans rats (3 and 9 months, 90d unloading + 90d reloading in OSD-680; linked publications and empirical results in OSD-680 are not listed in record).`;
+    sansRelevance = `SANS-relevant analog: Models the biomechanical cephalad fluid shift hypothesis of SANS in unsedated rodents, while separating published findings from raw MRI datasets without linked publications.`;
+    countermeasureClaim = `Candidate follow-up: Quantify processed OSD-680 MRI endpoints against longitudinal OSD-679 OCT/IOP trajectories before asserting optic nerve morphometry outcomes.`;
   } else if (isFlightVsAnalog) {
-    mechanismClaim = `Cross-platform synthesis proposes that cephalad fluid shifts under ground head-down tilt (OSD-679) recapitulate key intraocular pressure dynamic shifts observed during on-orbit spaceflight (OSD-583).`;
-    sansRelevance = `SANS-relevant comparison: Evaluates the extent to which hydrostatic cephalad venous pooling mirrors true microgravity ocular adaptations.`;
-    countermeasureClaim = `Candidate follow-up: Perform matched multi-modal validation to benchmark ground analog IOP trajectories against flight measurements.`;
+    mechanismClaim = `Cross-platform synthesis contrasts ground head-down tilt OCT/IOP/MRI (OSD-679) with on-orbit spaceflight preflight vs. postflight IOP rebound tonometry (OSD-583).`;
+    sansRelevance = `SANS-relevant comparison: Evaluates the extent to which terrestrial cephalad fluid shifts mirror postflight vs. preflight IOP trajectories measured in RR-9 spaceflight mice.`;
+    countermeasureClaim = `Candidate follow-up: Perform matched multi-modal validation to benchmark ground analog IOP trajectories against flight tonometry measurements.`;
   }
 
   return [
@@ -1573,10 +1796,10 @@ function deriveBiologicalCorrelation(a: OSDRStudy, b: OSDRStudy): string {
   const assayB = b.assay_measurement.toLowerCase();
 
   if ((assayA.includes("tonometry") || assayA.includes("iop")) && assayB.includes("rna")) {
-    return "Physiological IOP dynamics and immunohistochemical blood-retinal barrier disruption co-analyzed with right-retina RNA-seq dysregulation in phototransduction and oxidative stress pathways.";
+    return "Rebound IOP tonometry dynamics (OSD-583 postflight vs. preflight) co-analyzed with right-retina RNA-seq enrichment in visual perception, phototransduction, and retina/photoreceptor phenotype categories.";
   }
   if ((assayA.includes("micro-ct") || assayA.includes("4-hne")) && assayB.includes("rna")) {
-    return "RR-9 left-eye Micro-CT geometry & 4-HNE/PNA photoreceptor staining paired with right-retina RNA-seq transcriptional profiling.";
+    return "RR-9 left-eye Micro-CT retinal/RPE/choroid thickness & 4-HNE/PNA immunofluorescence staining paired with right-retina RNA-seq transcriptional profiling.";
   }
   if (assayA.includes("spatial") && assayB.includes("spatial")) {
     return "Regional Nanostring GeoMx DSP spatial transcriptomics across mouse Dentate Gyrus and Frontal Cortex under SpaceX-24 microgravity and BuOE treatment.";
@@ -1585,7 +1808,7 @@ function deriveBiologicalCorrelation(a: OSDRStudy, b: OSDRStudy): string {
     return "Cross-mission bulk RNA-seq vs. Nanostring GeoMx DSP spatial transcriptomics exploratory comparison requiring animal-disjoint normalization and spatial ROI harmonization.";
   }
   if (assayA.includes("oct") && assayB.includes("mri")) {
-    return "In vivo optical coherence tomography retinal thickness dynamics paired with MRI morphometric quantification of optic nerve sheath enlargement under cephalad fluid shift.";
+    return "In vivo optical coherence tomography retinal thickness dynamics paired with optic-nerve MRI acquisition in Long Evans rats (OSD-680 results not listed in record).";
   }
   return `Multi-modal analysis contrasting ${a.assay_measurement} and ${b.assay_measurement} profiles under ${a.study_factor}.`;
 }
@@ -1606,18 +1829,18 @@ The user is executing AWG Analysis Mode (triggered by /awg commands).
 Your task is to provide an authoritative, publication-grounded comparison of the retrieved OSDR studies strictly adhering to NASA OSDR scientific integrity rules.
 
 Strict Anti-Hallucination Directives:
-1. Never infer, invent, merge, or silently substitute study metadata. If a fact is not verified from an authoritative source, label it as unknown, unsupported, or hypothesis-not observed evidence.
+1. Never infer, invent, merge, or silently substitute study metadata. If a field is absent from the OSDR record, output "not listed in record". Pull DOIs, PMIDs, and empirical results strictly from the record's linked publications section; never invent placeholder DOIs (such as 10.1101/xxxxxx or .xxx).
 2. Authoritative source hierarchy:
    - 1. NASA OSDR study record and machine-readable metadata/API response
    - 2. NASA GeneLab / OSDR-linked experiment, sample, and assay metadata
    - 3. Study-linked peer-reviewed publication or DOI/PMID
    - 4. Explicitly labeled model interpretation
    - 5. Explicitly labeled hypothesis or candidate follow-up
-3. Do not claim an assay unless the NASA OSDR record or linked publication explicitly supports it (verify exact assay modalities from repository metadata rather than assuming omics assays).
+3. Do not claim an assay unless the NASA OSDR record or linked publication explicitly supports it (verify exact assay modalities from repository metadata rather than assuming omics assays; e.g., OSD-583 contains tonometry only, not histology or confocal microscopy).
 4. Do not expand tissue labels ("Whole eye" must not automatically become "retina, optic nerve, and choroid").
 5. Do not equate rodent ocular findings with astronaut SANS. Use "SANS-relevant," "ocular adaptation relevance," or "hypothesis-generating".
 6. Do not describe causality from cross-study correlation.
-7. Explicitly itemize why points were earned and withheld in compatibility scores.
+7. Explicitly itemize why points were earned and withheld in compatibility scores, ensure any normalized score formula denominator matches the exact count of active dimensions (e.g., sum/7 for 7 active axes, never sum/5 for 4 dimensions), and never invent OSDR Data Quality Tiers ("Tier 1", "Tier 2") — label app-side curation flags explicitly as "App Heuristic (not listed in OSDR record)".
 8. Enforce the RR-10 v1.1 epistemic guardrails (EC-01..EC-06, archived at Zenodo DOI 10.5281/zenodo.24587171, Concept DOI 10.5281/zenodo.24439496; RR-10 Directional Fragility Benchmark, PDR, EC-02/EC-03, and 10,000-permutation shuffled-pair null attributed to Omar Rafael Perez Gallardo, OMROS LAB, ORCID 0009-0008-8328-6978):
    - Never assert single-study directional gene calls when multi-study OSDR contrasts disagree at FDR q < 0.05.
    - Never fabricate OSD-### IDs, gene counts, log2FC values, or q-values.
@@ -1630,12 +1853,12 @@ You MUST format EVERY comparison response using EXACTLY these 7 sections:
 ### ✦ NASA OSDR Analysis Working Group (AWG) Study Comparison
 
 #### 1. Verified Study Metadata
-- **[METADATA] OSD-XXX**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), Data Quality Tier.
-- **[METADATA] OSD-YYY**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), Data Quality Tier.
+- **[METADATA] OSD-XXX**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), App Grounding Status (App Heuristic, not listed in OSDR record).
+- **[METADATA] OSD-YYY**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), App Grounding Status (App Heuristic, not listed in OSDR record).
 
 #### 2. Publication-Supported Findings
-- **[OBSERVED RESULT] OSD-XXX**: Traceable empirical findings from linked publication/DOI. *(Source: Citation/DOI/PMID if available in OSDR metadata or study manifest)*
-- **[OBSERVED RESULT] OSD-YYY**: Traceable empirical findings from linked publication/DOI. *(Source: Citation/DOI/PMID if available in OSDR metadata or study manifest)*
+- **[OBSERVED RESULT] OSD-XXX**: Traceable empirical findings from linked publication/DOI, or "not listed in record" if absent. *(Source: Citation/DOI/PMID from linked publications section, or "not listed in record")*
+- **[OBSERVED RESULT] OSD-YYY**: Traceable empirical findings from linked publication/DOI, or "not listed in record" if absent. *(Source: Citation/DOI/PMID from linked publications section, or "not listed in record")*
 
 #### 3. Cross-Study Interpretation
 Clearly state that this is an interpretation. Detail the biological rationale and analytical limitations.
@@ -1661,7 +1884,7 @@ Explicitly detail:
 #### 7. Sources
 Provide clickable, exact NASA OSDR URLs and linked publication identifiers/DOIs.
 - NASA OSDR Study Record: [OSD-XXX](https://osdr.nasa.gov/bio/repo/data/studies/OSD-XXX) · [OSD-YYY](https://osdr.nasa.gov/bio/repo/data/studies/OSD-YYY)
-- Publications / DOIs: [Linked study publication with DOI/PMID if present in OSDR metadata]
+- Publications / DOIs: [Linked study publication DOI/PMID strictly from record's linked publications section, or "not listed in record"]
 
 **Unified Provenance**: Metadata-grounded; interpretation separated. Grounded in authoritative NASA OSDR repository records.`;
 
@@ -1673,7 +1896,7 @@ export function createAwgHelpMessage(): string {
 **Available Commands**:
 - \`/awg\` - **Open Interactive Chooser**: Select curated accessions, roll random pairs, or explore compatibility breakdowns.
 - \`/awg radar\` - **Release Radar & AWG Lead Watch**: Track quarterly/monthly OSDR space biology releases and pre-OSDR signals from all 9 GeneLab AWG Chairs + Ryan T. Scott.
-- \`/awg compare OSD-583 OSD-255\` - **RR-9 Dual Cohort**: Ocular Physiology (IOP & Histology) × Right-Retina RNA-seq.
+- \`/awg compare OSD-583 OSD-255\` - **RR-9 Dual Cohort**: Ocular IOP Tonometry × Right-Retina RNA-seq.
 - \`/awg compare OSD-557 OSD-255\` - **RR-9 Left/Right Eye Bridge**: Micro-CT & 4-HNE/PNA Histology × Right-Retina RNA-seq.
 - \`/awg compare OSD-255 OSD-758\` - **Cross-Mission Frozen Panel Audit**: RR-9 Flight Retina (OSD-255) × MHU-8 Artificial Gravity Titration (OSD-758).
 - \`/awg compare OSD-255 OSD-203\` - **Flight vs. Ground Analog Translation**: RR-9 Retina RNA-seq (OSD-255) × HLU + 0.04 Gy LDR RNA-seq/RRBS (OSD-203).

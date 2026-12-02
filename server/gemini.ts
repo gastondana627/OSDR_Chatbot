@@ -10,6 +10,8 @@ import {
   extractObservedResult,
   deriveInterpretationClaims,
   resolveAwgResearchPreset,
+  formatStudyManifestContextBlock,
+  formatPresetCompatibilityContext,
 } from "./awg";
 import { generateAwgMemeConcept } from "./memeGen";
 import { getMediaAuditLog, MediaProvenanceRecord, derivePairCapabilities, validateAndSanitizeText, PairCapabilityProfile } from "./mediaGen";
@@ -165,22 +167,21 @@ export async function* generateChatStream(
           analysisNotes: preset.analysisNotes,
         },
       };
+      const presetCompatBlock = formatPresetCompatibilityContext(studies);
       context = [
         `Curated AWG Research Preset: ${preset.title}`,
         `Research question: ${preset.researchQuestion}`,
         "Analysis notes:",
         ...preset.analysisNotes.map((note) => `- ${note}`),
         "",
-        ...studies.flatMap((study) => [
-          `[METADATA] ${study.study_id}: ${study.title}`,
-          `Organism: ${study.organism}`,
-          `Tissue/material: ${study.material_type}`,
-          `Assay: ${study.assay_measurement}; technology: ${study.assay_technology}; platform: ${study.assay_platform}`,
-          `Factor: ${study.study_factor}; mission: ${study.mission}; flight program: ${study.flight_program}`,
-          `Description: ${study.description}`,
-          `Repository: https://osdr.nasa.gov/bio/repo/data/studies/${study.study_id}`,
-          "",
-        ]),
+        "STRICT GROUNDING MANDATE FOR THIS PRESET:",
+        `- Use ONLY the canonical OSDR manifest blocks below (identical to /awg compare).`,
+        `- If a field, linked publication, DOI/PMID, or study result is absent from the record, output "not listed in record".`,
+        `- Never invent placeholder DOIs (such as 10.1101/xxxxxx or .xxx) or OSDR Data Quality Tiers ("Tier 1", "Tier 2") — report App Grounding Status strictly as "App Heuristic (not listed in OSDR record)".`,
+        `- Report ONLY the deterministic 7-axis compatibility scores listed below (with active denominator sum/7; never divide 4 dimensions by 5).`,
+        "",
+        ...studies.flatMap((study) => [formatStudyManifestContextBlock(study), ""]),
+        ...(presetCompatBlock ? [presetCompatBlock, ""] : []),
       ].join("\n");
     }
 
@@ -697,16 +698,12 @@ export async function* generateChatStream(
         `Shared Phenotype: ${awgPair.evidenceMap.sharedPhenotype}`,
         `Biological Correlation: ${awgPair.evidenceMap.biologicalCorrelation}`,
         systemSelectionNotice,
-        `\n[Study A: ${awgPair.studyA.study_id}] ${awgPair.studyA.title}`,
-        `  Organism: ${awgPair.studyA.organism} | Tissue/Material: ${awgPair.studyA.material_type}`,
-        `  Assay: ${awgPair.studyA.assay_measurement} (${awgPair.studyA.assay_technology}) / ${awgPair.studyA.assay_platform}`,
-        `  Factor: ${awgPair.studyA.study_factor} | Mission: ${awgPair.studyA.mission}`,
-        `  Description: ${awgPair.studyA.description}`,
-        `\n[Study B: ${awgPair.studyB.study_id}] ${awgPair.studyB.title}`,
-        `  Organism: ${awgPair.studyB.organism} | Tissue/Material: ${awgPair.studyB.material_type}`,
-        `  Assay: ${awgPair.studyB.assay_measurement} (${awgPair.studyB.assay_technology}) / ${awgPair.studyB.assay_platform}`,
-        `  Factor: ${awgPair.studyB.study_factor} | Mission: ${awgPair.studyB.mission}`,
-        `  Description: ${awgPair.studyB.description}`,
+        "",
+        formatStudyManifestContextBlock(awgPair.studyA),
+        "",
+        formatStudyManifestContextBlock(awgPair.studyB),
+        "",
+        formatPresetCompatibilityContext([awgPair.studyA, awgPair.studyB]),
         `\nObserved Facts:`,
         ...awgPair.evidenceMap.groundedFacts.map(f => `  - [${f.study_id}] ${f.observedFinding}`),
         `\nInferred Synthesis Claims:`,
@@ -831,31 +828,27 @@ function createAwgResearchPresetFallback(
   preset: { title: string; researchQuestion: string; analysisNotes: string[] },
   sources: string[]
 ): string {
+  const studies: OSDRStudy[] = [];
   const studySections = sources.map((studyId) => {
     const study = getStudyById(studyId);
     if (!study) return `- **${studyId}**: Curated record unavailable; no substitution was made.`;
-    return [
-      `#### ${study.study_id}: ${study.title}`,
-      `- Organism: ${study.organism}`,
-      `- Tissue/material: ${study.material_type}`,
-      `- Assay: ${study.assay_measurement} (${study.assay_technology}; ${study.assay_platform})`,
-      `- Mission/factor: ${study.mission}; ${study.study_factor}`,
-      `- Source: [NASA OSDR ${study.study_id}](https://osdr.nasa.gov/bio/repo/data/studies/${study.study_id})`,
-    ].join("\n");
+    studies.push(study);
+    return formatStudyManifestContextBlock(study);
   });
+  const compatBlock = formatPresetCompatibilityContext(studies);
 
   return [
     `### ${preset.title}`,
     "",
     `**Research question:** ${preset.researchQuestion}`,
     "",
-    "#### Curated study metadata",
-    ...studySections,
-    "",
+    "#### Curated OSDR Manifest Metadata & Linked Publication Results",
+    ...studySections.flatMap((block) => [block, ""]),
+    ...(compatBlock ? ["#### Deterministic Pairwise Compatibility", compatBlock, ""] : []),
     "#### Analysis notes",
     ...preset.analysisNotes.map((note) => `- ${note}`),
     "",
-    "This deterministic response reports curated metadata only. Verify study-level sample counts, controls, methods, and findings in the linked OSDR records before drawing biological conclusions.",
+    "This deterministic response reports curated OSDR manifest records only. Fields absent from the OSDR record are explicitly marked `not listed in record`, and DOIs/results are pulled strictly from linked publications.",
     "",
     `**Cited OSDR studies:** ${sources.join(", ")}`,
   ].join("\n");
@@ -1047,7 +1040,7 @@ In NASA space biology research, studies like **${nameA}** and **${nameB}** are n
     response += `### Ocular and Intracranial Pressure Findings in OSDR\n\n`;
     response += `Several key studies investigate intraocular pressure (IOP) and cephalad fluid shifts under microgravity and ground analogs:\n\n`;
     response += `1. **${sources[0]}** & ground-based Head-Down Tilt (HDT) models (e.g. **OSD-679**, **OSD-680**, **OSD-681**) evaluate cephalad venous engorgement and elevated intracranial/intraocular pressures. These studies quantify in vivo retinal layer thickness changes, optic nerve sheath dimensions, and continuous intracranial pressure dynamics under simulated fluid shifts.\n\n`;
-    response += `2. **OSD-583** (Rodent Research-9 / RR-9 on the ISS) provides direct flight evidence of mouse ocular responses, showing acute IOP shifts and blood-retinal barrier alterations after 35 days in spaceflight.\n\n`;
+    response += `2. **OSD-583** (Rodent Research-9 / RR-9 on the ISS) measures mouse ocular intraocular pressure via rebound tonometry only, reporting lower postflight than preflight left-eye IOP (14.4-19.3 vs. 16.3-20.3 mmHg; DOI: 10.1038/s41598-019-44696-0).\n\n`;
     response += `3. **OSD-87** (STS-135) and **OSD-194** (RR-3) document photoreceptor layer adaptations, cellular pathways, and neurovascular remodeling in flight mice.\n\n`;
     response += `4. **OSD-758** (retina) & **OSD-759** (optic nerve) from ISS MHU-8 / SpaceX CRS-27 test graded onboard centrifugation (0g, 0.33g, 0.67g, and 1.0g) vs. habitat ground controls, demonstrating dose-dependent attenuation of spaceflight-induced transcriptomic stress (Kremsky et al., 2024; DOI: 10.3390/ijms252212041).\n\n`;
   } else {

@@ -1,4 +1,6 @@
 
+import { sanitizePlaceholderDois } from "./textProviders";
+
 // ---------------------------------------------------------------------------
 // Veo Quota & Cooldown Circuit Breaker State (Rate-Limit Protection)
 // ---------------------------------------------------------------------------
@@ -904,7 +906,7 @@ export function deriveStudyCapabilities(study: OSDRStudy): StudyCapabilityProfil
   } else if (normId === "OSD-681") {
     primaryAssayLabel = "Intracranial Pressure & Temperature Biotelemetry";
   } else if (normId === "OSD-583") {
-    primaryAssayLabel = "Intraocular Pressure (IOP) & Retinal Histology";
+    primaryAssayLabel = "Intraocular Pressure (IOP) Tonometry";
   } else if (normId === "OSD-557") {
     primaryAssayLabel = "Micro-CT Imaging, Retinal Histology & 4-HNE/PNA Immunostaining";
   } else if (normId === "OSD-568") {
@@ -1669,8 +1671,9 @@ export function validateAndSanitizeText(
   if (!text || typeof text !== "string") return text;
 
   let sanitized = text;
-  // Universal: Replace placeholder citations
+  // Universal: Replace placeholder citations and placeholder DOIs/PMIDs
   sanitized = sanitized.replace(/\b(Author et al\., Year, DOI\/PMID|Author et al\., Year|\[Full citation with DOI link\])\b/gi, "NASA OSDR repository record");
+  sanitized = sanitizePlaceholderDois(sanitized);
 
   if (!caps) return sanitized;
 
