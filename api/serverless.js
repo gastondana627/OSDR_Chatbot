@@ -10022,7 +10022,7 @@ init_osdrClient();
 // server/radarSnapshot.json
 var radarSnapshot_default = {
   schemaVersion: "1.2.0",
-  generatedAt: "2026-12-02T13:23:27.339Z",
+  generatedAt: "2026-12-03T17:40:01.129Z",
   currentMonthLabel: "Last 30 Days",
   currentQuarterLabel: "2026-Q4",
   previousQuarterLabel: "2026-Q3",
@@ -10078,8 +10078,8 @@ var radarSnapshot_default = {
         'AUTH:"Lauren M Sanders"'
       ],
       inScopeCount: 12,
-      preOsdrCount: 9,
-      liveOsdrCount: 3,
+      preOsdrCount: 10,
+      liveOsdrCount: 2,
       filteredOutNonSpaceCount: 6
     },
     {
@@ -10184,7 +10184,7 @@ var radarSnapshot_default = {
       inScopeCount: 12,
       preOsdrCount: 12,
       liveOsdrCount: 0,
-      filteredOutNonSpaceCount: 7
+      filteredOutNonSpaceCount: 8
     },
     {
       id: "kirill-grigorev",
@@ -10288,7 +10288,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-11-25",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.393Z",
+        fetched_at: "2026-12-03T17:40:01.465Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10318,8 +10318,8 @@ var radarSnapshot_default = {
         title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
         totalScore: 70,
         comparisonReadiness: "systemic spaceflight comparator",
-        commonScientificAxis: "Spaceflight     Altered Gravity and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis",
-        whyChosen: "Spaceflight     Altered Gravity and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
+        commonScientificAxis: "Spaceflight     Altered Gravity and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis",
+        whyChosen: "Spaceflight     Altered Gravity and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
         comparabilityTier: "translational_mammalian",
         comparabilityLabel: "Mammalian Spaceflight Comparator (Non-Ocular Tissue)"
       },
@@ -10360,7 +10360,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-11-18",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.393Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10432,7 +10432,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-11-04",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10504,7 +10504,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-11-04",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.393Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10566,7 +10566,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-10-28",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.393Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10628,7 +10628,7 @@ var radarSnapshot_default = {
         managing_center: "Marshall Space Flight Center (MSFC)",
         release_date: "2026-10-21",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.393Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10690,7 +10690,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-10-21",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.393Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10752,7 +10752,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-09-28",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10824,7 +10824,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-09-21",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.393Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10886,7 +10886,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-09-17",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.393Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10948,7 +10948,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-08-14",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.394Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11021,7 +11021,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11094,7 +11094,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11167,7 +11167,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11239,7 +11239,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-06-16",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11301,7 +11301,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-06-09",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.394Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11373,7 +11373,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-27",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11435,7 +11435,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-05-21",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.394Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11497,7 +11497,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-05-20",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11569,7 +11569,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-19",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11641,7 +11641,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-15",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.394Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11703,7 +11703,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-05-11",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.394Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11775,7 +11775,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-08",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11847,7 +11847,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-04-29",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11909,7 +11909,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-04-28",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.394Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11939,8 +11939,8 @@ var radarSnapshot_default = {
         title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
         totalScore: 70,
         comparisonReadiness: "systemic spaceflight comparator",
-        commonScientificAxis: "Spaceflight and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis",
-        whyChosen: "Spaceflight and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
+        commonScientificAxis: "Spaceflight and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis",
+        whyChosen: "Spaceflight and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
         comparabilityTier: "translational_mammalian",
         comparabilityLabel: "Mammalian Spaceflight Comparator (Non-Ocular Tissue)"
       },
@@ -11981,7 +11981,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-03-03",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.394Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12011,8 +12011,8 @@ var radarSnapshot_default = {
         title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
         totalScore: 70,
         comparisonReadiness: "systemic spaceflight comparator",
-        commonScientificAxis: "Spaceflight and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis",
-        whyChosen: "Spaceflight and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
+        commonScientificAxis: "Spaceflight and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis",
+        whyChosen: "Spaceflight and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
         comparabilityTier: "translational_mammalian",
         comparabilityLabel: "Mammalian Spaceflight Comparator (Non-Ocular Tissue)"
       },
@@ -12053,7 +12053,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-03-03",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.394Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12125,7 +12125,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-02-26",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12155,8 +12155,8 @@ var radarSnapshot_default = {
         title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
         totalScore: 70,
         comparisonReadiness: "systemic spaceflight comparator",
-        commonScientificAxis: "Age     Spaceflight     Euthanasia Location     Dissection Condition and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis",
-        whyChosen: "Age     Spaceflight     Euthanasia Location     Dissection Condition and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
+        commonScientificAxis: "Age     Spaceflight     Euthanasia Location     Dissection Condition and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis",
+        whyChosen: "Age     Spaceflight     Euthanasia Location     Dissection Condition and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
         comparabilityTier: "translational_mammalian",
         comparabilityLabel: "Mammalian Spaceflight Comparator (Non-Ocular Tissue)"
       },
@@ -12197,7 +12197,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.394Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12227,8 +12227,8 @@ var radarSnapshot_default = {
         title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
         totalScore: 70,
         comparisonReadiness: "systemic spaceflight comparator",
-        commonScientificAxis: "Age     Dissection Condition     Euthanasia Location     Spaceflight and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis",
-        whyChosen: "Age     Dissection Condition     Euthanasia Location     Spaceflight and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
+        commonScientificAxis: "Age     Dissection Condition     Euthanasia Location     Spaceflight and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis",
+        whyChosen: "Age     Dissection Condition     Euthanasia Location     Spaceflight and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
         comparabilityTier: "translational_mammalian",
         comparabilityLabel: "Mammalian Spaceflight Comparator (Non-Ocular Tissue)"
       },
@@ -12269,7 +12269,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.394Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12299,8 +12299,8 @@ var radarSnapshot_default = {
         title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
         totalScore: 70,
         comparisonReadiness: "systemic spaceflight comparator",
-        commonScientificAxis: "Age     Dissection Condition     Euthanasia Location     Spaceflight and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis",
-        whyChosen: "Age     Dissection Condition     Euthanasia Location     Spaceflight and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
+        commonScientificAxis: "Age     Dissection Condition     Euthanasia Location     Spaceflight and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis",
+        whyChosen: "Age     Dissection Condition     Euthanasia Location     Spaceflight and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
         comparabilityTier: "translational_mammalian",
         comparabilityLabel: "Mammalian Spaceflight Comparator (Non-Ocular Tissue)"
       },
@@ -12341,7 +12341,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.394Z",
+        fetched_at: "2026-12-03T17:40:01.467Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12371,8 +12371,8 @@ var radarSnapshot_default = {
         title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
         totalScore: 70,
         comparisonReadiness: "systemic spaceflight comparator",
-        commonScientificAxis: "Dissection Condition     Euthanasia Location     Age     Spaceflight and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis",
-        whyChosen: "Dissection Condition     Euthanasia Location     Age     Spaceflight and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
+        commonScientificAxis: "Dissection Condition     Euthanasia Location     Age     Spaceflight and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis",
+        whyChosen: "Dissection Condition     Euthanasia Location     Age     Spaceflight and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
         comparabilityTier: "translational_mammalian",
         comparabilityLabel: "Mammalian Spaceflight Comparator (Non-Ocular Tissue)"
       },
@@ -12413,7 +12413,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.394Z",
+        fetched_at: "2026-12-03T17:40:01.466Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12443,8 +12443,8 @@ var radarSnapshot_default = {
         title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
         totalScore: 70,
         comparisonReadiness: "systemic spaceflight comparator",
-        commonScientificAxis: "Spaceflight     Euthanasia Location     Dissection Condition     Age and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis",
-        whyChosen: "Spaceflight     Euthanasia Location     Dissection Condition     Age and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
+        commonScientificAxis: "Spaceflight     Euthanasia Location     Dissection Condition     Age and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis",
+        whyChosen: "Spaceflight     Euthanasia Location     Dissection Condition     Age and Spaceflight (35 days, Microgravity vs. Pre-flight Baseline & Controls) Comparative Adaptation Analysis (70/100 - contextually complementary)",
         comparabilityTier: "translational_mammalian",
         comparabilityLabel: "Mammalian Spaceflight Comparator (Non-Ocular Tissue)"
       },
@@ -12485,7 +12485,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:28.394Z",
+        fetched_at: "2026-12-03T17:40:01.467Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12512,21 +12512,21 @@ var radarSnapshot_default = {
         "SANS / Ocular"
       ],
       bestAnchor: {
-        studyId: "OSD-583",
-        title: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
-        totalScore: 81,
-        comparisonReadiness: "direct-comparison ready",
-        commonScientificAxis: "Spaceflight     Age and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis",
-        whyChosen: "Spaceflight     Age and Spaceflight (35 days, Microgravity vs. Ground Control, CC1 & CC2 Cohort Controls) Comparative Adaptation Analysis (81/100 - direct-comparison ready)",
+        studyId: "OSD-255",
+        title: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress-related damage in the murine retina",
+        totalScore: 79,
+        comparisonReadiness: "contextually complementary",
+        commonScientificAxis: "Spaceflight     Age and Spaceflight (35 days, Microgravity vs. Ground Control) Comparative Adaptation Analysis",
+        whyChosen: "Spaceflight     Age and Spaceflight (35 days, Microgravity vs. Ground Control) Comparative Adaptation Analysis (79/100 - contextually complementary)",
         comparabilityTier: "direct_retinal_sans",
         comparabilityLabel: "Direct Retinal / SANS Candidate"
       },
       concepts: [
         {
           kind: "use_now",
-          title: "Compare OSD-920 \xD7 OSD-583 in AWG Mode",
-          detail: "Direct Retinal / SANS Candidate: run 4-tab Evidence Audit, zero-shared-animals guardrail check, and Schema Contract JSON export against anchor OSD-583 (rubric 81/100).",
-          command: "/awg compare OSD-920 OSD-583"
+          title: "Compare OSD-920 \xD7 OSD-255 in AWG Mode",
+          detail: "Direct Retinal / SANS Candidate: run 4-tab Evidence Audit, zero-shared-animals guardrail check, and Schema Contract JSON export against anchor OSD-255 (rubric 79/100).",
+          command: "/awg compare OSD-920 OSD-255"
         },
         {
           kind: "use_now",
@@ -12558,7 +12558,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-02-04",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.588Z",
+        fetched_at: "2026-12-03T17:40:02.059Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12620,7 +12620,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2025-12-22",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12682,12 +12682,53 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2025-12-22",
         file_count: 0,
-        fetched_at: "2026-12-02T13:23:29.432Z",
+        fetched_at: "2026-12-03T17:40:01.885Z",
         source_type: "cached_snapshot"
       }
     }
   ],
   leadSignals: [
+    {
+      id: "ryan-scott-afeasibilitystudyusingtabularfoundationmodelsfor",
+      leadId: "ryan-scott",
+      leadName: "Ryan T. Scott",
+      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
+      leadSubgroup: "ALSDA & OSDR",
+      leadOrcid: "0000-0003-0654-5661",
+      spotlight: true,
+      status: "pre_osdr_signal",
+      sourcePlatform: "NASA NTRS",
+      title: "A Feasibility Study Using Tabular Foundation Models For Health Predictions On NASA/UTMB Bed Rest Data",
+      journal: "NASA NTRS (ABSTRACT)",
+      publishedDate: "2026-12-03",
+      quarterLabel: "2026-Q4",
+      windowBucket: "month",
+      isRecentMonth: true,
+      isPreprint: true,
+      url: "https://ntrs.nasa.gov/citations/20260010025",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "spaceflight",
+        "NASA OSDR / GeneLab / ALSDA",
+        "Bed Rest Analog"
+      ],
+      summarySnippet: "Spaceflight alters most physiological systems, and differences in individual responses make it difficult to identify those who are most at risk. Although there is evidence in tabular health data collected from crews and ground analogs, such studies are too small (n = 25 to 80) to leverage\u2026",
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
+          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "A Feasibility Study Using Tabular Foundation Models For Health Predictions On NASA/UTMB..." (ALSDA & OSDR)?'
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] AI/ML AWG Benchmark & Schema Contract Hook",
+          detail: "Align ChatBot's Copy Schema Contract JSON (animal-disjoint folds & inner-fold scaling) with Ryan T. Scott's latest AI/ML methodology.",
+          extensionTarget: "server/awg.ts (recommendedCvStrategy)"
+        }
+      ]
+    },
     {
       id: "richard-barker-10-5281-zenodo-24379003",
       leadId: "richard-barker",
@@ -12807,47 +12848,6 @@ var radarSnapshot_default = {
           title: "[ROADMAP] Multi-Omics Pre-OSDR Watch Alert Hook",
           detail: "Auto-watch Afshin Beheshti's ORCID / bioRxiv DOI (10.1016/j.metabol.2026.156861) for new OSD-* deposition links in future weekly syncs.",
           extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
-        }
-      ]
-    },
-    {
-      id: "ryan-scott-afeasibilitystudyusingtabularfoundationmodelsfor",
-      leadId: "ryan-scott",
-      leadName: "Ryan T. Scott",
-      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
-      leadSubgroup: "ALSDA & OSDR",
-      leadOrcid: "0000-0003-0654-5661",
-      spotlight: true,
-      status: "pre_osdr_signal",
-      sourcePlatform: "NASA NTRS",
-      title: "A Feasibility Study Using Tabular Foundation Models For Health Predictions On NASA/UTMB Bed Rest Data",
-      journal: "NASA NTRS (ABSTRACT)",
-      publishedDate: "2026-10-30",
-      quarterLabel: "2026-Q4",
-      windowBucket: "month",
-      isRecentMonth: true,
-      isPreprint: true,
-      url: "https://ntrs.nasa.gov/citations/20260008504",
-      externalAccessions: [],
-      linkedOsdIds: [],
-      scopeMatchedBy: [
-        "spaceflight",
-        "NASA OSDR / GeneLab / ALSDA",
-        "Bed Rest Analog"
-      ],
-      summarySnippet: "Spaceflight alters most physiological systems, and differences in individual responses make it difficult to identify those who are most at risk. Although there is evidence in tabular health data collected from crews and ground analogs, such studies are too small (n = 25 to 80) to leverage\u2026",
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Bridge Pre-OSDR Topic to Indexed Studies",
-          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
-          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "A Feasibility Study Using Tabular Foundation Models For Health Predictions On NASA/UTMB..." (ALSDA & OSDR)?'
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] AI/ML AWG Benchmark & Schema Contract Hook",
-          detail: "Align ChatBot's Copy Schema Contract JSON (animal-disjoint folds & inner-fold scaling) with Ryan T. Scott's latest AI/ML methodology.",
-          extensionTarget: "server/awg.ts (recommendedCvStrategy)"
         }
       ]
     },
@@ -14318,57 +14318,6 @@ var radarSnapshot_default = {
       ]
     },
     {
-      id: "lauren-sanders-10-2196-73041",
-      leadId: "lauren-sanders",
-      leadName: "Lauren M. Sanders",
-      leadRole: "AI/ML AWG Chair",
-      leadSubgroup: "AI/ML",
-      leadOrcid: "0000-0001-9393-0861",
-      spotlight: false,
-      status: "live_on_osdr",
-      sourcePlatform: "OpenAlex",
-      title: "Machine Learning Ensemble Investigates Age in the Transcriptomic Response to Spaceflight in Murine Mammary Tissue: Observational Study",
-      journal: "JMIRx Bio",
-      publishedDate: "2026-01-14",
-      quarterLabel: "2026-Q1",
-      windowBucket: "archive",
-      isRecentMonth: false,
-      isPreprint: false,
-      doi: "10.2196/73041",
-      url: "https://doi.org/10.2196/73041",
-      externalAccessions: [],
-      linkedOsdIds: [
-        "OSD-511"
-      ],
-      scopeMatchedBy: [
-        "spaceflight",
-        "microgravity / hypogravity",
-        "astronaut / crewed orbital",
-        "OSDR Accession"
-      ],
-      summarySnippet: "Background Spaceflight presents unique environmental stressors, such as microgravity and radiation, that significantly affect biological systems at the molecular, cellular, and organismal levels. Astronauts face an increased risk of developing cancer due to exposure to ionizing radiation a\u2026",
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Compare Linked Dataset OSD-511 vs OSD-255",
-          detail: "This publication references OSD-511. Launch a grounded AWG comparison and Schema Contract export immediately.",
-          command: "/awg compare OSD-511 OSD-255"
-        },
-        {
-          kind: "use_now",
-          title: "Bridge Pre-OSDR Topic to Indexed Studies",
-          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Lauren M. Sanders's release.",
-          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Machine Learning Ensemble Investigates Age in the Transcriptomic Response to Spacefligh..." (AI/ML)?'
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] AI/ML AWG Benchmark & Schema Contract Hook",
-          detail: "Align ChatBot's Copy Schema Contract JSON (animal-disjoint folds & inner-fold scaling) with Lauren M. Sanders's latest AI/ML methodology.",
-          extensionTarget: "server/awg.ts (recommendedCvStrategy)"
-        }
-      ]
-    },
-    {
       id: "ryan-scott-nanomechanicaleffectsofmicrogravityonmurinetendo",
       leadId: "ryan-scott",
       leadName: "Ryan T. Scott",
@@ -14459,14 +14408,14 @@ var radarSnapshot_default = {
       leadOrcid: "0000-0001-9832-6284",
       spotlight: false,
       status: "pre_osdr_signal",
-      sourcePlatform: "OpenAlex (Preprint)",
+      sourcePlatform: "OpenAlex",
       title: "Bioinformatics Pipeline for Analyzing Space-Flown Mammary Gland",
-      journal: "SSRN Electronic Journal",
+      journal: "CEUR Workshop Proceedings",
       publishedDate: "2026-01-01",
       quarterLabel: "2026-Q1",
       windowBucket: "archive",
       isRecentMonth: false,
-      isPreprint: true,
+      isPreprint: false,
       doi: "10.2139/ssrn.6663438",
       url: "https://doi.org/10.2139/ssrn.6663438",
       externalAccessions: [],
@@ -15527,6 +15476,46 @@ var radarSnapshot_default = {
           title: "Bridge Pre-OSDR Topic to Indexed Studies",
           detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Lauren M. Sanders's release.",
           prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Bridging Earth and Space: A Flexible and Resilient Federated Learning Framework Deploye..." (AI/ML)?'
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] AI/ML AWG Benchmark & Schema Contract Hook",
+          detail: "Align ChatBot's Copy Schema Contract JSON (animal-disjoint folds & inner-fold scaling) with Lauren M. Sanders's latest AI/ML methodology.",
+          extensionTarget: "server/awg.ts (recommendedCvStrategy)"
+        }
+      ]
+    },
+    {
+      id: "lauren-sanders-10-1038-s41598-024-81394-y",
+      leadId: "lauren-sanders",
+      leadName: "Lauren M. Sanders",
+      leadRole: "AI/ML AWG Chair",
+      leadSubgroup: "AI/ML",
+      leadOrcid: "0000-0001-9393-0861",
+      spotlight: false,
+      status: "pre_osdr_signal",
+      sourcePlatform: "OpenAlex",
+      title: "Analyzing the relationship between gene expression and phenotype in space-flown mice using a causal inference machine learning ensemble",
+      journal: "Scientific Reports",
+      publishedDate: "2025-01-18",
+      quarterLabel: "2025-Q1",
+      windowBucket: "archive",
+      isRecentMonth: false,
+      isPreprint: false,
+      doi: "10.1038/s41598-024-81394-y",
+      url: "https://doi.org/10.1038/s41598-024-81394-y",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "spaceflight"
+      ],
+      summarySnippet: "Spaceflight has several detrimental effects on human and rodent health. For example, liver dysfunction is a common phenotype observed in space-flown rodents, and this dysfunction is partially reflected in transcriptomic changes. Studies linking transcriptomics with liver dysfunction rely o\u2026",
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Lauren M. Sanders's release.",
+          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Analyzing the relationship between gene expression and phenotype in space-flown mice us..." (AI/ML)?'
         },
         {
           kind: "roadmap",
@@ -16786,9 +16775,9 @@ var radarSnapshot_default = {
     }
   ],
   scopeAudit: {
-    totalWorksScanned: 343,
+    totalWorksScanned: 344,
     inScopeCount: 99,
-    filteredOutNonSpaceCount: 62,
+    filteredOutNonSpaceCount: 63,
     filterDescription: "Strictly scoped to NASA OSDR, GeneLab AWG, Space Biology, microgravity, space radiation, SOMA, and SANS domains."
   }
 };
