@@ -119,6 +119,32 @@ export async function testOsdrConnection() {
   return handleApiResponse(r, "Test OSDR Connection", url);
 }
 
+export async function fetchOsdrMcpStatus() {
+  const url = buildApiUrl("osdr/mcp/status");
+  const r = await fetch(url);
+  return handleApiResponse(r, "OSDR MCP Status", url);
+}
+
+export async function testOsdrMcpConnection() {
+  const url = buildApiUrl("osdr/mcp/test-connection");
+  const r = await fetch(url, { method: "POST" });
+  return handleApiResponse(r, "Test OSDR KG MCP Connection", url);
+}
+
+export async function fetchOsdrMcpStudy(studyId, forceRefresh = false) {
+  const cleanId = encodeURIComponent(String(studyId || "").trim().toUpperCase());
+  const url = buildApiUrl(`osdr/mcp/study/${cleanId}${forceRefresh ? "?refresh=true" : ""}`);
+  const r = await fetch(url);
+  return handleApiResponse(r, "Fetch OSDR KG MCP Study", url);
+}
+
+export async function fetchOsdrMcpDegs(assayId, topN = 10) {
+  const cleanAssayId = encodeURIComponent(String(assayId || "").trim());
+  const url = buildApiUrl(`osdr/mcp/degs/${cleanAssayId}?top_n=${encodeURIComponent(String(topN))}`);
+  const r = await fetch(url);
+  return handleApiResponse(r, "Fetch OSDR KG MCP DEGs", url);
+}
+
 export async function searchLiveOsdrStudies(query) {
   const url = buildApiUrl(`osdr/search-live?q=${encodeURIComponent(query)}`);
   const r = await fetch(url);

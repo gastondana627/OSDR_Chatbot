@@ -1,10 +1,52 @@
 import React, { useState } from "react";
+import { fetchOsdrMcpStudy, fetchOsdrMcpDegs } from "../../api.js";
 
 export default function EvidenceAuditCard({ evidenceMap, onClose }) {
   const [activeTab, setActiveTab] = useState("metadata"); // "metadata" | "results" | "interpretations" | "scoring"
   const [copiedContract, setCopiedContract] = useState(false);
+  const [mcpStudies, setMcpStudies] = useState({});
+  const [mcpLoading, setMcpLoading] = useState({});
+  const [mcpDegs, setMcpDegs] = useState({});
+  const [degLoading, setDegLoading] = useState({});
 
   if (!evidenceMap) return null;
+
+  const handleInspectLiveKg = async (studyId) => {
+    const key = String(studyId || "").toUpperCase();
+    if (!key) return;
+    setMcpLoading((prev) => ({ ...prev, [key]: true }));
+    try {
+      const res = await fetchOsdrMcpStudy(key);
+      if (res?.study) {
+        setMcpStudies((prev) => ({ ...prev, [key]: res.study }));
+      }
+    } catch (err) {
+      setMcpStudies((prev) => ({
+        ...prev,
+        [key]: { accession: key, found: false, error: err?.message || "MCP lookup failed" },
+      }));
+    } finally {
+      setMcpLoading((prev) => ({ ...prev, [key]: false }));
+    }
+  };
+
+  const handleLoadEmpiricalDegs = async (assayId) => {
+    if (!assayId) return;
+    setDegLoading((prev) => ({ ...prev, [assayId]: true }));
+    try {
+      const res = await fetchOsdrMcpDegs(assayId, 10);
+      if (res?.degs) {
+        setMcpDegs((prev) => ({ ...prev, [assayId]: res.degs }));
+      }
+    } catch (err) {
+      setMcpDegs((prev) => ({
+        ...prev,
+        [assayId]: { assayId, found: false, error: err?.message || "DEG lookup failed" },
+      }));
+    } finally {
+      setDegLoading((prev) => ({ ...prev, [assayId]: false }));
+    }
+  };
 
   const {
     studyMetadata = [],
@@ -204,9 +246,107 @@ export default function EvidenceAuditCard({ evidenceMap, onClose }) {
                   <span className="awg-ev-value">{meta.factor}</span>
                 </div>
               </div>
-              <div className="awg-ev-source-foot">
-                Source: {meta.sourceStatement}
+              <div className="awg-ev-source-foot" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
+                <span>Source: {meta.sourceStatement}</span>
+                <button
+                  type="button"
+                  className="ctrl-btn-small"
+                  onClick={() => handleInspectLiveKg(meta.study_id)}
+                  disabled={Boolean(mcpLoading[meta.study_id])}
+                >
+                  {mcpLoading[meta.study_id] ? "Querying KG MCP..." : "Inspect Live KG Assays (NASA MCP)"}
+                </button>
               </div>
+              {mcpStudies[meta.study_id] && (
+                <div
+                  style={{
+                    marginTop: "10px",
+                    padding: "10px 12px",
+                    borderRadius: "8px",
+                    border: "1px solid rgba(56, 189, 248, 0.25)",
+                    background: "rgba(15, 23, 42, 0.45)",
+                    fontSize: "12px",
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "6px", marginBottom: "6px" }}>
+                    <span className="awg-ev-verified-pill">Live GeneLab KG MCP</span>
+                    <span style={{ color: "var(--text-muted)" }}>
+                      Retrieved UTC: {mcpStudies[meta.study_id].retrievedUtc}
+                    </span>
+                  </div>
+                  {mcpStudies[meta.study_id].error ? (
+                    <div style={{ color: "#f87171" }}>{mcpStudies[meta.study_id].error}</div>
+                  ) : !mcpStudies[meta.study_id].found ? (
+                    <div style={{ color: "var(--text-muted)" }}>
+                      Not indexed in NASA GeneLab Differential Omics KG (study metadata remains sourced from OSDR REST/curated manifest).
+                    </div>
+                  ) : (
+                    <>
+                      <div style={{ marginBottom: "6px" }}>
+                        <strong>{mcpStudies[meta.study_id].projectTitle}</strong> ({mcpStudies[meta.study_id].assays?.length || 0} KG assay(s))
+                      </div>
+                      {(mcpStudies[meta.study_id].assays || []).map((assay) => {
+                        const canLoadDegs = /rna|transcription|deseq2/i.test(
+                          `${assay.technology} ${assay.measurement} ${assay.analysisMethod}`
+                        );
+                        const degData = mcpDegs[assay.assayId];
+                        return (
+                          <div
+                            key={assay.assayId}
+                            style={{
+                              padding: "6px 8px",
+                              marginTop: "6px",
+                              borderRadius: "6px",
+                              background: "rgba(255,255,255,0.03)",
+                              border: "1px solid rgba(255,255,255,0.08)",
+                            }}
+                          >
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "6px" }}>
+                              <div>
+                                <code>{assay.assayId}</code> · {assay.analysisMethod || assay.technology} ({assay.factors1} vs. {assay.factors2}; {assay.material1})
+                              </div>
+                              {canLoadDegs && (
+                                <button
+                                  type="button"
+                                  className="ctrl-btn-small"
+                                  onClick={() => handleLoadEmpiricalDegs(assay.assayId)}
+                                  disabled={Boolean(degLoading[assay.assayId])}
+                                >
+                                  {degLoading[assay.assayId] ? "Loading DEGs..." : "Load Empirical Top DEGs"}
+                                </button>
+                              )}
+                            </div>
+                            {degData && (
+                              <div style={{ marginTop: "8px" }}>
+                                <div style={{ fontSize: "11px", color: "#38bdf8", marginBottom: "4px" }}>
+                                  Empirical NASA GeneLab KG Output · Not LLM-Synthesized
+                                </div>
+                                {degData.error ? (
+                                  <div style={{ color: "#f87171" }}>{degData.error}</div>
+                                ) : (
+                                  <pre
+                                    style={{
+                                      maxHeight: "180px",
+                                      overflow: "auto",
+                                      padding: "8px",
+                                      borderRadius: "6px",
+                                      background: "rgba(2, 6, 23, 0.7)",
+                                      fontSize: "11px",
+                                      whiteSpace: "pre-wrap",
+                                    }}
+                                  >
+                                    {degData.rawMarkdown}
+                                  </pre>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>

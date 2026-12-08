@@ -1,5 +1,11 @@
-import { useState } from "react";
-import { testOsdrConnection, fetchSystemDiagnostics } from "../../api.js";
+import { useState, useEffect } from "react";
+import {
+  testOsdrConnection,
+  fetchSystemDiagnostics,
+  fetchOsdrMcpStatus,
+  testOsdrMcpConnection,
+  fetchOsdrMcpStudy,
+} from "../../api.js";
 
 export default function OsdrDiagnosticsModal({
   diagnostics,
@@ -17,6 +23,78 @@ export default function OsdrDiagnosticsModal({
   const [testing, setTesting] = useState(false);
   const [testOutput, setTestOutput] = useState(null);
   const [refreshingSystem, setRefreshingSystem] = useState(false);
+  const [mcpState, setMcpState] = useState(diagnostics?.mcpKnowledgeGraph || null);
+  const [testingMcp, setTestingMcp] = useState(false);
+  const [mcpTestOutput, setMcpTestOutput] = useState(null);
+  const [kgStudyInput, setKgStudyInput] = useState("OSD-255");
+  const [kgLoading, setKgLoading] = useState(false);
+  const [kgResult, setKgResult] = useState(null);
+  const [kgError, setKgError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    if (diagnostics?.mcpKnowledgeGraph) {
+      setMcpState(diagnostics.mcpKnowledgeGraph);
+    } else {
+      fetchOsdrMcpStatus()
+        .then((res) => {
+          if (!cancelled && res?.mcp) {
+            setMcpState(res.mcp);
+          }
+        })
+        .catch(() => {
+          // keep fallback state when offline
+        });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [diagnostics]);
+
+  const handleRunMcpPing = async () => {
+    setTestingMcp(true);
+    setMcpTestOutput(null);
+    try {
+      const res = await testOsdrMcpConnection();
+      setMcpTestOutput(res.testResult);
+      if (res.mcp) {
+        setMcpState(res.mcp);
+      }
+    } catch (err) {
+      setMcpTestOutput({
+        success: false,
+        latencyMs: 0,
+        error: err?.message || "MCP ping failed",
+      });
+    } finally {
+      setTestingMcp(false);
+    }
+  };
+
+  const handleQuickKgLookup = async (e) => {
+    if (e?.preventDefault) e.preventDefault();
+    const cleanId = String(kgStudyInput || "").trim().toUpperCase();
+    if (!cleanId) return;
+    setKgLoading(true);
+    setKgError("");
+    setKgResult(null);
+    try {
+      const res = await fetchOsdrMcpStudy(cleanId, true);
+      if (res?.mcp) setMcpState(res.mcp);
+      if (res?.study) {
+        setKgResult(res.study);
+        if (res.study.error) {
+          setKgError(res.study.error);
+        }
+      } else {
+        setKgError("No study payload returned from NASA OSDR KG MCP.");
+      }
+    } catch (err) {
+      setKgError(err?.message || "Failed to query NASA OSDR KG MCP");
+    } finally {
+      setKgLoading(false);
+    }
+  };
 
   const handleRunPing = async () => {
     setTesting(true);
@@ -251,6 +329,99 @@ export default function OsdrDiagnosticsModal({
                   Curation: <strong>Space Biology Benchmarks</strong>
                 </div>
               </div>
+
+              {/* 5. Official NASA OSDR Knowledge Graph MCP */}
+              <div className={`osdr-tax-card ${mcpState?.connectionStatus === "connected" ? "active-source" : ""}`}>
+                <div className="tax-badge live">5. osdr_kg_mcp (live)</div>
+                <div className="tax-count">
+                  {mcpState?.toolCount || 0} MCP tools · {mcpState?.totalCalls || 0} calls
+                </div>
+                <p className="tax-desc">
+                  Streamable HTTP connection to official {mcpState?.attribution || "NASA OSDR / GeneLab KG MCP (sbl-sdsc/mcp-genelab)"} across all AWG subgroups.
+                </p>
+                <div className="tax-substatus" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                  <span>
+                    Status: <strong>{mcpState?.connectionStatus === "connected" ? `Connected (${mcpState.serverName || "mcp-genelab"})` : mcpState?.connectionStatus || "untested"}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="ctrl-btn-small"
+                    onClick={handleRunMcpPing}
+                    disabled={testingMcp}
+                  >
+                    {testingMcp ? "Pinging MCP..." : "Test Live MCP"}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {mcpTestOutput && (
+              <div className={`osdr-test-banner ${mcpTestOutput.success ? "success" : "error"}`}>
+                {mcpTestOutput.success ? (
+                  <div>
+                    ✓ <strong>NASA OSDR KG MCP Connected:</strong> {mcpTestOutput.serverName} v{mcpTestOutput.serverVersion} ({mcpTestOutput.toolCount} tools) in {mcpTestOutput.latencyMs}ms.
+                  </div>
+                ) : (
+                  <div>
+                    ✕ <strong>MCP Ping Failed:</strong> {mcpTestOutput.error}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Live GeneLab KG Quick Study Lookup (Any AWG Subgroup) */}
+            <div className="osdr-section-title">Live GeneLab KG Study Lookup (Any AWG Subgroup via Official MCP)</div>
+            <div className="osdr-telemetry-box">
+              <form onSubmit={handleQuickKgLookup} style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+                <input
+                  type="text"
+                  value={kgStudyInput}
+                  onChange={(e) => setKgStudyInput(e.target.value)}
+                  placeholder="Enter any OSD-### (e.g. OSD-255, OSD-120, OSD-244)"
+                  aria-label="OSDR Study Accession for Live MCP Lookup"
+                  style={{
+                    flex: "1 1 220px",
+                    padding: "6px 10px",
+                    borderRadius: "6px",
+                    border: "1px solid var(--border-color)",
+                    background: "rgba(15, 23, 42, 0.65)",
+                    color: "inherit",
+                    fontSize: "13px",
+                  }}
+                />
+                <button type="submit" className="osdr-test-btn" disabled={kgLoading}>
+                  {kgLoading ? "Querying KG MCP..." : "Fetch Live KG Study"}
+                </button>
+              </form>
+
+              {kgError && (
+                <div style={{ marginTop: "8px", fontSize: "12px", color: "#f87171" }}>
+                  {kgError}
+                </div>
+              )}
+
+              {kgResult && (
+                <div style={{ marginTop: "10px", fontSize: "12px", lineHeight: 1.5 }}>
+                  <div>
+                    <strong>{kgResult.accession}</strong>:{" "}
+                    {kgResult.found ? (
+                      <>
+                        {kgResult.projectTitle || "Study resolved"} ({kgResult.organism || "Organism not listed"}; {kgResult.assays?.length || 0} KG assay(s))
+                      </>
+                    ) : (
+                      <span>Not indexed in GeneLab Differential Omics KG (study may be imaging/physiology-only in REST/OSDR).</span>
+                    )}
+                  </div>
+                  {kgResult.found && kgResult.factorGroups?.length > 0 && (
+                    <div style={{ marginTop: "4px", color: "var(--text-muted)" }}>
+                      Factor groups: {kgResult.factorGroups.map((g) => `${g.index}. ${g.label}`).join(" | ")}
+                    </div>
+                  )}
+                  <div style={{ marginTop: "4px", color: "var(--text-muted)" }}>
+                    Attribution: {kgResult.attribution} · Retrieved UTC: {kgResult.retrievedUtc}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Timestamps & Error Tracking */}
@@ -293,6 +464,11 @@ export default function OsdrDiagnosticsModal({
                 <span className="endpoint-method">GET</span>
                 <code className="endpoint-url">https://osdr.nasa.gov/osdr/data/osd/files/&#123;numeric_id&#125;/?page=1&amp;size=20</code>
                 <span className="endpoint-desc">OSDR Study File Count &amp; Listing</span>
+              </div>
+              <div className="endpoint-item">
+                <span className="endpoint-method">POST</span>
+                <code className="endpoint-url">https://visualization.osdr.nasa.gov/kg/mcp</code>
+                <span className="endpoint-desc">NASA GeneLab Knowledge Graph MCP (sbl-sdsc/mcp-genelab)</span>
               </div>
             </div>
           </>

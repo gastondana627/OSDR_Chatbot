@@ -10,6 +10,12 @@ import {
   testOsdrLiveConnection,
   getDiagnostics,
 } from "./rag";
+import {
+  pingOsdrMcp,
+  fetchOsdrMcpStudyInfo,
+  fetchOsdrMcpTopDegs,
+  getOsdrMcpDiagnostics,
+} from "./osdrMcpClient";
 import { generateChatStream } from "./gemini";
 import {
   generateVisualAbstract,
@@ -358,6 +364,7 @@ export function createExpressApp(): express.Express {
         failureStage: null,
         errorCategory: null,
         ...diag,
+        mcpKnowledgeGraph: getOsdrMcpDiagnostics(),
       });
     } catch (err: any) {
       const elapsed = Date.now() - startTs;
@@ -407,6 +414,7 @@ export function createExpressApp(): express.Express {
         errorCategory: result.success ? null : (result.error ? "network_error" : "ping_failed"),
         testResult: result,
         diagnostics: diag,
+        mcpKnowledgeGraph: getOsdrMcpDiagnostics(),
         timestamp: new Date().toISOString(),
       });
     } catch (err: any) {
@@ -462,6 +470,66 @@ export function createExpressApp(): express.Express {
       results,
       count: results.length,
       diagnostics: getDiagnostics(),
+    });
+  });
+
+  // GET /api/osdr/mcp/status - diagnostics for official NASA OSDR / GeneLab Knowledge Graph MCP
+  apiRouter.get("/osdr/mcp/status", (_req, res) => {
+    res.status(200).json({
+      status: "ok",
+      mcp: getOsdrMcpDiagnostics(),
+    });
+  });
+
+  // POST & GET /api/osdr/mcp/test-connection - handshake initialize + tools/list on NASA OSDR KG MCP
+  const handleMcpTestConnection = async (_req: express.Request, res: express.Response) => {
+    const testResult = await pingOsdrMcp();
+    res.status(200).json({
+      status: testResult.success ? "ok" : "degraded",
+      testResult,
+      mcp: getOsdrMcpDiagnostics(),
+      timestamp: new Date().toISOString(),
+    });
+  };
+  apiRouter.post("/osdr/mcp/test-connection", handleMcpTestConnection);
+  apiRouter.get("/osdr/mcp/test-connection", handleMcpTestConnection);
+
+  // GET /api/osdr/mcp/study/:id - fetch live study assays & factor groups from NASA OSDR KG MCP
+  apiRouter.get("/osdr/mcp/study/:id", async (req, res) => {
+    const rawId = String(req.params.id || "").trim();
+    if (!/^OSD[-_]?\d+$/i.test(rawId)) {
+      return res.status(400).json({
+        status: "error",
+        error: "Invalid OSDR study accession. Expected format: OSD-###.",
+      });
+    }
+    const forceRefresh = req.query.refresh === "true";
+    const study = await fetchOsdrMcpStudyInfo(rawId, { forceRefresh });
+    return res.status(200).json({
+      status: study.error ? "degraded" : "ok",
+      study,
+      mcp: getOsdrMcpDiagnostics(),
+    });
+  });
+
+  // GET /api/osdr/mcp/degs/:assayId - fetch empirical DESeq2 top differentially expressed genes via MCP
+  apiRouter.get("/osdr/mcp/degs/:assayId", async (req, res) => {
+    const assayId = String(req.params.assayId || "").trim();
+    if (!/^OSD-\d+-[A-Za-z0-9_-]+$/i.test(assayId)) {
+      return res.status(400).json({
+        status: "error",
+        error: "Invalid assay_id format. Expected OSD-###-<hash> from get_study_info.",
+      });
+    }
+    const topNRaw = Number(req.query.top_n ?? 10);
+    const adjPRaw = Number(req.query.adj_p ?? 0.05);
+    const topN = Number.isFinite(topNRaw) ? topNRaw : 10;
+    const adjPThreshold = Number.isFinite(adjPRaw) ? adjPRaw : 0.05;
+    const degs = await fetchOsdrMcpTopDegs(assayId, { topN, adjPThreshold });
+    return res.status(200).json({
+      status: degs.error ? "degraded" : "ok",
+      degs,
+      mcp: getOsdrMcpDiagnostics(),
     });
   });
 

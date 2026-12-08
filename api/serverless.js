@@ -1202,6 +1202,473 @@ async function buildContextAsync(query, topK = 8) {
   };
 }
 
+// server/osdrMcpClient.ts
+var DEFAULT_OSDR_MCP_ENDPOINT = process.env.OSDR_MCP_URL || "https://visualization.osdr.nasa.gov/kg/mcp";
+var OSDR_MCP_ATTRIBUTION = "NASA OSDR / GeneLab Knowledge Graph MCP (sbl-sdsc/mcp-genelab)";
+var SESSION_TTL_MS = 45 * 60 * 1e3;
+var STUDY_CACHE_TTL_MS = 15 * 60 * 1e3;
+var customFetchForTesting = null;
+var cachedSessionId = null;
+var cachedSessionExpiresAt = 0;
+var studyCache = /* @__PURE__ */ new Map();
+var connectionStatus2 = "untested";
+var serverName = null;
+var serverVersion = null;
+var protocolVersion = null;
+var discoveredTools = [];
+var totalCalls = 0;
+var failedCalls = 0;
+var lastCheckedAt2 = null;
+var lastSuccessfulCallAt = null;
+var lastLatencyMs2 = null;
+var lastError = null;
+var nextRpcId = 1;
+function getRuntimeFetch() {
+  return customFetchForTesting || fetch;
+}
+function normalizeStudyId(rawId) {
+  const match = String(rawId || "").trim().match(/^OSD[-_]?(\d+)$/i);
+  return match ? `OSD-${match[1]}` : null;
+}
+function parseSseOrJsonRpcPayload(rawBody, contentType) {
+  const trimmed = String(rawBody || "").trim();
+  if (!trimmed) {
+    throw new Error("Empty response from NASA OSDR MCP server");
+  }
+  if (contentType.includes("application/json") || trimmed.startsWith("{") || trimmed.startsWith("[")) {
+    return JSON.parse(trimmed);
+  }
+  const dataLines = trimmed.split(/\r?\n/).filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trim()).filter(Boolean);
+  for (let i = dataLines.length - 1; i >= 0; i--) {
+    try {
+      const parsed = JSON.parse(dataLines[i]);
+      if (parsed && (parsed.result !== void 0 || parsed.error !== void 0)) {
+        return parsed;
+      }
+    } catch {
+    }
+  }
+  throw new Error("Unable to parse JSON-RPC message from MCP SSE stream");
+}
+async function callMcpJsonRpc(method, params, timeoutMs = 8e3) {
+  const endpoint = DEFAULT_OSDR_MCP_ENDPOINT;
+  const start = Date.now();
+  const id = nextRpcId++;
+  totalCalls++;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await getRuntimeFetch()(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        "User-Agent": "NASA-OSDR-ChatBot/1.2"
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id,
+        method,
+        params
+      }),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    const latency = Math.max(1, Date.now() - start);
+    lastLatencyMs2 = latency;
+    lastCheckedAt2 = (/* @__PURE__ */ new Date()).toISOString();
+    if (!res.ok) {
+      const errText = await res.text().catch(() => res.statusText);
+      failedCalls++;
+      connectionStatus2 = res.status >= 500 ? "degraded" : "offline";
+      lastError = `HTTP ${res.status}: ${errText || res.statusText}`;
+      throw new Error(lastError);
+    }
+    const contentType = res.headers.get("content-type") || "";
+    const bodyText = await res.text();
+    const rpc = parseSseOrJsonRpcPayload(bodyText, contentType);
+    if (rpc?.error) {
+      failedCalls++;
+      connectionStatus2 = "degraded";
+      lastError = rpc.error.message || `MCP RPC error (${rpc.error.code || "unknown"})`;
+      throw new Error(lastError);
+    }
+    connectionStatus2 = "connected";
+    lastSuccessfulCallAt = (/* @__PURE__ */ new Date()).toISOString();
+    lastError = null;
+    return rpc?.result;
+  } catch (err) {
+    clearTimeout(timer);
+    if (!lastCheckedAt2) {
+      lastCheckedAt2 = (/* @__PURE__ */ new Date()).toISOString();
+    }
+    if (err?.name === "AbortError") {
+      failedCalls++;
+      connectionStatus2 = "offline";
+      lastError = `MCP request timed out after ${timeoutMs}ms`;
+      throw new Error(lastError);
+    }
+    if (!lastError || err?.message !== lastError) {
+      failedCalls++;
+      connectionStatus2 = "offline";
+      lastError = err?.message || "Failed to connect to NASA OSDR MCP";
+    }
+    throw err;
+  }
+}
+function extractTextContent(result) {
+  const blocks = Array.isArray(result?.content) ? result.content : [];
+  return blocks.filter((b) => b && b.type === "text" && typeof b.text === "string").map((b) => b.text).join("\n\n").trim();
+}
+async function ensureMcpSession(forceNew = false) {
+  if (!forceNew && cachedSessionId && Date.now() < cachedSessionExpiresAt) {
+    return cachedSessionId;
+  }
+  const res = await callMcpJsonRpc("tools/call", {
+    name: "create_session",
+    arguments: {}
+  });
+  const text = extractTextContent(res);
+  const match = text.match(/session_id:\s*([A-Za-z0-9_-]+)/i);
+  if (!match?.[1]) {
+    throw new Error("MCP create_session did not return a valid session_id");
+  }
+  cachedSessionId = match[1];
+  cachedSessionExpiresAt = Date.now() + SESSION_TTL_MS;
+  return cachedSessionId;
+}
+function isSessionExpiredMessage(text) {
+  return /\b(?:session|session_id)\b[^\n]*(?:unknown|expired|not found|invalid|missing)/i.test(text);
+}
+async function callMcpToolWithSession(toolName, args, timeoutMs = 1e4) {
+  let sessionId = await ensureMcpSession(false);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await callMcpJsonRpc(
+      "tools/call",
+      {
+        name: toolName,
+        arguments: {
+          ...args,
+          session_id: sessionId
+        }
+      },
+      timeoutMs
+    );
+    const text = extractTextContent(res);
+    const isError = Boolean(res?.isError);
+    if (attempt === 0 && (isError || isSessionExpiredMessage(text)) && isSessionExpiredMessage(text)) {
+      cachedSessionId = null;
+      cachedSessionExpiresAt = 0;
+      sessionId = await ensureMcpSession(true);
+      continue;
+    }
+    return { text, isError };
+  }
+  return { text: "", isError: true };
+}
+function parseCsvRow(line) {
+  const fields = [];
+  let current = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === "," && !inQuotes) {
+      fields.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  fields.push(current.trim());
+  return fields;
+}
+function extractCsvBlock(markdown) {
+  const match = markdown.match(/```csv\s*([\s\S]*?)```/i);
+  return match ? match[1].trim() : "";
+}
+function extractField(markdown, label) {
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`\\*\\*${escaped}:\\*\\*\\s*(.+)`, "i");
+  const m = markdown.match(re);
+  return m ? m[1].trim() : "";
+}
+function parseStudyInfoMarkdown(studyId, markdown) {
+  const normalizedId = normalizeStudyId(studyId) || studyId.toUpperCase();
+  const cleanMd = String(markdown || "").trim();
+  const csvText = extractCsvBlock(cleanMd);
+  const notFound = !cleanMd || /\b(?:no study found|study not found|not found in the knowledge graph|unknown study)\b/i.test(cleanMd);
+  const projectTitle = extractField(cleanMd, "Project Title");
+  const projectType = extractField(cleanMd, "Project Type");
+  const organism = extractField(cleanMd, "Organism");
+  const mission = extractField(cleanMd, "Mission(s)") || extractField(cleanMd, "Mission");
+  const description = extractField(cleanMd, "Description");
+  const assays = [];
+  if (csvText) {
+    const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    if (lines.length >= 2) {
+      const headers = parseCsvRow(lines[0]).map((h) => h.toLowerCase());
+      const idx = (name) => headers.indexOf(name);
+      for (const rowLine of lines.slice(1)) {
+        const cols = parseCsvRow(rowLine);
+        const assayId = (cols[idx("assay_id")] || cols[0] || "").replace(/^`|`$/g, "").trim();
+        if (!assayId) continue;
+        assays.push({
+          assayId,
+          technology: cols[idx("technology")] || cols[1] || "",
+          measurement: cols[idx("measurement")] || cols[2] || "",
+          analysisMethod: cols[idx("analysis_method")] || cols[3] || "",
+          factors1: cols[idx("factors_1")] || cols[4] || "",
+          factors2: cols[idx("factors_2")] || cols[5] || "",
+          material1: cols[idx("material_1")] || cols[6] || "",
+          material2: cols[idx("material_2")] || cols[7] || ""
+        });
+      }
+    }
+  }
+  if (assays.length === 0 && cleanMd.includes("| Assay ID |")) {
+    const tableLines = cleanMd.split(/\r?\n/).filter((l) => l.trim().startsWith("|") && !l.includes("---"));
+    for (const row of tableLines) {
+      const cells = row.split("|").slice(1, -1).map((c) => c.replace(/^`|`$/g, "").trim());
+      if (cells.length >= 8 && cells[0].toUpperCase().startsWith("OSD-")) {
+        assays.push({
+          assayId: cells[0],
+          technology: cells[1],
+          measurement: cells[2],
+          analysisMethod: cells[3],
+          factors1: cells[4],
+          factors2: cells[5],
+          material1: cells[6],
+          material2: cells[7]
+        });
+      }
+    }
+  }
+  const found = !notFound && Boolean(projectTitle || organism || description || assays.length > 0);
+  return {
+    accession: normalizedId,
+    found,
+    projectTitle,
+    projectType,
+    organism,
+    mission,
+    description,
+    assays,
+    rawMarkdown: cleanMd,
+    csvText
+  };
+}
+function parseSelectAssaysMarkdown(markdown) {
+  const groups = [];
+  const lines = String(markdown || "").split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("|")) continue;
+    const cells = trimmed.split("|").slice(1, -1).map((c) => c.trim());
+    if (cells.length >= 2 && /^\d+$/.test(cells[0])) {
+      groups.push({
+        index: parseInt(cells[0], 10),
+        label: cells[1]
+      });
+    }
+  }
+  return groups;
+}
+async function pingOsdrMcp() {
+  const start = Date.now();
+  try {
+    const initRes = await callMcpJsonRpc("initialize", {
+      protocolVersion: "2025-03-26",
+      capabilities: {},
+      clientInfo: {
+        name: "osdr-chatbot",
+        version: "1.2.0"
+      }
+    });
+    serverName = initRes?.serverInfo?.name || "mcp-genelab";
+    serverVersion = initRes?.serverInfo?.version || "unknown";
+    protocolVersion = initRes?.protocolVersion || "2025-03-26";
+    const listRes = await callMcpJsonRpc("tools/list", {});
+    const tools = Array.isArray(listRes?.tools) ? listRes.tools.map((t) => String(t?.name || "")).filter(Boolean) : [];
+    discoveredTools = tools;
+    const latencyMs = Math.max(1, Date.now() - start);
+    lastLatencyMs2 = latencyMs;
+    return {
+      success: true,
+      latencyMs,
+      serverName,
+      serverVersion,
+      toolCount: tools.length,
+      tools
+    };
+  } catch (err) {
+    const latencyMs = Math.max(1, Date.now() - start);
+    lastLatencyMs2 = latencyMs;
+    return {
+      success: false,
+      latencyMs,
+      serverName,
+      serverVersion,
+      toolCount: discoveredTools.length,
+      tools: discoveredTools,
+      error: err?.message || "Failed to connect to NASA OSDR KG MCP"
+    };
+  }
+}
+async function fetchOsdrMcpStudyInfo(studyId, options = {}) {
+  const normId = normalizeStudyId(studyId);
+  const retrievedUtc = (/* @__PURE__ */ new Date()).toISOString();
+  if (!normId) {
+    return {
+      accession: String(studyId || "").trim().toUpperCase(),
+      found: false,
+      projectTitle: "",
+      projectType: "",
+      organism: "",
+      mission: "",
+      description: "",
+      assays: [],
+      factorGroups: [],
+      rawMarkdown: "",
+      csvText: "",
+      retrievedUtc,
+      sourceEndpoint: DEFAULT_OSDR_MCP_ENDPOINT,
+      attribution: OSDR_MCP_ATTRIBUTION,
+      error: "Invalid OSDR accession format. Expected OSD-###."
+    };
+  }
+  if (!options.forceRefresh) {
+    const cached = studyCache.get(normId);
+    if (cached && Date.now() < cached.expiresAt) {
+      return cached.value;
+    }
+  }
+  try {
+    const infoCall = await callMcpToolWithSession("get_study_info", { study_id: normId });
+    const parsed = parseStudyInfoMarkdown(normId, infoCall.text);
+    let factorGroups = [];
+    if (parsed.found) {
+      try {
+        const selectCall = await callMcpToolWithSession("select_assays", { study_id: normId });
+        if (!selectCall.isError) {
+          factorGroups = parseSelectAssaysMarkdown(selectCall.text);
+        }
+      } catch {
+      }
+    }
+    const result = {
+      ...parsed,
+      factorGroups,
+      retrievedUtc,
+      sourceEndpoint: DEFAULT_OSDR_MCP_ENDPOINT,
+      attribution: OSDR_MCP_ATTRIBUTION
+    };
+    if (result.found) {
+      studyCache.set(normId, { value: result, expiresAt: Date.now() + STUDY_CACHE_TTL_MS });
+    }
+    return result;
+  } catch (err) {
+    return {
+      accession: normId,
+      found: false,
+      projectTitle: "",
+      projectType: "",
+      organism: "",
+      mission: "",
+      description: "",
+      assays: [],
+      factorGroups: [],
+      rawMarkdown: "",
+      csvText: "",
+      retrievedUtc,
+      sourceEndpoint: DEFAULT_OSDR_MCP_ENDPOINT,
+      attribution: OSDR_MCP_ATTRIBUTION,
+      error: err?.message || `Unable to reach NASA OSDR KG MCP for ${normId}`
+    };
+  }
+}
+async function fetchOsdrMcpTopDegs(assayId, options = {}) {
+  const cleanAssayId = String(assayId || "").trim();
+  const topN = Math.min(50, Math.max(1, Math.round(options.topN ?? 10)));
+  const adjPThreshold = typeof options.adjPThreshold === "number" && Number.isFinite(options.adjPThreshold) ? options.adjPThreshold : 0.05;
+  const retrievedUtc = (/* @__PURE__ */ new Date()).toISOString();
+  if (!/^OSD-\d+-[A-Za-z0-9_-]+$/i.test(cleanAssayId)) {
+    return {
+      assayId: cleanAssayId,
+      found: false,
+      topN,
+      adjPThreshold,
+      rawMarkdown: "",
+      csvText: "",
+      retrievedUtc,
+      sourceEndpoint: DEFAULT_OSDR_MCP_ENDPOINT,
+      attribution: OSDR_MCP_ATTRIBUTION,
+      error: "Invalid assay_id format. Expected OSD-###-<hash> from get_study_info."
+    };
+  }
+  try {
+    const degCall = await callMcpToolWithSession("find_differentially_expressed_genes", {
+      assay_id: cleanAssayId,
+      top_n: topN,
+      adj_p_threshold: adjPThreshold
+    });
+    const rawMarkdown = degCall.text;
+    const csvText = extractCsvBlock(rawMarkdown);
+    const found = !degCall.isError && rawMarkdown.length > 0;
+    return {
+      assayId: cleanAssayId,
+      found,
+      topN,
+      adjPThreshold,
+      rawMarkdown,
+      csvText,
+      retrievedUtc,
+      sourceEndpoint: DEFAULT_OSDR_MCP_ENDPOINT,
+      attribution: OSDR_MCP_ATTRIBUTION,
+      ...degCall.isError ? { error: rawMarkdown || "MCP tool returned an error" } : {}
+    };
+  } catch (err) {
+    return {
+      assayId: cleanAssayId,
+      found: false,
+      topN,
+      adjPThreshold,
+      rawMarkdown: "",
+      csvText: "",
+      retrievedUtc,
+      sourceEndpoint: DEFAULT_OSDR_MCP_ENDPOINT,
+      attribution: OSDR_MCP_ATTRIBUTION,
+      error: err?.message || `Unable to fetch DEGs for assay ${cleanAssayId}`
+    };
+  }
+}
+function getOsdrMcpDiagnostics() {
+  return {
+    enabled: true,
+    endpoint: DEFAULT_OSDR_MCP_ENDPOINT,
+    attribution: OSDR_MCP_ATTRIBUTION,
+    connectionStatus: connectionStatus2,
+    serverName,
+    serverVersion,
+    protocolVersion,
+    toolCount: discoveredTools.length,
+    tools: discoveredTools,
+    totalCalls,
+    failedCalls,
+    cachedStudies: Array.from(studyCache.keys()),
+    lastCheckedAt: lastCheckedAt2,
+    lastSuccessfulCallAt,
+    lastLatencyMs: lastLatencyMs2,
+    lastError
+  };
+}
+
 // server/awg.ts
 init_osdrClient();
 init_accessionValidator();
@@ -7539,7 +8006,7 @@ async function renderSingleArtifact(pItem, index, sA, sB, ai, options) {
   } else {
     const preferredCap = getPreferredImageModel();
     const modelCandidates = [preferredCap.apiModelName, ...preferredCap.fallbackIds];
-    let lastError = null;
+    let lastError2 = null;
     const mediaMock = shouldMockMediaCall("image");
     if (mediaMock.mock) {
       imageUrl = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20675%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%230f172a%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%2338bdf8%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EMock%20Provider%20Image%20(Automated%20Test%20Mode)%3C%2Ftext%3E%3C%2Fsvg%3E";
@@ -7572,7 +8039,7 @@ async function renderSingleArtifact(pItem, index, sA, sB, ai, options) {
             break;
           }
         } catch (genImgErr) {
-          lastError = genImgErr;
+          lastError2 = genImgErr;
           try {
             const response = await ai.models.generateContent({
               model: candModel,
@@ -7594,7 +8061,7 @@ async function renderSingleArtifact(pItem, index, sA, sB, ai, options) {
             }
             if (imageUrl) break;
           } catch (genContentErr) {
-            lastError = genContentErr;
+            lastError2 = genContentErr;
           }
         }
       }
@@ -7604,7 +8071,7 @@ async function renderSingleArtifact(pItem, index, sA, sB, ai, options) {
       provider = "NASA OSDR Local Vector Engine";
       providerModel = "local-vector-svg-v1";
       generationStatus = "fallback";
-      const errMsg = lastError?.message || "Model returned no image output";
+      const errMsg = lastError2?.message || "Model returned no image output";
       generationError = errMsg;
       if (errMsg.includes("429") || errMsg.includes("quota") || errMsg.includes("RESOURCE_EXHAUSTED")) {
         fallbackReason = "quota_rate_limit";
@@ -21805,7 +22272,8 @@ function createExpressApp() {
         osdrPingAttempted: false,
         failureStage: null,
         errorCategory: null,
-        ...diag
+        ...diag,
+        mcpKnowledgeGraph: getOsdrMcpDiagnostics()
       });
     } catch (err) {
       const elapsed = Date.now() - startTs;
@@ -21852,6 +22320,7 @@ function createExpressApp() {
         errorCategory: result.success ? null : result.error ? "network_error" : "ping_failed",
         testResult: result,
         diagnostics: diag,
+        mcpKnowledgeGraph: getOsdrMcpDiagnostics(),
         timestamp: (/* @__PURE__ */ new Date()).toISOString()
       });
     } catch (err) {
@@ -21903,6 +22372,58 @@ function createExpressApp() {
       results,
       count: results.length,
       diagnostics: getDiagnostics()
+    });
+  });
+  apiRouter.get("/osdr/mcp/status", (_req, res) => {
+    res.status(200).json({
+      status: "ok",
+      mcp: getOsdrMcpDiagnostics()
+    });
+  });
+  const handleMcpTestConnection = async (_req, res) => {
+    const testResult = await pingOsdrMcp();
+    res.status(200).json({
+      status: testResult.success ? "ok" : "degraded",
+      testResult,
+      mcp: getOsdrMcpDiagnostics(),
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    });
+  };
+  apiRouter.post("/osdr/mcp/test-connection", handleMcpTestConnection);
+  apiRouter.get("/osdr/mcp/test-connection", handleMcpTestConnection);
+  apiRouter.get("/osdr/mcp/study/:id", async (req, res) => {
+    const rawId = String(req.params.id || "").trim();
+    if (!/^OSD[-_]?\d+$/i.test(rawId)) {
+      return res.status(400).json({
+        status: "error",
+        error: "Invalid OSDR study accession. Expected format: OSD-###."
+      });
+    }
+    const forceRefresh = req.query.refresh === "true";
+    const study = await fetchOsdrMcpStudyInfo(rawId, { forceRefresh });
+    return res.status(200).json({
+      status: study.error ? "degraded" : "ok",
+      study,
+      mcp: getOsdrMcpDiagnostics()
+    });
+  });
+  apiRouter.get("/osdr/mcp/degs/:assayId", async (req, res) => {
+    const assayId = String(req.params.assayId || "").trim();
+    if (!/^OSD-\d+-[A-Za-z0-9_-]+$/i.test(assayId)) {
+      return res.status(400).json({
+        status: "error",
+        error: "Invalid assay_id format. Expected OSD-###-<hash> from get_study_info."
+      });
+    }
+    const topNRaw = Number(req.query.top_n ?? 10);
+    const adjPRaw = Number(req.query.adj_p ?? 0.05);
+    const topN = Number.isFinite(topNRaw) ? topNRaw : 10;
+    const adjPThreshold = Number.isFinite(adjPRaw) ? adjPRaw : 0.05;
+    const degs = await fetchOsdrMcpTopDegs(assayId, { topN, adjPThreshold });
+    return res.status(200).json({
+      status: degs.error ? "degraded" : "ok",
+      degs,
+      mcp: getOsdrMcpDiagnostics()
     });
   });
   const handleMediaSet = async (req, res) => {
