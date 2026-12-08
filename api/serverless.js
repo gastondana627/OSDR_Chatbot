@@ -10055,7 +10055,7 @@ init_osdrClient();
 // server/radarSnapshot.json
 var radarSnapshot_default = {
   schemaVersion: "1.2.0",
-  generatedAt: "2026-12-07T21:11:22.605Z",
+  generatedAt: "2026-12-08T09:00:42.319Z",
   currentMonthLabel: "Last 30 Days",
   currentQuarterLabel: "2026-Q4",
   previousQuarterLabel: "2026-Q3",
@@ -10092,7 +10092,7 @@ var radarSnapshot_default = {
       inScopeCount: 15,
       preOsdrCount: 14,
       liveOsdrCount: 1,
-      filteredOutNonSpaceCount: 7
+      filteredOutNonSpaceCount: 6
     },
     {
       id: "lauren-sanders",
@@ -10133,7 +10133,7 @@ var radarSnapshot_default = {
       inScopeCount: 12,
       preOsdrCount: 12,
       liveOsdrCount: 0,
-      filteredOutNonSpaceCount: 10
+      filteredOutNonSpaceCount: 7
     },
     {
       id: "amber-paul",
@@ -10238,7 +10238,7 @@ var radarSnapshot_default = {
       inScopeCount: 12,
       preOsdrCount: 9,
       liveOsdrCount: 3,
-      filteredOutNonSpaceCount: 3
+      filteredOutNonSpaceCount: 2
     },
     {
       id: "begum-mathyk",
@@ -10263,6 +10263,78 @@ var radarSnapshot_default = {
     }
   ],
   osdrReleases: [
+    {
+      studyId: "OSD-1042",
+      title: "Divergent DNA Damage and Morphological Responses of Immune Cells to High-LET Radiation (Peripheral Blood Mononuclear Cells, Microscopy)",
+      organism: "Homo sapiens",
+      materialType: "peripheral blood mononuclear cell",
+      assayMeasurement: "Molecular Cellular Imaging",
+      assayPlatform: "Zeiss Cell Discoverer 7",
+      studyFactor: "Ionizing Radiation     Absorbed Radiation Dose     Group ID     Time Post-Irradiation",
+      mission: "Ground Study",
+      sourceSystem: "alsda",
+      releaseDate: "2026-12-07",
+      quarterLabel: "2026-Q4",
+      windowBucket: "month",
+      isRecentMonth: true,
+      subgroup: "Human",
+      sansRelevant: false,
+      osdrUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-1042",
+      scopeVerified: true,
+      scopeMatchedBy: [
+        "NASA OSDR (alsda)"
+      ],
+      bestAnchor: {
+        studyId: "OSD-255",
+        title: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress-related damage in the murine retina",
+        totalScore: 56,
+        comparisonReadiness: "systemic spaceflight comparator",
+        commonScientificAxis: "Ionizing Radiation     Absorbed Radiation Dose     Group ID     Time Post-Irradiation and Spaceflight (35 days, Microgravity vs. Ground Control) Comparative Adaptation Analysis",
+        whyChosen: "Ionizing Radiation     Absorbed Radiation Dose     Group ID     Time Post-Irradiation and Spaceflight (35 days, Microgravity vs. Ground Control) Comparative Adaptation Analysis (56/100 - hypothesis-generating only)",
+        comparabilityTier: "translational_mammalian",
+        comparabilityLabel: "Mammalian Spaceflight Comparator (Non-Ocular Tissue)"
+      },
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Cross-Tissue Contrast: OSD-1042 \xD7 OSD-255",
+          detail: "Mammalian Spaceflight Comparator (Non-Ocular Tissue): run 4-tab Evidence Audit, zero-shared-animals guardrail check, and Schema Contract JSON export against anchor OSD-255 (rubric 56/100).",
+          command: "/awg compare OSD-1042 OSD-255"
+        },
+        {
+          kind: "use_now",
+          title: "Inspect Metadata & Experimental Factors for OSD-1042",
+          detail: "Ask the RAG assistant to summarize organism, tissue scope, assay platform, and sample constraints grounded strictly in OSD-1042.",
+          prompt: "Summarize the verified metadata, organism, tissues, assays, and experimental design for OSD-1042, and note whether it relates to retinal or SANS spaceflight mechanisms."
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] Add ALSDA Physiological Telemetry Adapter",
+          detail: "Map ALSDA behavioral/physiological assay columns from OSD-1042 into typed ingestion contracts beyond bulk RNA-seq.",
+          extensionTarget: "server/osdrClient.ts + server/awg.ts"
+        }
+      ],
+      studyRecord: {
+        study_id: "OSD-1042",
+        title: "Divergent DNA Damage and Morphological Responses of Immune Cells to High-LET Radiation (Peripheral Blood Mononuclear Cells, Microscopy)",
+        description: "Space radiation poses a major health risk to astronauts, potentially compromising immune function through complex molecular and cellular shifts. We compared DNA damage responses in Peripheral Blood Mononuclear Cells (PBMCs) from 192 healthy donors exposed ex vivo to 600 MeV/n Fe ions or gamma radiation. We observed distinct lineage-specific responses: T cells (CD4+ and CD8+) exhibited efficient DNA damage resolution, but underwent significant nuclear enlargement, a morphological hallmark of stress-induced cell-cycle arrest and potential senescence. In contrast, B cells (CD19+) and myeloid cells (CD11b+) employed a different stress-response strategy, characterized by elevated baseline DNA damage and persistent lesions without nuclear enlargement. These findings suggest space radiation triggers divergent cellular fates: T cells transition toward exhaustion through senescence, whereas innate immune cells and B cells bear persistent unrepaired damage. This lineage-specific vulnerability provides a mechanistic framework for understanding spaceflight-associated immune dysfunction and highlights radiation quality as a critical driver of immune cell fate. This study derives data from the immunofluorescence and immunostaining assays using human-derived Peripheral Blood Mononuclear Cells.",
+        organism: "Homo sapiens",
+        material_type: "peripheral blood mononuclear cell",
+        assay_measurement: "Molecular Cellular Imaging",
+        assay_platform: "Zeiss Cell Discoverer 7",
+        assay_technology: "Fluorescence Microscopy",
+        study_factor: "Ionizing Radiation     Absorbed Radiation Dose     Group ID     Time Post-Irradiation",
+        mission: "",
+        flight_program: "Ground Study",
+        publication_title: "",
+        publication_authors: "Sylvain Costes",
+        managing_center: "Ames Research Center (ARC)",
+        release_date: "2026-12-07",
+        file_count: 0,
+        fetched_at: "2026-12-08T09:00:43.935Z",
+        source_type: "cached_snapshot"
+      }
+    },
     {
       studyId: "OSD-948",
       title: "Suborbital spaceflight reveals rapid changes in gene expression accompanying the transition to and from space",
@@ -10321,7 +10393,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-11-25",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.447Z",
+        fetched_at: "2026-12-08T09:00:43.149Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10393,7 +10465,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-11-18",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.447Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10465,7 +10537,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-11-04",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.199Z",
+        fetched_at: "2026-12-08T09:00:43.935Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10537,7 +10609,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-11-04",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.447Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10599,7 +10671,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-10-28",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.447Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10661,7 +10733,7 @@ var radarSnapshot_default = {
         managing_center: "Marshall Space Flight Center (MSFC)",
         release_date: "2026-10-21",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.447Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10723,7 +10795,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-10-21",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.447Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10785,7 +10857,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-09-28",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.199Z",
+        fetched_at: "2026-12-08T09:00:43.935Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10857,7 +10929,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-09-21",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.447Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10919,7 +10991,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-09-17",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10981,7 +11053,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-08-14",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11054,7 +11126,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.199Z",
+        fetched_at: "2026-12-08T09:00:43.935Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11127,7 +11199,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.199Z",
+        fetched_at: "2026-12-08T09:00:43.935Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11200,7 +11272,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.200Z",
+        fetched_at: "2026-12-08T09:00:43.935Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11272,7 +11344,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-06-16",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.200Z",
+        fetched_at: "2026-12-08T09:00:43.935Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11334,7 +11406,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-06-09",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11406,7 +11478,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-27",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.200Z",
+        fetched_at: "2026-12-08T09:00:43.935Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11468,7 +11540,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-05-21",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11530,7 +11602,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-05-20",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.200Z",
+        fetched_at: "2026-12-08T09:00:43.935Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11602,7 +11674,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-19",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.200Z",
+        fetched_at: "2026-12-08T09:00:43.935Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11674,7 +11746,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-15",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11736,7 +11808,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-05-11",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11808,7 +11880,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-08",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.200Z",
+        fetched_at: "2026-12-08T09:00:43.935Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11880,7 +11952,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-04-29",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.200Z",
+        fetched_at: "2026-12-08T09:00:43.935Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11942,7 +12014,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-04-28",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12014,7 +12086,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-03-03",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12086,7 +12158,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-03-03",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12158,7 +12230,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-02-26",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.200Z",
+        fetched_at: "2026-12-08T09:00:43.935Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12230,7 +12302,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12302,7 +12374,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12374,7 +12446,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12446,7 +12518,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12518,7 +12590,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:23.448Z",
+        fetched_at: "2026-12-08T09:00:43.150Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12591,7 +12663,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-02-04",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.316Z",
+        fetched_at: "2026-12-08T09:00:44.065Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12653,69 +12725,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2025-12-22",
         file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.200Z",
-        source_type: "cached_snapshot"
-      }
-    },
-    {
-      studyId: "OSD-745",
-      title: "Microbiological and Nutritional Analysis of Lettuce Crops Grown on the International Space Station (Anthocyanin Content, Phenolic Content, Elemental Analysis, ORAC)",
-      organism: "Lactuca sativa",
-      materialType: "Biological Specimen",
-      assayMeasurement: "Image Analysis     Spectrochemical Analysis     Chemical Methods     Chemical Methods     Chemical Methods",
-      assayPlatform: "NIKON_D4S     icap_7000_series     biotek_synergy_hybrid     biotek_synergy_hybrid     Beckman_DU_700",
-      studyFactor: "Spaceflight     Payload",
-      mission: "SpaceX-3  SpaceX-8",
-      sourceSystem: "alsda",
-      releaseDate: "2025-12-22",
-      quarterLabel: "2025-Q4",
-      windowBucket: "archive",
-      isRecentMonth: false,
-      subgroup: "Plant",
-      sansRelevant: false,
-      osdrUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-745",
-      scopeVerified: true,
-      scopeMatchedBy: [
-        "NASA OSDR (alsda)"
-      ],
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Inspect Non-Mammalian / Plant Release (OSD-745)",
-          detail: "Review assay architecture and factor schema directly (non-mammalian studies are intentionally excluded from retinal SANS compatibility scoring).",
-          command: "/awg analyze OSD-745"
-        },
-        {
-          kind: "use_now",
-          title: "Inspect Metadata & Experimental Factors for OSD-745",
-          detail: "Ask the RAG assistant to summarize organism, tissue scope, assay platform, and sample constraints grounded strictly in OSD-745.",
-          prompt: "Summarize the verified metadata, organism, tissues, assays, and experimental design for OSD-745, and note whether it relates to retinal or SANS spaceflight mechanisms."
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] Add ALSDA Physiological Telemetry Adapter",
-          detail: "Map ALSDA behavioral/physiological assay columns from OSD-745 into typed ingestion contracts beyond bulk RNA-seq.",
-          extensionTarget: "server/osdrClient.ts + server/awg.ts"
-        }
-      ],
-      studyRecord: {
-        study_id: "OSD-745",
-        title: "Microbiological and Nutritional Analysis of Lettuce Crops Grown on the International Space Station (Anthocyanin Content, Phenolic Content, Elemental Analysis, ORAC)",
-        description: "The ability to grow safe, fresh food to supplement packaged foods of astronauts in space has been an important goal for NASA. Food crops grown in space experience different environmental conditions than plants grown on Earth (e.g., reduced gravity, elevated radiation levels). To study the effects of space conditions, red romaine lettuce, Lactuca sativa cv \u2018Outredgeous,\u2019 plants were grown in Veggie plant growth chambers on the International Space Station (ISS) and compared with ground-grown plants. Multiple plantings were grown on ISS and harvested using either a single, final harvest, or sequential harvests in which several mature leaves were removed from the plants at weekly intervals. Ground controls were grown simultaneously with a 24\u201372 h delay using ISS environmental data. Food safety of the plants was determined by heterotrophic plate counts for bacteria and fungi, as well as isolate identification using samples taken from the leaves and roots. Molecular characterization was conducted using Next Generation Sequencing (NGS) to provide taxonomic composition and phylogenetic structure of the community. Leaves were also analyzed for elemental composition, as well as levels of phenolics, anthocyanins, and Oxygen Radical Absorbance Capacity (ORAC). Comparison of flight and ground tissues showed some differences in total counts for bacteria and yeast/molds (2.14 \u2013 4.86 log10 CFU/g), while screening for select human pathogens yielded negative results. Bacterial and fungal isolate identification and community characterization indicated variation in the diversity of genera between leaf and root tissue with diversity being higher in root tissue, and included differences in the dominant genera. The only difference between ground and flight experiments was seen in the third experiment, VEG-03A, with significant differences in the genera from leaf tissue. Flight and ground tissue showed differences in Fe, K, Na, P, S, and Zn content and total phenolic levels, but no differences in anthocyanin and ORAC levels. This study indicated that leafy vegetable crops can produce safe, edible, fresh food to supplement to the astronauts\u2019 diet, and provide baseline data for continual operation of the Veggie plant growth units on ISS. This study derives results from the Anthocyanin Content, Phenolic Content, Elemental Analysis, and ORAC assays using leaf samples.",
-        organism: "Lactuca sativa",
-        material_type: "Biological Specimen",
-        assay_measurement: "Image Analysis     Spectrochemical Analysis     Chemical Methods     Chemical Methods     Chemical Methods",
-        assay_platform: "NIKON_D4S     icap_7000_series     biotek_synergy_hybrid     biotek_synergy_hybrid     Beckman_DU_700",
-        assay_technology: "Photography     Inductively Coupled Plasma Optical Emission Spectroscopy     Oxygen Radical Absorbance Capacity     Phenolic Compound Content     Anthocyanin Content",
-        study_factor: "Spaceflight     Payload",
-        mission: "SpaceX-3  SpaceX-8",
-        flight_program: "International Space Station (ISS)",
-        publication_title: "Microbiological and Nutritional Analysis of Lettuce Crops Grown on the International Space Station",
-        publication_authors: "Khodadad Christina L. M.  Hummerick Mary E.  Spencer LaShelle E.  Dixit Anirudha R.  Richards Jeffrey T.  Romeyn Matthew W.  Smith Trent M.  Wheeler Raymond M.  Massa Gioia D.",
-        managing_center: "Kennedy Space Center (KSC)",
-        release_date: "2025-12-22",
-        file_count: 0,
-        fetched_at: "2026-12-07T21:11:24.200Z",
+        fetched_at: "2026-12-08T09:00:43.935Z",
         source_type: "cached_snapshot"
       }
     }
@@ -16808,9 +16818,9 @@ var radarSnapshot_default = {
     }
   ],
   scopeAudit: {
-    totalWorksScanned: 344,
+    totalWorksScanned: 311,
     inScopeCount: 99,
-    filteredOutNonSpaceCount: 62,
+    filteredOutNonSpaceCount: 57,
     filterDescription: "Strictly scoped to NASA OSDR, GeneLab AWG, Space Biology, microgravity, space radiation, SOMA, and SANS domains."
   }
 };
