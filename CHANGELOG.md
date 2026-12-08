@@ -2,6 +2,16 @@
 
 All notable releases of **NASA OSDR ChatBot & AWG Evidence Engine** are documented here.
 
+## [1.1.1] - 2026-12-07
+
+### Follow-Up OSDR Record Alignment & Co-Author Update (Hitaeshi Sehgal `@lilmisscupcake`)
+- **`OSD-680` Sample Count, OSDR Versions & Release Dates (`server/studyManifests.ts`, `server/studiesData.ts`):** Updated `OSD-680` `sampleCount` from `48` to `68` and aligned release date to `2024-12-16` (`OSDR v3`). Populated exact current OSDR record versions across RR-9 cohorts (`OSD-255` `v6`, `OSD-557` `v3`, `OSD-583` `v2`, `OSD-680` `v3`) and aligned all four RR-9 mission end dates (`OSD-255`, `OSD-557`, `OSD-568`, `OSD-583`) to `09/16/2017`.
+- **RNA-seq Expression Directionality Guardrail (`server/studyManifests.ts`, `server/studiesData.ts`, `server/awg.ts`, `server/rag.ts`, `server/gemini.ts`):** Updated `OSD-255` (`GSE131954`) and prompt rules so preset and typed comparisons report differential expression enrichment for visual perception, phototransduction, and retina/photoreceptor phenotype categories without inventing an unrecorded net up-regulation or down-regulation direction.
+- **Comparability Readiness & Comparator Strictness (`server/awg.ts`):** Cross-modal comparisons and comparator-mismatched pairs such as `OSD-255 × OSD-583` (right-retina RNA-seq vs. left-eye tonometry; flight vs. ground control vs. postflight vs. preflight IOP) withhold `2` control-comparability points and label readiness `contextually complementary` rather than `direct-comparison ready`, noting that causality cannot be inferred.
+- **Non-Contradictory Heuristic Labels & Evidence Bundle Snapshot Clarity (`server/awg.ts`, `server/evidenceBundle.ts`, `src/components/audit/EvidenceAuditCard.jsx`):** Replaced `"verified · App Heuristic"` wording with `Curated Snapshot · App Heuristic` (`Curated Snapshot Match (App Heuristic, not an OSDR record field)`), and separated `exported_utc` from `metadata_source_mode` (`curated_snapshot` when 0 live fetches occur) and `curated_snapshot_utc` so JSON/Markdown Evidence Bundles no longer display conflicting timestamps.
+- **Explicit Illustrative Media Gallery Disclaimers (`src/components/awg/AwgMediaGallery.jsx`, `server/mediaGen.ts`):** Added `Illustrative Only · Not OSDR Data` header pill and footer disclaimer, updated generation directives to avoid synthetic volcano plots, IOP time series, correlation heatmaps, or metabolic pathway charts, and corrected `OSD-583` captions to reference study-specific baseline comparators instead of ground control.
+- **JOSS Authorship & Metadata Sync (`paper/paper.md`, `CITATION.cff`, `package.json`):** Added **Hitaeshi Sehgal** (Birla Institute of Technology and Science, ORCID `0009-0004-7697-4677`) as Co-Author #3 and bumped `CITATION.cff` / `package.json` to `1.1.1`.
+
 ## [1.1.0] - 2026-12-02
 
 ### Manifest & Citation Grounding (AWG Validation Audit by Hitaeshi `@lilmisscupcake`)

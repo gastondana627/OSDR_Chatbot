@@ -1240,69 +1240,69 @@ export const STYLE_VARIATIONS_BY_CATEGORY: Record<MediaCategory, StyleVariation[
       paletteName: PALETTE_DEFINITIONS.cobalt_cyan.name,
       paletteColors: PALETTE_DEFINITIONS.cobalt_cyan,
       annotationDensity: "high_density_diagram",
-      compositionFraming: "Structured two-cluster network with high-contrast signal connectors and log2FC callouts",
+      compositionFraming: "Structured two-cluster conceptual schematic connecting assay domains and study metadata blocks",
       promptDirectives: [
-        "Structured bipartite network graph layout with distinct left-hand upstream transcriptional cluster and right-hand metabolic metabolite cluster.",
-        "Directional signaling vectors with glowing phosphorescent edges and node sizing proportional to pathway centrality.",
-        "High-density callout badges indicating log2 fold changes (+3.2 log2FC, +3.8 log2FC) on key nodes (VEGF-A, UCP2, CLDN5).",
+        "Illustrative conceptual study-design schematic diagram (NOT an empirical statistical plot, volcano plot, heatmap, or time-series chart).",
+        "Two balanced conceptual node clusters linked by clean curved vectors illustrating assay complementarity.",
+        "Zero fabricated fold-changes, zero synthetic p-values, zero invented gene/metabolite labels or numerical axes.",
         "Deep Space Cobalt palette (#090f1f background, #38bdf8 cyan and #818cf8 violet vectors).",
       ],
     },
     {
       id: "dataviz_metabolic_cascade",
       category: "data_visualization",
-      name: "Hierarchical Multi-Tier Pathway Cascade",
-      layoutTitle: "Multi-Tier Pathway Flow",
-      layoutDescription: "Hierarchical top-down pathway flow from gene transcripts down to bioenergetic metabolic end-products.",
-      viewingAngle: "Isometric multi-plane glassmorphism pathway view",
+      name: "Hierarchical Multi-Tier Study Workflow Schematic",
+      layoutTitle: "Illustrative Multi-Tier Study Schematic",
+      layoutDescription: "Conceptual top-down experimental workflow diagram linking study cohorts, assays, and reported endpoints.",
+      viewingAngle: "Isometric multi-plane glassmorphism schematic view",
       paletteTheme: "amber_slate",
       paletteName: PALETTE_DEFINITIONS.amber_slate.name,
       paletteColors: PALETTE_DEFINITIONS.amber_slate,
       annotationDensity: "balanced_poster",
-      compositionFraming: "Stepwise cascading tiers with metabolic enzyme hubs and ATP bioenergetic consumption gauges",
+      compositionFraming: "Stepwise cascading conceptual tiers showing sample collection, assay platform, and reported endpoint scope",
       promptDirectives: [
-        "Hierarchical multi-tier pathway diagram flowing vertically from upper genomic regulation down through intermediary kinase cascades to metabolic ATP flux.",
-        "Metabolic enzyme hubs rendered with elegant isometric crystal nodes and catalytic reaction arrows.",
+        "Illustrative conceptual workflow diagram flowing vertically from experimental group design to verified assay modalities.",
+        "Clean geometric hubs rendered with isometric nodes and directional flow arrows.",
         "Metabolic Amber & Slate palette (#14110f dark slate, #f59e0b amber highlights, #14b8a6 teal accents).",
-        "Clean, balanced scientific infographic hierarchy with quantitative metabolic flux annotations.",
+        "Strictly conceptual architecture with zero invented quantitative bar charts or synthetic pathway scores.",
       ],
     },
     {
       id: "dataviz_radial_nexus",
       category: "data_visualization",
       name: "Radial Cross-Assay Convergence Hub",
-      layoutTitle: "Radial Convergence Nexus",
-      layoutDescription: "Central multi-omic nexus hub with orbiting gene and metabolite clusters connected by curved bezier arcs.",
-      viewingAngle: "Centered radial systems topology with concentric omic rings",
+      layoutTitle: "Illustrative Radial Convergence Nexus",
+      layoutDescription: "Central conceptual comparison hub with orbiting accession and assay rings connected by curved arcs.",
+      viewingAngle: "Centered radial systems topology with concentric schematic rings",
       paletteTheme: "emerald_obsidian",
       paletteName: PALETTE_DEFINITIONS.emerald_obsidian.name,
       paletteColors: PALETTE_DEFINITIONS.emerald_obsidian,
       annotationDensity: "spotlight_focal",
-      compositionFraming: "Circular convergence diagram centered on the core pathophysiological hub with orbiting omics satellites",
+      compositionFraming: "Circular conceptual convergence diagram centered on cross-study metadata overlap",
       promptDirectives: [
-        "Radial circular convergence map with a luminous central nexus hub surrounded by concentric outer rings of gene and metabolite nodes.",
-        "Smooth curved bezier connective ribbons linking transcriptomic inputs to downstream metabolic stress targets.",
+        "Illustrative radial convergence schematic with a central comparison hub surrounded by concentric rings of study and tissue nodes.",
+        "Smooth curved connective ribbons linking verified assay platforms and experimental factor tags.",
         "Emerald & Obsidian palette (#06130d background, #10b981 emerald and #06b6d4 cyan ribbons).",
-        "High-contrast spotlight focal illumination highlighting critical cross-talk intersection points.",
+        "Conceptual figure only with zero fabricated expression plots or synthetic correlation values.",
       ],
     },
     {
       id: "dataviz_matrix_heatmap",
       category: "data_visualization",
-      name: "Parallel Comparative Omics Matrix",
-      layoutTitle: "Omics Correlation Heatmap Matrix",
-      layoutDescription: "Split-matrix comparative heatmap with aligned biomarker correlation vectors and bar sparklines.",
-      viewingAngle: "Planar scientific matrix presentation layout",
+      name: "Parallel Comparative Study Architecture",
+      layoutTitle: "Illustrative Study Architecture Grid",
+      layoutDescription: "Split-panel conceptual study layout contrasting study metadata, tissue scope, and assay platforms.",
+      viewingAngle: "Planar scientific infographic layout",
       paletteTheme: "indigo_rose",
       paletteName: PALETTE_DEFINITIONS.indigo_rose.name,
       paletteColors: PALETTE_DEFINITIONS.indigo_rose,
       annotationDensity: "high_density_diagram",
-      compositionFraming: "Dual-column heat matrix with aligned cross-omic correlation curves and differential metrics",
+      compositionFraming: "Dual-column conceptual architecture grid pairing study design dimensions side by side",
       promptDirectives: [
-        "Publication-quality comparative matrix heatmap layout with aligned rows of transcriptomic genes and columns of metabolic biomarkers.",
-        "Pearson correlation coefficients and log2 fold-change color heat gradients from indigo to vivid rose/crimson.",
+        "Illustrative conceptual study-comparison infographic grid with side-by-side cards for organism, tissue, assay, and comparator.",
+        "Do NOT generate synthetic correlation heatmaps, volcano plots, time-series curves, or invented log2FC/p-value bars.",
         "Aerospace Indigo & Rose palette (#130919 dark background, #f43f5e rose markers, #c084fc violet vectors).",
-        "Precise tabular and matrix layout with crisp scientific grid lines and differential expression indicators.",
+        "Precise tabular schematic layout with crisp scientific grid lines representing qualitative study design only.",
       ],
     },
   ],
@@ -2048,7 +2048,7 @@ export function buildGroundedMediaPlan(
   const caps = derivePairCapabilities(sA, sB);
   const evidenceMap = buildAwgEvidenceMap(sA, sB);
   const groundingCard = evidenceMap.groundingCard;
-  const provenanceFooter = "Verified metadata-grounded; conceptual visualization; interpretation separated.";
+  const provenanceFooter = "Illustrative conceptual visual (not empirical OSDR data plots); curated metadata separated.";
 
   const pairKey = `${sA.study_id}_${sB.study_id}`.toUpperCase();
   const runIndex =
@@ -2204,26 +2204,26 @@ export function buildGroundedMediaPlan(
 
   const card1Title = `${sA.study_id} (${caps.studyA.hasMicroarray ? "Microarray" : caps.studyA.hasRnaSeq ? "RNA-seq" : caps.studyA.hasImaging ? "MRI/Imaging" : "Assay"}) × ${sB.study_id} (${caps.studyB.hasMicroarray ? "Microarray" : caps.studyB.hasRnaSeq ? "RNA-seq" : caps.studyB.hasImaging ? "MRI/Imaging" : "Assay"})`;
 
-  const card1Desc = `Cross-modal comparison linking ${caps.studyA.primaryAssayLabel} (${sA.study_id}) with ${caps.studyB.primaryAssayLabel} (${sB.study_id}).`;
+  const card1Desc = `Illustrative conceptual diagram (not empirical OSDR data plots): Cross-modal comparison linking ${caps.studyA.primaryAssayLabel} (${sA.study_id}) with ${caps.studyB.primaryAssayLabel} (${sB.study_id}).`;
 
   const item1Prompt = [
-    `A sophisticated, publication-grade scientific data visualization infographic for NASA Space Biology.`,
+    `An illustrative conceptual study-design schematic for NASA Space Biology (NOT empirical OSDR data plots).`,
     scientificGrounding,
-    `Artifact Role: ${card1Role}. Must be evidence-led, highly structured, comparing ${sA.assay_measurement} and ${sB.assay_measurement}.`,
+    `Artifact Role: ${card1Role}. Show qualitative assay architecture comparing ${sA.assay_measurement} and ${sB.assay_measurement} ONLY. Do NOT depict fabricated volcano plots, IOP time series, correlation heatmaps, metabolic pathway bar charts, or synthetic p-values not present in the OSDR record.`,
     `Composition: ${cat1Seed.variation.layoutDescription}`,
     `Viewing Angle: ${cat1Seed.variation.viewingAngle}.`,
     ...cat1Seed.variation.promptDirectives,
-    `Style Quality: Non-cartoonish, professional scientific journal figure, crisp vector typography, dark high-contrast scientific background.`,
+    `Style Quality: Non-cartoonish, professional scientific conceptual diagram, crisp vector typography, dark high-contrast scientific background.`,
   ].join(" ");
 
   const item2Prompt = [
-    `A high-resolution, biologically accurate scientific medical illustration for NASA Space Biology.`,
+    `An illustrative conceptual scientific medical illustration for NASA Space Biology (not empirical OSDR data plots).`,
     scientificGrounding,
-    `Artifact Role: Cellular & Tissue Response. Emphasize anatomical legibility, tissue stratification, and biological endpoints in ${tissue}.`,
+    `Artifact Role: Conceptual Cellular & Tissue Overview. Emphasize anatomical legibility, tissue stratification, and study scope in ${tissue}.`,
     `Composition: ${cat2Seed.variation.layoutDescription}`,
     `Viewing Angle: ${cat2Seed.variation.viewingAngle}.`,
     ...cat2Seed.variation.promptDirectives,
-    `Style Quality: Publication-quality medical illustration, anatomical precision, non-cartoonish.`,
+    `Style Quality: Publication-quality conceptual medical illustration, anatomical clarity, non-cartoonish.`,
   ].join(" ");
 
   const item3Prompt = [
@@ -2270,12 +2270,12 @@ export function buildGroundedMediaPlan(
         category: "biological_concept",
         categoryLabel: "Cellular Response",
         title: `${tissue} Cellular Response`,
-        description: `Tissue layer stratification and observed cellular responses across ${tissue}.`,
+        description: `Illustrative conceptual diagram (not empirical OSDR data plots): Tissue layer stratification and cellular context across ${tissue}.`,
         prompt: item2Prompt,
         styleVariation: cat2Seed.variation,
         diversitySeed: cat2Seed.seedString,
         evidenceClass: "evidence_informed_synthesis",
-        evidenceBasis: `Observed cellular endpoints and anatomical tissue stratification across datasets.`,
+        evidenceBasis: `Conceptual anatomical illustration grounded to verified tissue scope.`,
         groundingCard,
         provenanceFooter,
       },
@@ -2283,7 +2283,7 @@ export function buildGroundedMediaPlan(
         category: "contextual_narrative",
         categoryLabel: "Environmental Context",
         title: `${factor} Context`,
-        description: `Laboratory setup and habitat context modeling ${factor}.`,
+        description: `Illustrative conceptual diagram (not empirical OSDR data plots): Laboratory setup and habitat context modeling ${factor}.`,
         prompt: item3Prompt,
         styleVariation: cat3Seed.variation,
         diversitySeed: cat3Seed.seedString,
@@ -3950,8 +3950,11 @@ function resolveTranslationalDirection(
       chosenDirection = "lab_analog";
       specificDriver = `Matched terrestrial flight analog factor (${sA.study_factor || "HDT / Bedrest"}) simulating cephalad hydrostatic fluid movement.`;
     } else {
+      const hasPreflightStudy = sA.study_id.toUpperCase() === "OSD-583" || sB.study_id.toUpperCase() === "OSD-583";
       chosenDirection = "operational_relevance";
-      specificDriver = `Selected comparative baseline framing to contrast ground control data with spaceflight analog exposure in ${sA.study_id}.`;
+      specificDriver = hasPreflightStudy
+        ? `Selected comparative baseline framing across study-specific comparators (postflight vs. preflight IOP in OSD-583; flight vs. ground control in companion cohorts).`
+        : `Selected comparative baseline framing to contrast ground control data with spaceflight analog exposure in ${sA.study_id}.`;
     }
   } else {
     const combined = `${sA.study_factor || ""} ${sB.study_factor || ""} ${sA.material_type || ""} ${sB.material_type || ""} ${sA.assay_measurement || ""} ${sB.assay_measurement || ""} ${query || ""} ${summary || ""}`.toLowerCase();
@@ -4012,8 +4015,11 @@ function resolveTranslationalDirection(
     }
     // 5. Default to Operational Relevance
     else {
+      const hasPreflightStudy = sA.study_id.toUpperCase() === "OSD-583" || sB.study_id.toUpperCase() === "OSD-583";
       chosenDirection = "operational_relevance";
-      specificDriver = `Selected comparative baseline framing to contrast ground control data with spaceflight exposure in ${sA.study_id}.`;
+      specificDriver = hasPreflightStudy
+        ? `Selected comparative baseline framing across study-specific comparators (postflight vs. preflight IOP in OSD-583; flight vs. ground control in companion cohorts).`
+        : `Selected comparative baseline framing to contrast ground control data with spaceflight exposure in ${sA.study_id}.`;
     }
   }
 
@@ -4297,27 +4303,39 @@ export async function generateTranslationalClip(
 
     case "operational_relevance":
     default: {
-      title = "Translational Insight: Ground Control Baseline vs. Spaceflight Exposure";
-      headline = `Side-by-Side Operational Comparison: Translating ${sA.study_id} & ${sB.study_id} into Mission Guidelines`;
+      const hasPreflightStudy = sA.study_id.toUpperCase() === "OSD-583" || sB.study_id.toUpperCase() === "OSD-583";
+      const baselineLabel = hasPreflightStudy
+        ? "Preflight / Ground Baseline vs. Spaceflight Exposure"
+        : "Ground Control Baseline vs. Spaceflight Exposure";
+      title = `Illustrative Translational Insight: ${baselineLabel}`;
+      headline = `Illustrative Side-by-Side Comparison: Translating ${sA.study_id} & ${sB.study_id} into Mission Guidelines`;
       scenario = "Flight Science Support & Mission Integration Console";
       lightingTheme = "warm_slate_amber";
       primaryColor = "#6366f1";
       accentColor = "#f59e0b";
       cameraMotion = "split_screen_reveal";
-      biomarkerTag = "Comparative Framing: 1G Earth Control ⟷ Spaceflight";
+      biomarkerTag = hasPreflightStudy
+        ? "Study-Specific Baseline Comparators (Preflight / 1G) ⟷ Spaceflight"
+        : "Comparative Framing: 1G Earth Control ⟷ Spaceflight";
       vitalReading = "Protocol Translation: Research Data ➔ Flight Rules";
-      fluidShiftMetric = "Ground Baseline vs Orbital Exposure Synchronized";
-      cellularIntegrityIndex = "Operational Translation: Verified";
-      targetTakeaway = "Systematic side-by-side ground vs flight comparisons ensure space biology discoveries translate directly into validated crew health flight rules.";
-      storyNarrative = `Translating space biology research into flight operations requires comparing ground-based control baselines with active flight exposures. Synthesizing ${sA.study_id} and ${sB.study_id} bridges laboratory discovery with operational mission planning, turning research datasets into actionable flight rules.`;
-      visualMetaphor = "A side-by-side comparative layout contrasting 1G terrestrial control experiments on the left with simulated spaceflight adaptations on the right, connected by translational research milestones.";
+      fluidShiftMetric = "Baseline Comparator vs Orbital Exposure Synchronized";
+      cellularIntegrityIndex = "Illustrative Visual Concept";
+      targetTakeaway = "Systematic comparisons using each study's recorded baseline comparator help translate space biology findings toward flight health monitoring.";
+      storyNarrative = `Translating space biology research into flight operations requires respecting each dataset's recorded baseline comparator (such as postflight vs. preflight baseline in OSD-583 or flight vs. ground control in companion cohorts). Conceptualizing ${sA.study_id} and ${sB.study_id} side by side illustrates how these complementary endpoints inform follow-up validation.`;
+      visualMetaphor = hasPreflightStudy
+        ? "An illustrative side-by-side conceptual layout contrasting recorded preflight / terrestrial baselines on the left with spaceflight exposures on the right."
+        : "An illustrative side-by-side comparative layout contrasting 1G terrestrial control experiments on the left with simulated spaceflight adaptations on the right, connected by translational research milestones.";
 
       narrativeStages = [
         {
           timeRange: [0.0, 2.0],
           stageTitle: "Comparative Baseline Definition",
-          caption: `Comparing ground control parameters against spaceflight analog exposures in ${sA.study_id}.`,
-          hudFocus: `Comparison: 1G Ground Baseline ⟷ Spaceflight Analog`,
+          caption: hasPreflightStudy
+            ? `Illustrative schematic contrasting study-specific baseline comparators (postflight vs. preflight in OSD-583; flight vs. ground control in companion cohorts).`
+            : `Illustrative schematic comparing ground control parameters against spaceflight analog exposures in ${sA.study_id}.`,
+          hudFocus: hasPreflightStudy
+            ? `Comparison: Preflight / 1G Baseline ⟷ Spaceflight`
+            : `Comparison: 1G Ground Baseline ⟷ Spaceflight Analog`,
         },
         {
           timeRange: [2.0, 4.2],

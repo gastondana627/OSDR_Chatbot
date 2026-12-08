@@ -92,8 +92,8 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     accession: "OSD-583",
     canonicalTitle: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-583",
-    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2023-01-27)",
-    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
+    osdrRecordVersion: "OSDR v2 (release 2023-01-27)",
+    sourceRetrievalTimestamp: "2026-12-07T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Mus musculus",
@@ -108,7 +108,7 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     mission: {
       name: "Rodent Research-9 (RR-9) / SpaceX-12",
       platform: "ISS",
-      duration: "35 days on-orbit (08/14/2017 - 09/17/2017; splashdown tissue harvest ~38±4h)",
+      duration: "35 days on-orbit (08/14/2017 - 09/16/2017; splashdown tissue harvest ~38±4h)",
       managingCenter: "NASA Ames Research Center",
       flightProgram: "NASA Space Biology",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-583",
@@ -370,8 +370,8 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     accession: "OSD-680",
     canonicalTitle: "Head-down tilt as a model for intracranial and intraocular pressures and retinal changes during spaceflight: Optic Nerve / Magnetic Resonance Imaging",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
-    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2022-06-20)",
-    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
+    osdrRecordVersion: "OSDR v3 (release 2024-12-16)",
+    sourceRetrievalTimestamp: "2026-12-07T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Rattus norvegicus",
@@ -379,7 +379,7 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
       strain: "Long Evans",
       sex: "Male & Female",
       age: "3 and 9 months",
-      sampleCount: 48,
+      sampleCount: 68,
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
       isVerified: true,
     },
@@ -515,8 +515,8 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     accession: "OSD-557",
     canonicalTitle: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress related damage in the murine retina (RR-9)",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-557",
-    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2023-05-30)",
-    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
+    osdrRecordVersion: "OSDR v3 (release 2023-05-30)",
+    sourceRetrievalTimestamp: "2026-12-07T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Mus musculus",
@@ -531,7 +531,7 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     mission: {
       name: "Rodent Research-9 (RR-9) / SpaceX-12",
       platform: "ISS",
-      duration: "35 days on-orbit (08/14/2017 – 09/17/2017)",
+      duration: "35 days on-orbit (08/14/2017 - 09/16/2017)",
       managingCenter: "NASA Ames Research Center",
       flightProgram: "International Space Station (ISS) / NASA Space Biology",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-557",
@@ -817,8 +817,8 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     accession: "OSD-255",
     canonicalTitle: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress-related damage in the murine retina",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-255",
-    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2019-05-31)",
-    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
+    osdrRecordVersion: "OSDR v6 (release 2019-05-31)",
+    sourceRetrievalTimestamp: "2026-12-07T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Mus musculus",
@@ -833,7 +833,7 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     mission: {
       name: "Rodent Research-9 (RR-9) / SpaceX-12",
       platform: "ISS",
-      duration: "35 days on-orbit (08/14/2017 – 09/17/2017)",
+      duration: "35 days on-orbit (08/14/2017 - 09/16/2017)",
       managingCenter: "NASA Ames Research Center",
       flightProgram: "International Space Station (ISS) / NASA Space Biology",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-255",
@@ -875,11 +875,12 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     ],
     directMetadataStatements: [
       "OSD-255 (GLDS-255 / GSE131954) is the verified RR-9 retinal RNA-seq dataset (n=16 right-retina samples: 8 Space Flight, 8 Ground Control).",
+      "GEO GSE131954 and the OSDR description report DEG enrichment for visual perception, phototransduction, and retina/photoreceptor phenotype categories without specifying a uniform net direction (do not assert overall up-regulation or down-regulation).",
       "Extreme p >> n constraint (16 animals vs thousands of transcripts) requires animal-disjoint cross-validation and inner-fold feature selection.",
     ],
     directPublicationSupportedFindings: [
       {
-        finding: "Retinal RNA-seq (GSE131954; n=16 right retinas: 8 flight, 8 ground control) showed differential expression enriched for visual perception, phototransduction, and retina/photoreceptor phenotype categories after 35-day ISS flight (note: oxidative stress evidence in Overbey et al. comes from companion immunofluorescence staining, and apoptosis is not reported in GSE131954 RNA-seq pathway summaries).",
+        finding: "Retinal RNA-seq (GSE131954; n=16 right retinas: 8 flight, 8 ground control) reports differential expression enrichment for visual perception, phototransduction, and retina/photoreceptor phenotype categories after 35-day ISS flight without specifying a uniform net direction (do not assert overall up-regulation or down-regulation; oxidative stress evidence in Overbey et al. comes from companion immunofluorescence staining, and apoptosis is not reported in GSE131954 RNA-seq pathway summaries).",
         sourceCitation: "Overbey et al., Sci Rep (2019)",
         doi: "10.1038/s41598-019-49453-x",
         pmid: "31527661",
@@ -1373,7 +1374,7 @@ export const CANONICAL_STUDY_MANIFESTS: Record<string, StudyManifest> = {
     mission: {
       name: "Rodent Research-9 (RR-9) / SpaceX-12",
       platform: "ISS",
-      duration: "35 days on-orbit (08/14/2017 – 09/17/2017; splashdown tissue harvest ~38±4h)",
+      duration: "35 days on-orbit (08/14/2017 - 09/16/2017; splashdown tissue harvest ~38±4h)",
       managingCenter: "NASA Ames Research Center",
       flightProgram: "ISS / NASA Space Biology",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-568",

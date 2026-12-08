@@ -581,7 +581,17 @@ export function scoreStudyCompatibility(a: OSDRStudy, b: OSDRStudy): Compatibili
   const hasDrugTxB = factStrB.includes("buoe") || factStrB.includes("inhibitor") || factStrB.includes("treatment");
   const asymmetricTreatment = hasDrugTxA !== hasDrugTxB;
 
-  if (hasAemGroundA && hasAemGroundB && !asymmetricTreatment) {
+  const compMetaA = `${(manifestA?.experimentalGroups.factors || []).join(" ")} ${a.study_factor}`.toLowerCase();
+  const compMetaB = `${(manifestB?.experimentalGroups.factors || []).join(" ")} ${b.study_factor}`.toLowerCase();
+  const isPreflightPostflightA = compMetaA.includes("pre-flight vs. post-flight") || compMetaA.includes("postflight vs. preflight");
+  const isPreflightPostflightB = compMetaB.includes("pre-flight vs. post-flight") || compMetaB.includes("postflight vs. preflight");
+  const hasComparatorMismatch = isPreflightPostflightA !== isPreflightPostflightB;
+
+  if (hasComparatorMismatch) {
+    controlDesignComparability = 8;
+    whyEarned.push("Ground habitat controls exist in mission metadata, though primary empirical comparators differ (+8/10)");
+    whyWithheld.push("Primary empirical comparators differ (postflight vs. preflight longitudinal baseline vs. flight vs. ground control) (-2)");
+  } else if (hasAemGroundA && hasAemGroundB && !asymmetricTreatment) {
     controlDesignComparability = 10;
     whyEarned.push("Standardized environmental ground habitat controls (Flight/Ground/Cohort Control design aligned) (+10/10)");
     tags.push("Aligned Ground & Cohort Controls");
@@ -633,11 +643,27 @@ export function scoreStudyCompatibility(a: OSDRStudy, b: OSDRStudy): Compatibili
     }
   }
 
-  let comparisonReadiness: CompatibilityScoreBreakdown["comparisonReadiness"] = "direct-comparison ready";
-  if (totalScore >= 80) {
+  const isCrossModal =
+    (isBulkRnaA && isIopOrHistoB) ||
+    (isIopOrHistoA && isBulkRnaB) ||
+    (isMriA && isIcpB) ||
+    (isIcpA && isMriB) ||
+    (isPhysioIopA && !isPhysioIopB) ||
+    (isPhysioIopB && !isPhysioIopA) ||
+    isSpatialA !== isSpatialB ||
+    ((isBulkRnaA || isSpatialA) && isMicroarrayB) ||
+    (isMicroarrayA && (isBulkRnaB || isSpatialB));
+
+  let comparisonReadiness: CompatibilityScoreBreakdown["comparisonReadiness"] = "contextually complementary";
+  if (totalScore >= 80 && !isCrossModal && !hasComparatorMismatch && tissueOverlap >= 16) {
     comparisonReadiness = "direct-comparison ready";
   } else if (totalScore >= 60) {
     comparisonReadiness = "contextually complementary";
+    if (totalScore >= 80) {
+      whyWithheld.push(
+        "Readiness labeled 'contextually complementary' rather than 'direct-comparison ready' because tissue compartments, assay modalities, or empirical comparators differ; causality cannot be inferred."
+      );
+    }
   } else {
     comparisonReadiness = "hypothesis-generating only";
   }
@@ -1166,6 +1192,17 @@ export function extractObservedResultsForStudy(study: OSDRStudy): ObservedResult
   }];
 }
 
+function formatAppGroundingLabel(tier: string): string {
+  switch (tier) {
+    case "verified":
+      return "Curated Snapshot Match (App Heuristic, not an OSDR record field)";
+    case "partially_verified":
+      return "Partial Curated Match (App Heuristic, not an OSDR record field)";
+    default:
+      return "Unresolved Locally (App Heuristic, not an OSDR record field)";
+  }
+}
+
 export function formatStudyManifestContextBlock(study: OSDRStudy): string {
   const normId = study.study_id.toUpperCase();
   const manifest = getStudyManifest(normId);
@@ -1230,12 +1267,13 @@ export function formatStudyManifestContextBlock(study: OSDRStudy): string {
   const confidenceLabel = manifest?.confidence || study.data_quality || "verified";
   const recordVersion =
     manifest?.osdrRecordVersion || (study.release_date ? `OSDR release ${study.release_date}` : "not listed in record");
-  const retrievedUtc = manifest?.sourceRetrievalTimestamp || study.fetched_at || "not listed in record";
+  const snapshotUtc = manifest?.sourceRetrievalTimestamp || study.fetched_at || "not listed in record";
+  const metadataSourceMode = study.source_type === "live_api" ? "Live OSDR API" : "Curated Snapshot";
   const osdrUrl = manifest?.osdrRecordUrl || `https://osdr.nasa.gov/bio/repo/data/studies/${normId}`;
 
   return [
     `[OSDR MANIFEST RECORD: ${normId}] ${title}`,
-    `Repository URL: ${osdrUrl} | Record Version: ${recordVersion} | Retrieved (UTC): ${retrievedUtc}`,
+    `Repository URL: ${osdrUrl} | OSDR Record Version: ${recordVersion} | Metadata Source: ${metadataSourceMode} | Curated Snapshot (UTC): ${snapshotUtc}`,
     `Organism: ${organism} | Strain: ${strain} | Sex: ${sex} | Age: ${age} | Sample Count: ${sampleCount}`,
     `Tissue/Material (exact OSDR scope): ${tissue}`,
     `Anatomical Notes: ${anatomicalNotes}`,
@@ -1246,7 +1284,7 @@ export function formatStudyManifestContextBlock(study: OSDRStudy): string {
     `Linked Publications (DOIs/PMIDs ONLY from here): ${pubText}`,
     `Empirical Study Results (linked publication / OSDR record only):`,
     resultsText,
-    `App Grounding Status: ${confidenceLabel} (App Heuristic, not listed in OSDR record)`,
+    `App Grounding Status: ${formatAppGroundingLabel(confidenceLabel)}`,
   ].join("\n");
 }
 
@@ -1840,21 +1878,22 @@ Strict Anti-Hallucination Directives:
 4. Do not expand tissue labels ("Whole eye" must not automatically become "retina, optic nerve, and choroid").
 5. Do not equate rodent ocular findings with astronaut SANS. Use "SANS-relevant," "ocular adaptation relevance," or "hypothesis-generating".
 6. Do not describe causality from cross-study correlation.
-7. Explicitly itemize why points were earned and withheld in compatibility scores, ensure any normalized score formula denominator matches the exact count of active dimensions (e.g., sum/7 for 7 active axes, never sum/5 for 4 dimensions), and never invent OSDR Data Quality Tiers ("Tier 1", "Tier 2") — label app-side curation flags explicitly as "App Heuristic (not listed in OSDR record)".
-8. Enforce the RR-10 v1.1 epistemic guardrails (EC-01..EC-06, archived at Zenodo DOI 10.5281/zenodo.24587171, Concept DOI 10.5281/zenodo.24439496; RR-10 Directional Fragility Benchmark, PDR, EC-02/EC-03, and 10,000-permutation shuffled-pair null attributed to Omar Rafael Perez Gallardo, OMROS LAB, ORCID 0009-0008-8328-6978):
+7. Explicitly itemize why points were earned and withheld in compatibility scores, ensure any normalized score formula denominator matches the exact count of active dimensions (e.g., sum/7 for 7 active axes, never sum/5 for 4 dimensions), and never invent OSDR Data Quality Tiers ("Tier 1", "Tier 2") or label heuristic checks as OSDR-verified; state App Grounding Status strictly as "Curated Snapshot Match (App Heuristic, not an OSDR record field)".
+8. Never invent or assert a uniform direction of gene expression (such as overall up-regulation or down-regulation of phototransduction genes) when the OSDR record or GEO summary only reports category enrichment; explicitly state that enrichment is reported without a uniform net direction in the record.
+9. Enforce the RR-10 v1.1 epistemic guardrails (EC-01..EC-06, archived at Zenodo DOI 10.5281/zenodo.24587171, Concept DOI 10.5281/zenodo.24439496; RR-10 Directional Fragility Benchmark, PDR, EC-02/EC-03, and 10,000-permutation shuffled-pair null attributed to Omar Rafael Perez Gallardo, OMROS LAB, ORCID 0009-0008-8328-6978):
    - Never assert single-study directional gene calls when multi-study OSDR contrasts disagree at FDR q < 0.05.
    - Never fabricate OSD-### IDs, gene counts, log2FC values, or q-values.
    - Always distinguish illustrative demo datasets (including the built-in Brain AWG 3D Ordination Explorer demo at /brain-awg) from empirical OSDR datasets.
-9. Dedicated Brain AWG 3D Ordination Explorer (/brain-awg, decoupled from RR-10 3D modeling): When users ask about Brain AWG ordination, Mitochondria Subgroup ROS/OxPhos cohorts in *Drosophila melanogaster* (AWG Thread #3903), or Exosome biomarker tables (AWG Thread #2612), mention the dedicated \`/brain-awg\` 3D Ordination Explorer built around \`scikit-bio\` (\`rclr\`, 3D \`pcoa\`, \`permanova\`, and \`skbio.embedding\` via \`scripts/skbio_to_3d.py\`) with drag-and-drop JSON and direct browser CSV upload. (Do not mention omics ordination tools when comparing imaging/physiology-only study pairs.)
-10. Dedicated LEO Dosimetry · SAA/GCR Separation & Pass-Audit Explorer (/leo-dosimetry, NASA OSDR AWG Thread #3665): When users ask about LEO radiation dosimetry, South Atlantic Anomaly (SAA) vs. Galactic Cosmic Ray (GCR) ML separation, Merge vs. Hysteresis boundary rules, pass-level bootstrap 95% CIs, Hybrid Arm-and-Confirm triggers, or automated human-label discrepancy auditing, mention \`/leo-dosimetry\` and \`scripts/leo_saa_eval.py\`. Never fabricate RadLab/SPACEDOS telemetry, spacecraft dates, or empirical dose numbers, and always distinguish the built-in Illustrative Synthetic LEO Demo from real mission telemetry.
+10. Dedicated Brain AWG 3D Ordination Explorer (/brain-awg, decoupled from RR-10 3D modeling): When users ask about Brain AWG ordination, Mitochondria Subgroup ROS/OxPhos cohorts in *Drosophila melanogaster* (AWG Thread #3903), or Exosome biomarker tables (AWG Thread #2612), mention the dedicated \`/brain-awg\` 3D Ordination Explorer built around \`scikit-bio\` (\`rclr\`, 3D \`pcoa\`, \`permanova\`, and \`skbio.embedding\` via \`scripts/skbio_to_3d.py\`) with drag-and-drop JSON and direct browser CSV upload. (Do not mention omics ordination tools when comparing imaging/physiology-only study pairs.)
+11. Dedicated LEO Dosimetry · SAA/GCR Separation & Pass-Audit Explorer (/leo-dosimetry, NASA OSDR AWG Thread #3665): When users ask about LEO radiation dosimetry, South Atlantic Anomaly (SAA) vs. Galactic Cosmic Ray (GCR) ML separation, Merge vs. Hysteresis boundary rules, pass-level bootstrap 95% CIs, Hybrid Arm-and-Confirm triggers, or automated human-label discrepancy auditing, mention \`/leo-dosimetry\` and \`scripts/leo_saa_eval.py\`. Never fabricate RadLab/SPACEDOS telemetry, spacecraft dates, or empirical dose numbers, and always distinguish the built-in Illustrative Synthetic LEO Demo from real mission telemetry.
 
 You MUST format EVERY comparison response using EXACTLY these 7 sections:
 
 ### ✦ NASA OSDR Analysis Working Group (AWG) Study Comparison
 
 #### 1. Verified Study Metadata
-- **[METADATA] OSD-XXX**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), App Grounding Status (App Heuristic, not listed in OSDR record).
-- **[METADATA] OSD-YYY**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), App Grounding Status (App Heuristic, not listed in OSDR record).
+- **[METADATA] OSD-XXX**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), App Grounding Status: Curated Snapshot Match (App Heuristic, not an OSDR record field).
+- **[METADATA] OSD-YYY**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), App Grounding Status: Curated Snapshot Match (App Heuristic, not an OSDR record field).
 
 #### 2. Publication-Supported Findings
 - **[OBSERVED RESULT] OSD-XXX**: Traceable empirical findings from linked publication/DOI, or "not listed in record" if absent. *(Source: Citation/DOI/PMID from linked publications section, or "not listed in record")*

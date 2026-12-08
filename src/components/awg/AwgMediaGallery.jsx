@@ -48,6 +48,12 @@ export default function AwgMediaGallery({ mediaSet, onClose }) {
             <span className="awg-gallery-icon">✦</span>
             <strong>Grounded AWG Media Gallery</strong>
             <span className="awg-gallery-count-pill">{items.length} Artifacts</span>
+            <span
+              className="awg-gallery-count-pill"
+              title="AI-generated or SVG conceptual visuals for illustration only; not empirical plots from NASA OSDR data files"
+            >
+              Illustrative Only · Not OSDR Data
+            </span>
           </div>
           {mediaSet?.plan?.theme && (
             <div className="awg-gallery-theme">{mediaSet.plan.theme}</div>
@@ -132,7 +138,10 @@ export default function AwgMediaGallery({ mediaSet, onClose }) {
               </span>
             )}
           </div>
-          <div className="awg-gallery-caption">{activeItem.description}</div>
+          <div className="awg-gallery-caption">
+            <strong>Illustrative conceptual visual (not empirical OSDR data plots).</strong>{" "}
+            {activeItem.description}
+          </div>
         </div>
         <div className="awg-gallery-meta-right">
           {(activeItem.studies || []).map((sid) => (

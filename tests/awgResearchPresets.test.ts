@@ -49,6 +49,9 @@ assert.ok(rr18?.preset.analysisNotes.some((note) => note.includes("MICE-Elastic"
 const osd680Block = formatStudyManifestContextBlock(getStudyById("OSD-680")!);
 assert.ok(osd680Block.includes("Long Evans"));
 assert.ok(osd680Block.includes("Male & Female"));
+assert.ok(osd680Block.includes("Sample Count: 68"));
+assert.ok(osd680Block.includes("OSDR v3 (release 2024-12-16)"));
+assert.ok(osd680Block.includes("Curated Snapshot Match (App Heuristic, not an OSDR record field)"));
 assert.ok(osd680Block.includes("not listed in record"));
 assert.ok(!osd680Block.includes("CO2"));
 assert.ok(!osd680Block.toLowerCase().includes("optic nerve sheath distension"));
@@ -59,7 +62,8 @@ assert.ok(osd583Block.includes("14.4"));
 
 const rr9Compat = formatPresetCompatibilityContext(rr9!.studies);
 assert.ok(rr9Compat.includes("10.1038/s41598-019-44696-0") || rr9Compat.includes("sum/7"));
-assert.ok(AWG_SYSTEM_PROMPT.includes("App Heuristic (not listed in OSDR record)"));
+assert.ok(AWG_SYSTEM_PROMPT.includes("Curated Snapshot Match (App Heuristic, not an OSDR record field)"));
+assert.ok(AWG_SYSTEM_PROMPT.includes("without a uniform net direction"));
 assert.ok(AWG_SYSTEM_PROMPT.includes("not listed in record"));
 
 // Placeholder DOI guardrail (static + split-chunk streaming)

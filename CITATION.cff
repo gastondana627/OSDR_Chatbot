@@ -11,6 +11,10 @@ authors:
     family-names: Gong
     orcid: "https://orcid.org/0000-0001-7214-1628"
     affiliation: "University of Wyoming; Collaborator, NASA OSDR AIML Analysis Working Group"
+  - given-names: Hitaeshi
+    family-names: Sehgal
+    orcid: "https://orcid.org/0009-0004-7697-4677"
+    affiliation: "Birla Institute of Technology and Science; Collaborator, NASA OSDR AIML Analysis Working Group"
 repository-code: "https://github.com/gastondana627/OSDR_Chatbot"
 url: "https://osdr-chatbot-kappa.vercel.app/"
 abstract: >-
@@ -31,5 +35,5 @@ keywords:
   - TypeScript
   - React
 license: MIT
-version: "1.0.0"
-date-released: "2026-11-26"
+version: "1.1.1"
+date-released: "2026-12-07"

@@ -202,19 +202,21 @@ async function runScientificIntegrityTests() {
     assert.strictEqual(score583_255.exposurePlatformSimilarity, 20, "Must earn 20 for matched RR-9 SpaceX-12 mission");
     assert.strictEqual(score583_255.assayComplementarity, 15, "Must earn 15 for IOP/Histology × Retina RNA-seq synergy");
     assert.strictEqual(score583_255.timepointDurationComparability, 10, "Must earn 10 for matched 35-day duration");
-    assert.strictEqual(score583_255.controlDesignComparability, 10, "Must earn 10 for synchronized ground controls");
+    assert.strictEqual(score583_255.controlDesignComparability, 8, "Must withhold 2 points when primary comparators differ (preflight vs. ground control)");
     assert.strictEqual(score583_255.publicationEvidenceAvailability, 5, "Must earn 5 for verified DOI citations");
-    assert.ok(score583_255.totalScore >= 90, "Score should be >= 90 for matched RR-9 IOP × RNA-seq pair");
-    assert.strictEqual(score583_255.comparisonReadiness, "direct-comparison ready");
+    assert.ok(score583_255.totalScore >= 88, "Score should remain high for matched RR-9 pair with comparator note");
+    assert.strictEqual(score583_255.comparisonReadiness, "contextually complementary");
     assert.ok(score583_255.whyEarned.length >= 5, "Must itemize why points were earned");
 
-    // OSD-557 × OSD-255: Matched RR-9 left-eye imaging/histology × right-retina RNA-seq
+    // OSD-557 × OSD-255: Cross-modal RR-9 left-eye imaging/histology × right-retina RNA-seq
     const score557_255 = scoreStudyCompatibility(s557, s255);
     assert.ok(score557_255.totalScore >= 90, "RR-9 left-eye Micro-CT/histology × right-retina RNA-seq should score >= 90");
+    assert.strictEqual(score557_255.comparisonReadiness, "contextually complementary");
 
     // OSD-685 × OSD-698: Matched RR-18 / SpaceX-24 GeoMx spatial transcriptomics pair
     const score685_698 = scoreStudyCompatibility(s685, s698);
     assert.ok(score685_698.totalScore >= 90, "Same-mission RR-18 GeoMx brain pair should score >= 90");
+    assert.strictEqual(score685_698.comparisonReadiness, "direct-comparison ready");
 
     // OSD-255 × OSD-685: Cross-mission, cross-tissue (RR-9 retina vs RR-18 brain spatial, zero shared animals)
     const scoreCrossMissionRetinaBrain = scoreStudyCompatibility(s255, s685);
@@ -312,14 +314,17 @@ async function runScientificIntegrityTests() {
     console.log("  ✔ Evidence map & schema contracts strictly separate verified tiers and enforce ML/ingestion guardrails");
   }
 
-  // Test 6: v1.1 Validation Fixes (OSD-680 Grounding, OSD-583 Tonometry-Only, & Denominator Mean Fix)
-  console.log("\nTest 6: v1.1 Validation Fixes (OSD-680, OSD-583, Normalized Mean Denominator)");
+  // Test 6: v1.1 & v1.1.1 Validation Fixes (OSD-680 n=68/versions/dates, Directionality Guard, & Denominator Mean Fix)
+  console.log("\nTest 6: v1.1 & v1.1.1 Validation Fixes (OSD-680, OSD-583, Versions/Dates, Normalized Mean Denominator)");
   {
     const m680 = getStudyManifest("OSD-680")!;
     const s680Study = getStudyById("OSD-680")!;
     assert.strictEqual(m680.organism.strain, "Long Evans");
     assert.strictEqual(m680.organism.sex, "Male & Female");
     assert.strictEqual(m680.organism.age, "3 and 9 months");
+    assert.strictEqual(m680.organism.sampleCount, 68, "OSD-680 must list 68 samples");
+    assert.strictEqual(m680.osdrRecordVersion, "OSDR v3 (release 2024-12-16)");
+    assert.strictEqual(s680Study.release_date, "2024-12-16");
     assert.ok(m680.mission.duration.includes("90 days unloading + 90 days reloading"));
     assert.ok(!JSON.stringify(m680.experimentalGroups.factors).includes("CO2"));
     assert.ok(!JSON.stringify(m680).toLowerCase().includes("optic nerve sheath distension"));
@@ -327,6 +332,22 @@ async function runScientificIntegrityTests() {
     assert.ok(
       observed680.some((r) => r.finding.toLowerCase().includes("not listed in record")),
       "OSD-680 observed results must report 'not listed in record' when no linked publication exists"
+    );
+
+    const m255 = getStudyManifest("OSD-255")!;
+    const m557 = getStudyManifest("OSD-557")!;
+    const m583 = getStudyManifest("OSD-583")!;
+    const m568 = getStudyManifest("OSD-568")!;
+    assert.strictEqual(m255.osdrRecordVersion, "OSDR v6 (release 2019-05-31)");
+    assert.strictEqual(m557.osdrRecordVersion, "OSDR v3 (release 2023-05-30)");
+    assert.strictEqual(m583.osdrRecordVersion, "OSDR v2 (release 2023-01-27)");
+    for (const rr9Manifest of [m255, m557, m583, m568]) {
+      assert.ok(rr9Manifest.mission.duration.includes("09/16/2017"), `${rr9Manifest.accession} must use 09/16/2017 end date`);
+      assert.ok(!rr9Manifest.mission.duration.includes("09/17/2017"), `${rr9Manifest.accession} must not use 09/17/2017`);
+    }
+    assert.ok(
+      m255.directPublicationSupportedFindings[0].finding.toLowerCase().includes("without specifying a uniform net direction"),
+      "OSD-255 must explicitly guard against asserting an unrecorded net direction"
     );
 
     const s583Study = getStudyById("OSD-583")!;

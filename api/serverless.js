@@ -99,7 +99,7 @@ var init_studiesData = __esm({
         publication_title: "",
         publication_authors: "",
         managing_center: "NASA Ames Research Center / JSC",
-        release_date: "2022-06-20",
+        release_date: "2024-12-16",
         data_quality: "verified",
         file_count: 24,
         files: [
@@ -293,7 +293,7 @@ var init_studiesData = __esm({
       {
         study_id: "OSD-255",
         title: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress-related damage in the murine retina",
-        description: "Rodent Research-9 (RR-9 / SpaceX-12) 35-day ISS RNA sequencing dataset (16 distinct male C57BL/6J mouse right-retina samples: 8 Space Flight, 8 Ground Control; GEO GSE131954). GEO GSE131954 RNA-seq enrichment covers visual perception, phototransduction, and retina/photoreceptor phenotype categories under extreme p >> n (n=16) constraints (oxidative stress comes from companion immunofluorescence staining; apoptosis is not listed in GSE131954 RNA-seq pathway summaries).",
+        description: "Rodent Research-9 (RR-9 / SpaceX-12) 35-day ISS RNA sequencing dataset (16 distinct male C57BL/6J mouse right-retina samples: 8 Space Flight, 8 Ground Control; GEO GSE131954). GEO GSE131954 and the OSDR description report DEG enrichment for visual perception, phototransduction, and retina/photoreceptor phenotype categories without specifying a uniform net direction (do not assert overall up-regulation or down-regulation; oxidative stress comes from companion immunofluorescence staining; apoptosis is not listed in GSE131954 RNA-seq pathway summaries).",
         organism: "Mus musculus (Mouse, C57BL/6J male)",
         material_type: "Retina, Photoreceptor layer (Right retina)",
         assay_measurement: "transcription profiling / RNA-seq (Transcriptomics)",
@@ -1070,7 +1070,8 @@ When answering:
 - Distinguish between human studies and animal/microbial models
 - Note whether data comes from actual spaceflight vs. ground-based analogs (head-down tilt, hindlimb unloading)
 - Be precise about assay types (RNA-seq, proteomics, histology, IOP measurements, etc.)
-- If a field is absent from the OSDR record, output "not listed in record". Pull DOIs, PMIDs, and empirical results strictly from the record's linked publications section; never invent placeholder DOIs (such as 10.1101/xxxxxx or .xxx), OSDR data quality tiers (unless explicitly listed in the record), or custom compatibility denominators (such as sum/5 for 4 dimensions).
+- If a field is absent from the OSDR record, output "not listed in record". Pull DOIs, PMIDs, and empirical results strictly from the record's linked publications section; never invent placeholder DOIs (such as 10.1101/xxxxxx or .xxx), OSDR data quality tiers (unless explicitly listed in the record; label app-side checks as "App Heuristic, not an OSDR record field"), or custom compatibility denominators (such as sum/5 for 4 dimensions).
+- Never assert an overall up-regulation or down-regulation direction when the OSDR record or GEO summary only reports category enrichment; state that enrichment is reported without a uniform net direction in the record.
 - If the retrieved context does not answer the question, say so - do not fabricate study details
 
 Workspace Capabilities (Brain AWG 3D Ordination Explorer):
@@ -1211,8 +1212,8 @@ var CANONICAL_STUDY_MANIFESTS = {
     accession: "OSD-583",
     canonicalTitle: "Characterization of mouse ocular responses (intraocular pressure) to a 35-day (RR-9) spaceflight mission: Evidence of blood-retinal barrier disruption and ocular adaptations",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-583",
-    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2023-01-27)",
-    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
+    osdrRecordVersion: "OSDR v2 (release 2023-01-27)",
+    sourceRetrievalTimestamp: "2026-12-07T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Mus musculus",
@@ -1227,7 +1228,7 @@ var CANONICAL_STUDY_MANIFESTS = {
     mission: {
       name: "Rodent Research-9 (RR-9) / SpaceX-12",
       platform: "ISS",
-      duration: "35 days on-orbit (08/14/2017 - 09/17/2017; splashdown tissue harvest ~38\xB14h)",
+      duration: "35 days on-orbit (08/14/2017 - 09/16/2017; splashdown tissue harvest ~38\xB14h)",
       managingCenter: "NASA Ames Research Center",
       flightProgram: "NASA Space Biology",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-583",
@@ -1486,8 +1487,8 @@ var CANONICAL_STUDY_MANIFESTS = {
     accession: "OSD-680",
     canonicalTitle: "Head-down tilt as a model for intracranial and intraocular pressures and retinal changes during spaceflight: Optic Nerve / Magnetic Resonance Imaging",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
-    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2022-06-20)",
-    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
+    osdrRecordVersion: "OSDR v3 (release 2024-12-16)",
+    sourceRetrievalTimestamp: "2026-12-07T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Rattus norvegicus",
@@ -1495,7 +1496,7 @@ var CANONICAL_STUDY_MANIFESTS = {
       strain: "Long Evans",
       sex: "Male & Female",
       age: "3 and 9 months",
-      sampleCount: 48,
+      sampleCount: 68,
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-680",
       isVerified: true
     },
@@ -1629,8 +1630,8 @@ var CANONICAL_STUDY_MANIFESTS = {
     accession: "OSD-557",
     canonicalTitle: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress related damage in the murine retina (RR-9)",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-557",
-    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2023-05-30)",
-    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
+    osdrRecordVersion: "OSDR v3 (release 2023-05-30)",
+    sourceRetrievalTimestamp: "2026-12-07T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Mus musculus",
@@ -1645,7 +1646,7 @@ var CANONICAL_STUDY_MANIFESTS = {
     mission: {
       name: "Rodent Research-9 (RR-9) / SpaceX-12",
       platform: "ISS",
-      duration: "35 days on-orbit (08/14/2017 \u2013 09/17/2017)",
+      duration: "35 days on-orbit (08/14/2017 - 09/16/2017)",
       managingCenter: "NASA Ames Research Center",
       flightProgram: "International Space Station (ISS) / NASA Space Biology",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-557",
@@ -1928,8 +1929,8 @@ var CANONICAL_STUDY_MANIFESTS = {
     accession: "OSD-255",
     canonicalTitle: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress-related damage in the murine retina",
     osdrRecordUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-255",
-    osdrRecordVersion: "OSDR Curated Manifest v1.1 (release 2019-05-31)",
-    sourceRetrievalTimestamp: "2026-12-02T00:00:00Z",
+    osdrRecordVersion: "OSDR v6 (release 2019-05-31)",
+    sourceRetrievalTimestamp: "2026-12-07T00:00:00Z",
     confidence: "verified",
     organism: {
       scientificName: "Mus musculus",
@@ -1944,7 +1945,7 @@ var CANONICAL_STUDY_MANIFESTS = {
     mission: {
       name: "Rodent Research-9 (RR-9) / SpaceX-12",
       platform: "ISS",
-      duration: "35 days on-orbit (08/14/2017 \u2013 09/17/2017)",
+      duration: "35 days on-orbit (08/14/2017 - 09/16/2017)",
       managingCenter: "NASA Ames Research Center",
       flightProgram: "International Space Station (ISS) / NASA Space Biology",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-255",
@@ -1986,11 +1987,12 @@ var CANONICAL_STUDY_MANIFESTS = {
     ],
     directMetadataStatements: [
       "OSD-255 (GLDS-255 / GSE131954) is the verified RR-9 retinal RNA-seq dataset (n=16 right-retina samples: 8 Space Flight, 8 Ground Control).",
+      "GEO GSE131954 and the OSDR description report DEG enrichment for visual perception, phototransduction, and retina/photoreceptor phenotype categories without specifying a uniform net direction (do not assert overall up-regulation or down-regulation).",
       "Extreme p >> n constraint (16 animals vs thousands of transcripts) requires animal-disjoint cross-validation and inner-fold feature selection."
     ],
     directPublicationSupportedFindings: [
       {
-        finding: "Retinal RNA-seq (GSE131954; n=16 right retinas: 8 flight, 8 ground control) showed differential expression enriched for visual perception, phototransduction, and retina/photoreceptor phenotype categories after 35-day ISS flight (note: oxidative stress evidence in Overbey et al. comes from companion immunofluorescence staining, and apoptosis is not reported in GSE131954 RNA-seq pathway summaries).",
+        finding: "Retinal RNA-seq (GSE131954; n=16 right retinas: 8 flight, 8 ground control) reports differential expression enrichment for visual perception, phototransduction, and retina/photoreceptor phenotype categories after 35-day ISS flight without specifying a uniform net direction (do not assert overall up-regulation or down-regulation; oxidative stress evidence in Overbey et al. comes from companion immunofluorescence staining, and apoptosis is not reported in GSE131954 RNA-seq pathway summaries).",
         sourceCitation: "Overbey et al., Sci Rep (2019)",
         doi: "10.1038/s41598-019-49453-x",
         pmid: "31527661",
@@ -2478,7 +2480,7 @@ var CANONICAL_STUDY_MANIFESTS = {
     mission: {
       name: "Rodent Research-9 (RR-9) / SpaceX-12",
       platform: "ISS",
-      duration: "35 days on-orbit (08/14/2017 \u2013 09/17/2017; splashdown tissue harvest ~38\xB14h)",
+      duration: "35 days on-orbit (08/14/2017 - 09/16/2017; splashdown tissue harvest ~38\xB14h)",
       managingCenter: "NASA Ames Research Center",
       flightProgram: "ISS / NASA Space Biology",
       sourceUrl: "https://osdr.nasa.gov/bio/repo/data/studies/OSD-568",
@@ -2923,7 +2925,16 @@ function scoreStudyCompatibility(a, b) {
   const hasDrugTxA = factStrA.includes("buoe") || factStrA.includes("inhibitor") || factStrA.includes("treatment");
   const hasDrugTxB = factStrB.includes("buoe") || factStrB.includes("inhibitor") || factStrB.includes("treatment");
   const asymmetricTreatment = hasDrugTxA !== hasDrugTxB;
-  if (hasAemGroundA && hasAemGroundB && !asymmetricTreatment) {
+  const compMetaA = `${(manifestA?.experimentalGroups.factors || []).join(" ")} ${a.study_factor}`.toLowerCase();
+  const compMetaB = `${(manifestB?.experimentalGroups.factors || []).join(" ")} ${b.study_factor}`.toLowerCase();
+  const isPreflightPostflightA = compMetaA.includes("pre-flight vs. post-flight") || compMetaA.includes("postflight vs. preflight");
+  const isPreflightPostflightB = compMetaB.includes("pre-flight vs. post-flight") || compMetaB.includes("postflight vs. preflight");
+  const hasComparatorMismatch = isPreflightPostflightA !== isPreflightPostflightB;
+  if (hasComparatorMismatch) {
+    controlDesignComparability = 8;
+    whyEarned.push("Ground habitat controls exist in mission metadata, though primary empirical comparators differ (+8/10)");
+    whyWithheld.push("Primary empirical comparators differ (postflight vs. preflight longitudinal baseline vs. flight vs. ground control) (-2)");
+  } else if (hasAemGroundA && hasAemGroundB && !asymmetricTreatment) {
     controlDesignComparability = 10;
     whyEarned.push("Standardized environmental ground habitat controls (Flight/Ground/Cohort Control design aligned) (+10/10)");
     tags.push("Aligned Ground & Cohort Controls");
@@ -2957,11 +2968,17 @@ function scoreStudyCompatibility(a, b) {
       whyWithheld.push("Score capped at 89: Requires full dual-study verified metadata and exact species match.");
     }
   }
-  let comparisonReadiness = "direct-comparison ready";
-  if (totalScore >= 80) {
+  const isCrossModal = isBulkRnaA && isIopOrHistoB || isIopOrHistoA && isBulkRnaB || isMriA && isIcpB || isIcpA && isMriB || isPhysioIopA && !isPhysioIopB || isPhysioIopB && !isPhysioIopA || isSpatialA !== isSpatialB || (isBulkRnaA || isSpatialA) && isMicroarrayB || isMicroarrayA && (isBulkRnaB || isSpatialB);
+  let comparisonReadiness = "contextually complementary";
+  if (totalScore >= 80 && !isCrossModal && !hasComparatorMismatch && tissueOverlap >= 16) {
     comparisonReadiness = "direct-comparison ready";
   } else if (totalScore >= 60) {
     comparisonReadiness = "contextually complementary";
+    if (totalScore >= 80) {
+      whyWithheld.push(
+        "Readiness labeled 'contextually complementary' rather than 'direct-comparison ready' because tissue compartments, assay modalities, or empirical comparators differ; causality cannot be inferred."
+      );
+    }
   } else {
     comparisonReadiness = "hypothesis-generating only";
   }
@@ -3226,6 +3243,16 @@ function extractObservedResultsForStudy(study) {
     assayContext: `${study.assay_measurement} (${study.assay_platform})`
   }];
 }
+function formatAppGroundingLabel(tier) {
+  switch (tier) {
+    case "verified":
+      return "Curated Snapshot Match (App Heuristic, not an OSDR record field)";
+    case "partially_verified":
+      return "Partial Curated Match (App Heuristic, not an OSDR record field)";
+    default:
+      return "Unresolved Locally (App Heuristic, not an OSDR record field)";
+  }
+}
 function formatStudyManifestContextBlock(study) {
   const normId = study.study_id.toUpperCase();
   const manifest = getStudyManifest(normId);
@@ -3256,11 +3283,12 @@ function formatStudyManifestContextBlock(study) {
   }).join("\n") : "- not listed in record" : extractObservedResultsForStudy(study).map((r) => `- ${r.finding} (Source: ${r.sourceReference})`).join("\n");
   const confidenceLabel = manifest?.confidence || study.data_quality || "verified";
   const recordVersion = manifest?.osdrRecordVersion || (study.release_date ? `OSDR release ${study.release_date}` : "not listed in record");
-  const retrievedUtc = manifest?.sourceRetrievalTimestamp || study.fetched_at || "not listed in record";
+  const snapshotUtc = manifest?.sourceRetrievalTimestamp || study.fetched_at || "not listed in record";
+  const metadataSourceMode = study.source_type === "live_api" ? "Live OSDR API" : "Curated Snapshot";
   const osdrUrl = manifest?.osdrRecordUrl || `https://osdr.nasa.gov/bio/repo/data/studies/${normId}`;
   return [
     `[OSDR MANIFEST RECORD: ${normId}] ${title}`,
-    `Repository URL: ${osdrUrl} | Record Version: ${recordVersion} | Retrieved (UTC): ${retrievedUtc}`,
+    `Repository URL: ${osdrUrl} | OSDR Record Version: ${recordVersion} | Metadata Source: ${metadataSourceMode} | Curated Snapshot (UTC): ${snapshotUtc}`,
     `Organism: ${organism} | Strain: ${strain} | Sex: ${sex} | Age: ${age} | Sample Count: ${sampleCount}`,
     `Tissue/Material (exact OSDR scope): ${tissue}`,
     `Anatomical Notes: ${anatomicalNotes}`,
@@ -3271,7 +3299,7 @@ function formatStudyManifestContextBlock(study) {
     `Linked Publications (DOIs/PMIDs ONLY from here): ${pubText}`,
     `Empirical Study Results (linked publication / OSDR record only):`,
     resultsText,
-    `App Grounding Status: ${confidenceLabel} (App Heuristic, not listed in OSDR record)`
+    `App Grounding Status: ${formatAppGroundingLabel(confidenceLabel)}`
   ].join("\n");
 }
 function formatPresetCompatibilityContext(studies) {
@@ -3771,21 +3799,22 @@ Strict Anti-Hallucination Directives:
 4. Do not expand tissue labels ("Whole eye" must not automatically become "retina, optic nerve, and choroid").
 5. Do not equate rodent ocular findings with astronaut SANS. Use "SANS-relevant," "ocular adaptation relevance," or "hypothesis-generating".
 6. Do not describe causality from cross-study correlation.
-7. Explicitly itemize why points were earned and withheld in compatibility scores, ensure any normalized score formula denominator matches the exact count of active dimensions (e.g., sum/7 for 7 active axes, never sum/5 for 4 dimensions), and never invent OSDR Data Quality Tiers ("Tier 1", "Tier 2") \u2014 label app-side curation flags explicitly as "App Heuristic (not listed in OSDR record)".
-8. Enforce the RR-10 v1.1 epistemic guardrails (EC-01..EC-06, archived at Zenodo DOI 10.5281/zenodo.24587171, Concept DOI 10.5281/zenodo.24439496; RR-10 Directional Fragility Benchmark, PDR, EC-02/EC-03, and 10,000-permutation shuffled-pair null attributed to Omar Rafael Perez Gallardo, OMROS LAB, ORCID 0009-0008-8328-6978):
+7. Explicitly itemize why points were earned and withheld in compatibility scores, ensure any normalized score formula denominator matches the exact count of active dimensions (e.g., sum/7 for 7 active axes, never sum/5 for 4 dimensions), and never invent OSDR Data Quality Tiers ("Tier 1", "Tier 2") or label heuristic checks as OSDR-verified; state App Grounding Status strictly as "Curated Snapshot Match (App Heuristic, not an OSDR record field)".
+8. Never invent or assert a uniform direction of gene expression (such as overall up-regulation or down-regulation of phototransduction genes) when the OSDR record or GEO summary only reports category enrichment; explicitly state that enrichment is reported without a uniform net direction in the record.
+9. Enforce the RR-10 v1.1 epistemic guardrails (EC-01..EC-06, archived at Zenodo DOI 10.5281/zenodo.24587171, Concept DOI 10.5281/zenodo.24439496; RR-10 Directional Fragility Benchmark, PDR, EC-02/EC-03, and 10,000-permutation shuffled-pair null attributed to Omar Rafael Perez Gallardo, OMROS LAB, ORCID 0009-0008-8328-6978):
    - Never assert single-study directional gene calls when multi-study OSDR contrasts disagree at FDR q < 0.05.
    - Never fabricate OSD-### IDs, gene counts, log2FC values, or q-values.
    - Always distinguish illustrative demo datasets (including the built-in Brain AWG 3D Ordination Explorer demo at /brain-awg) from empirical OSDR datasets.
-9. Dedicated Brain AWG 3D Ordination Explorer (/brain-awg, decoupled from RR-10 3D modeling): When users ask about Brain AWG ordination, Mitochondria Subgroup ROS/OxPhos cohorts in *Drosophila melanogaster* (AWG Thread #3903), or Exosome biomarker tables (AWG Thread #2612), mention the dedicated \`/brain-awg\` 3D Ordination Explorer built around \`scikit-bio\` (\`rclr\`, 3D \`pcoa\`, \`permanova\`, and \`skbio.embedding\` via \`scripts/skbio_to_3d.py\`) with drag-and-drop JSON and direct browser CSV upload. (Do not mention omics ordination tools when comparing imaging/physiology-only study pairs.)
-10. Dedicated LEO Dosimetry \xB7 SAA/GCR Separation & Pass-Audit Explorer (/leo-dosimetry, NASA OSDR AWG Thread #3665): When users ask about LEO radiation dosimetry, South Atlantic Anomaly (SAA) vs. Galactic Cosmic Ray (GCR) ML separation, Merge vs. Hysteresis boundary rules, pass-level bootstrap 95% CIs, Hybrid Arm-and-Confirm triggers, or automated human-label discrepancy auditing, mention \`/leo-dosimetry\` and \`scripts/leo_saa_eval.py\`. Never fabricate RadLab/SPACEDOS telemetry, spacecraft dates, or empirical dose numbers, and always distinguish the built-in Illustrative Synthetic LEO Demo from real mission telemetry.
+10. Dedicated Brain AWG 3D Ordination Explorer (/brain-awg, decoupled from RR-10 3D modeling): When users ask about Brain AWG ordination, Mitochondria Subgroup ROS/OxPhos cohorts in *Drosophila melanogaster* (AWG Thread #3903), or Exosome biomarker tables (AWG Thread #2612), mention the dedicated \`/brain-awg\` 3D Ordination Explorer built around \`scikit-bio\` (\`rclr\`, 3D \`pcoa\`, \`permanova\`, and \`skbio.embedding\` via \`scripts/skbio_to_3d.py\`) with drag-and-drop JSON and direct browser CSV upload. (Do not mention omics ordination tools when comparing imaging/physiology-only study pairs.)
+11. Dedicated LEO Dosimetry \xB7 SAA/GCR Separation & Pass-Audit Explorer (/leo-dosimetry, NASA OSDR AWG Thread #3665): When users ask about LEO radiation dosimetry, South Atlantic Anomaly (SAA) vs. Galactic Cosmic Ray (GCR) ML separation, Merge vs. Hysteresis boundary rules, pass-level bootstrap 95% CIs, Hybrid Arm-and-Confirm triggers, or automated human-label discrepancy auditing, mention \`/leo-dosimetry\` and \`scripts/leo_saa_eval.py\`. Never fabricate RadLab/SPACEDOS telemetry, spacecraft dates, or empirical dose numbers, and always distinguish the built-in Illustrative Synthetic LEO Demo from real mission telemetry.
 
 You MUST format EVERY comparison response using EXACTLY these 7 sections:
 
 ### \u2726 NASA OSDR Analysis Working Group (AWG) Study Comparison
 
 #### 1. Verified Study Metadata
-- **[METADATA] OSD-XXX**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), App Grounding Status (App Heuristic, not listed in OSDR record).
-- **[METADATA] OSD-YYY**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), App Grounding Status (App Heuristic, not listed in OSDR record).
+- **[METADATA] OSD-XXX**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), App Grounding Status: Curated Snapshot Match (App Heuristic, not an OSDR record field).
+- **[METADATA] OSD-YYY**: Organism, Strain, Sex, Tissue (exact scope), Assay (exact name), Platform, Factor, Duration, Platform (ISS / Shuttle / Analog), App Grounding Status: Curated Snapshot Match (App Heuristic, not an OSDR record field).
 
 #### 2. Publication-Supported Findings
 - **[OBSERVED RESULT] OSD-XXX**: Traceable empirical findings from linked publication/DOI, or "not listed in record" if absent. *(Source: Citation/DOI/PMID from linked publications section, or "not listed in record")*
@@ -6647,69 +6676,69 @@ var STYLE_VARIATIONS_BY_CATEGORY = {
       paletteName: PALETTE_DEFINITIONS.cobalt_cyan.name,
       paletteColors: PALETTE_DEFINITIONS.cobalt_cyan,
       annotationDensity: "high_density_diagram",
-      compositionFraming: "Structured two-cluster network with high-contrast signal connectors and log2FC callouts",
+      compositionFraming: "Structured two-cluster conceptual schematic connecting assay domains and study metadata blocks",
       promptDirectives: [
-        "Structured bipartite network graph layout with distinct left-hand upstream transcriptional cluster and right-hand metabolic metabolite cluster.",
-        "Directional signaling vectors with glowing phosphorescent edges and node sizing proportional to pathway centrality.",
-        "High-density callout badges indicating log2 fold changes (+3.2 log2FC, +3.8 log2FC) on key nodes (VEGF-A, UCP2, CLDN5).",
+        "Illustrative conceptual study-design schematic diagram (NOT an empirical statistical plot, volcano plot, heatmap, or time-series chart).",
+        "Two balanced conceptual node clusters linked by clean curved vectors illustrating assay complementarity.",
+        "Zero fabricated fold-changes, zero synthetic p-values, zero invented gene/metabolite labels or numerical axes.",
         "Deep Space Cobalt palette (#090f1f background, #38bdf8 cyan and #818cf8 violet vectors)."
       ]
     },
     {
       id: "dataviz_metabolic_cascade",
       category: "data_visualization",
-      name: "Hierarchical Multi-Tier Pathway Cascade",
-      layoutTitle: "Multi-Tier Pathway Flow",
-      layoutDescription: "Hierarchical top-down pathway flow from gene transcripts down to bioenergetic metabolic end-products.",
-      viewingAngle: "Isometric multi-plane glassmorphism pathway view",
+      name: "Hierarchical Multi-Tier Study Workflow Schematic",
+      layoutTitle: "Illustrative Multi-Tier Study Schematic",
+      layoutDescription: "Conceptual top-down experimental workflow diagram linking study cohorts, assays, and reported endpoints.",
+      viewingAngle: "Isometric multi-plane glassmorphism schematic view",
       paletteTheme: "amber_slate",
       paletteName: PALETTE_DEFINITIONS.amber_slate.name,
       paletteColors: PALETTE_DEFINITIONS.amber_slate,
       annotationDensity: "balanced_poster",
-      compositionFraming: "Stepwise cascading tiers with metabolic enzyme hubs and ATP bioenergetic consumption gauges",
+      compositionFraming: "Stepwise cascading conceptual tiers showing sample collection, assay platform, and reported endpoint scope",
       promptDirectives: [
-        "Hierarchical multi-tier pathway diagram flowing vertically from upper genomic regulation down through intermediary kinase cascades to metabolic ATP flux.",
-        "Metabolic enzyme hubs rendered with elegant isometric crystal nodes and catalytic reaction arrows.",
+        "Illustrative conceptual workflow diagram flowing vertically from experimental group design to verified assay modalities.",
+        "Clean geometric hubs rendered with isometric nodes and directional flow arrows.",
         "Metabolic Amber & Slate palette (#14110f dark slate, #f59e0b amber highlights, #14b8a6 teal accents).",
-        "Clean, balanced scientific infographic hierarchy with quantitative metabolic flux annotations."
+        "Strictly conceptual architecture with zero invented quantitative bar charts or synthetic pathway scores."
       ]
     },
     {
       id: "dataviz_radial_nexus",
       category: "data_visualization",
       name: "Radial Cross-Assay Convergence Hub",
-      layoutTitle: "Radial Convergence Nexus",
-      layoutDescription: "Central multi-omic nexus hub with orbiting gene and metabolite clusters connected by curved bezier arcs.",
-      viewingAngle: "Centered radial systems topology with concentric omic rings",
+      layoutTitle: "Illustrative Radial Convergence Nexus",
+      layoutDescription: "Central conceptual comparison hub with orbiting accession and assay rings connected by curved arcs.",
+      viewingAngle: "Centered radial systems topology with concentric schematic rings",
       paletteTheme: "emerald_obsidian",
       paletteName: PALETTE_DEFINITIONS.emerald_obsidian.name,
       paletteColors: PALETTE_DEFINITIONS.emerald_obsidian,
       annotationDensity: "spotlight_focal",
-      compositionFraming: "Circular convergence diagram centered on the core pathophysiological hub with orbiting omics satellites",
+      compositionFraming: "Circular conceptual convergence diagram centered on cross-study metadata overlap",
       promptDirectives: [
-        "Radial circular convergence map with a luminous central nexus hub surrounded by concentric outer rings of gene and metabolite nodes.",
-        "Smooth curved bezier connective ribbons linking transcriptomic inputs to downstream metabolic stress targets.",
+        "Illustrative radial convergence schematic with a central comparison hub surrounded by concentric rings of study and tissue nodes.",
+        "Smooth curved connective ribbons linking verified assay platforms and experimental factor tags.",
         "Emerald & Obsidian palette (#06130d background, #10b981 emerald and #06b6d4 cyan ribbons).",
-        "High-contrast spotlight focal illumination highlighting critical cross-talk intersection points."
+        "Conceptual figure only with zero fabricated expression plots or synthetic correlation values."
       ]
     },
     {
       id: "dataviz_matrix_heatmap",
       category: "data_visualization",
-      name: "Parallel Comparative Omics Matrix",
-      layoutTitle: "Omics Correlation Heatmap Matrix",
-      layoutDescription: "Split-matrix comparative heatmap with aligned biomarker correlation vectors and bar sparklines.",
-      viewingAngle: "Planar scientific matrix presentation layout",
+      name: "Parallel Comparative Study Architecture",
+      layoutTitle: "Illustrative Study Architecture Grid",
+      layoutDescription: "Split-panel conceptual study layout contrasting study metadata, tissue scope, and assay platforms.",
+      viewingAngle: "Planar scientific infographic layout",
       paletteTheme: "indigo_rose",
       paletteName: PALETTE_DEFINITIONS.indigo_rose.name,
       paletteColors: PALETTE_DEFINITIONS.indigo_rose,
       annotationDensity: "high_density_diagram",
-      compositionFraming: "Dual-column heat matrix with aligned cross-omic correlation curves and differential metrics",
+      compositionFraming: "Dual-column conceptual architecture grid pairing study design dimensions side by side",
       promptDirectives: [
-        "Publication-quality comparative matrix heatmap layout with aligned rows of transcriptomic genes and columns of metabolic biomarkers.",
-        "Pearson correlation coefficients and log2 fold-change color heat gradients from indigo to vivid rose/crimson.",
+        "Illustrative conceptual study-comparison infographic grid with side-by-side cards for organism, tissue, assay, and comparator.",
+        "Do NOT generate synthetic correlation heatmaps, volcano plots, time-series curves, or invented log2FC/p-value bars.",
         "Aerospace Indigo & Rose palette (#130919 dark background, #f43f5e rose markers, #c084fc violet vectors).",
-        "Precise tabular and matrix layout with crisp scientific grid lines and differential expression indicators."
+        "Precise tabular schematic layout with crisp scientific grid lines representing qualitative study design only."
       ]
     }
   ],
@@ -7233,7 +7262,7 @@ function buildGroundedMediaPlan(sA, sB, options) {
   const caps = derivePairCapabilities(sA, sB);
   const evidenceMap = buildAwgEvidenceMap(sA, sB);
   const groundingCard = evidenceMap.groundingCard;
-  const provenanceFooter = "Verified metadata-grounded; conceptual visualization; interpretation separated.";
+  const provenanceFooter = "Illustrative conceptual visual (not empirical OSDR data plots); curated metadata separated.";
   const pairKey = `${sA.study_id}_${sB.study_id}`.toUpperCase();
   const runIndex = typeof options?.generationIndex === "number" ? options.generationIndex : pairRunCounters.get(pairKey) || 0;
   const cat1Seed = getDiversitySeed(sA.study_id, sB.study_id, "data_visualization", 0, runIndex, caps);
@@ -7354,24 +7383,24 @@ function buildGroundedMediaPlan(sA, sB, options) {
   const hasMechanisms = caps.hasVerifiedMechanisticFindings;
   const card1Role = caps.isMultiOmics ? "Multi-Omics Systems Correlation Map" : caps.isBothOmics ? "Comparative Omics Matrix" : "Cross-Modal Comparative Integration";
   const card1Title = `${sA.study_id} (${caps.studyA.hasMicroarray ? "Microarray" : caps.studyA.hasRnaSeq ? "RNA-seq" : caps.studyA.hasImaging ? "MRI/Imaging" : "Assay"}) \xD7 ${sB.study_id} (${caps.studyB.hasMicroarray ? "Microarray" : caps.studyB.hasRnaSeq ? "RNA-seq" : caps.studyB.hasImaging ? "MRI/Imaging" : "Assay"})`;
-  const card1Desc = `Cross-modal comparison linking ${caps.studyA.primaryAssayLabel} (${sA.study_id}) with ${caps.studyB.primaryAssayLabel} (${sB.study_id}).`;
+  const card1Desc = `Illustrative conceptual diagram (not empirical OSDR data plots): Cross-modal comparison linking ${caps.studyA.primaryAssayLabel} (${sA.study_id}) with ${caps.studyB.primaryAssayLabel} (${sB.study_id}).`;
   const item1Prompt = [
-    `A sophisticated, publication-grade scientific data visualization infographic for NASA Space Biology.`,
+    `An illustrative conceptual study-design schematic for NASA Space Biology (NOT empirical OSDR data plots).`,
     scientificGrounding,
-    `Artifact Role: ${card1Role}. Must be evidence-led, highly structured, comparing ${sA.assay_measurement} and ${sB.assay_measurement}.`,
+    `Artifact Role: ${card1Role}. Show qualitative assay architecture comparing ${sA.assay_measurement} and ${sB.assay_measurement} ONLY. Do NOT depict fabricated volcano plots, IOP time series, correlation heatmaps, metabolic pathway bar charts, or synthetic p-values not present in the OSDR record.`,
     `Composition: ${cat1Seed.variation.layoutDescription}`,
     `Viewing Angle: ${cat1Seed.variation.viewingAngle}.`,
     ...cat1Seed.variation.promptDirectives,
-    `Style Quality: Non-cartoonish, professional scientific journal figure, crisp vector typography, dark high-contrast scientific background.`
+    `Style Quality: Non-cartoonish, professional scientific conceptual diagram, crisp vector typography, dark high-contrast scientific background.`
   ].join(" ");
   const item2Prompt = [
-    `A high-resolution, biologically accurate scientific medical illustration for NASA Space Biology.`,
+    `An illustrative conceptual scientific medical illustration for NASA Space Biology (not empirical OSDR data plots).`,
     scientificGrounding,
-    `Artifact Role: Cellular & Tissue Response. Emphasize anatomical legibility, tissue stratification, and biological endpoints in ${tissue}.`,
+    `Artifact Role: Conceptual Cellular & Tissue Overview. Emphasize anatomical legibility, tissue stratification, and study scope in ${tissue}.`,
     `Composition: ${cat2Seed.variation.layoutDescription}`,
     `Viewing Angle: ${cat2Seed.variation.viewingAngle}.`,
     ...cat2Seed.variation.promptDirectives,
-    `Style Quality: Publication-quality medical illustration, anatomical precision, non-cartoonish.`
+    `Style Quality: Publication-quality conceptual medical illustration, anatomical clarity, non-cartoonish.`
   ].join(" ");
   const item3Prompt = [
     `A cinematic and scientifically authentic NASA space biology laboratory habitat scene.`,
@@ -7415,12 +7444,12 @@ function buildGroundedMediaPlan(sA, sB, options) {
         category: "biological_concept",
         categoryLabel: "Cellular Response",
         title: `${tissue} Cellular Response`,
-        description: `Tissue layer stratification and observed cellular responses across ${tissue}.`,
+        description: `Illustrative conceptual diagram (not empirical OSDR data plots): Tissue layer stratification and cellular context across ${tissue}.`,
         prompt: item2Prompt,
         styleVariation: cat2Seed.variation,
         diversitySeed: cat2Seed.seedString,
         evidenceClass: "evidence_informed_synthesis",
-        evidenceBasis: `Observed cellular endpoints and anatomical tissue stratification across datasets.`,
+        evidenceBasis: `Conceptual anatomical illustration grounded to verified tissue scope.`,
         groundingCard,
         provenanceFooter
       },
@@ -7428,7 +7457,7 @@ function buildGroundedMediaPlan(sA, sB, options) {
         category: "contextual_narrative",
         categoryLabel: "Environmental Context",
         title: `${factor} Context`,
-        description: `Laboratory setup and habitat context modeling ${factor}.`,
+        description: `Illustrative conceptual diagram (not empirical OSDR data plots): Laboratory setup and habitat context modeling ${factor}.`,
         prompt: item3Prompt,
         styleVariation: cat3Seed.variation,
         diversitySeed: cat3Seed.seedString,
@@ -8755,8 +8784,9 @@ function resolveTranslationalDirection(sA, sB, query, summary, requestedDirectio
       chosenDirection = "lab_analog";
       specificDriver = `Matched terrestrial flight analog factor (${sA.study_factor || "HDT / Bedrest"}) simulating cephalad hydrostatic fluid movement.`;
     } else {
+      const hasPreflightStudy = sA.study_id.toUpperCase() === "OSD-583" || sB.study_id.toUpperCase() === "OSD-583";
       chosenDirection = "operational_relevance";
-      specificDriver = `Selected comparative baseline framing to contrast ground control data with spaceflight analog exposure in ${sA.study_id}.`;
+      specificDriver = hasPreflightStudy ? `Selected comparative baseline framing across study-specific comparators (postflight vs. preflight IOP in OSD-583; flight vs. ground control in companion cohorts).` : `Selected comparative baseline framing to contrast ground control data with spaceflight analog exposure in ${sA.study_id}.`;
     }
   } else {
     const combined = `${sA.study_factor || ""} ${sB.study_factor || ""} ${sA.material_type || ""} ${sB.material_type || ""} ${sA.assay_measurement || ""} ${sB.assay_measurement || ""} ${query || ""} ${summary || ""}`.toLowerCase();
@@ -8773,8 +8803,9 @@ function resolveTranslationalDirection(sA, sB, query, summary, requestedDirectio
       chosenDirection = "mission_monitoring";
       specificDriver = `Matched physiological countermeasure and mission stress factors (${sA.study_factor || "Spaceflight"}).`;
     } else {
+      const hasPreflightStudy = sA.study_id.toUpperCase() === "OSD-583" || sB.study_id.toUpperCase() === "OSD-583";
       chosenDirection = "operational_relevance";
-      specificDriver = `Selected comparative baseline framing to contrast ground control data with spaceflight exposure in ${sA.study_id}.`;
+      specificDriver = hasPreflightStudy ? `Selected comparative baseline framing across study-specific comparators (postflight vs. preflight IOP in OSD-583; flight vs. ground control in companion cohorts).` : `Selected comparative baseline framing to contrast ground control data with spaceflight exposure in ${sA.study_id}.`;
     }
   }
   const selectedDef = baseDirections.find((d) => d.key === chosenDirection) || baseDirections[0];
@@ -9016,26 +9047,28 @@ async function generateTranslationalClip(req) {
     }
     case "operational_relevance":
     default: {
-      title = "Translational Insight: Ground Control Baseline vs. Spaceflight Exposure";
-      headline = `Side-by-Side Operational Comparison: Translating ${sA.study_id} & ${sB.study_id} into Mission Guidelines`;
+      const hasPreflightStudy = sA.study_id.toUpperCase() === "OSD-583" || sB.study_id.toUpperCase() === "OSD-583";
+      const baselineLabel = hasPreflightStudy ? "Preflight / Ground Baseline vs. Spaceflight Exposure" : "Ground Control Baseline vs. Spaceflight Exposure";
+      title = `Illustrative Translational Insight: ${baselineLabel}`;
+      headline = `Illustrative Side-by-Side Comparison: Translating ${sA.study_id} & ${sB.study_id} into Mission Guidelines`;
       scenario = "Flight Science Support & Mission Integration Console";
       lightingTheme = "warm_slate_amber";
       primaryColor = "#6366f1";
       accentColor = "#f59e0b";
       cameraMotion = "split_screen_reveal";
-      biomarkerTag = "Comparative Framing: 1G Earth Control \u27F7 Spaceflight";
+      biomarkerTag = hasPreflightStudy ? "Study-Specific Baseline Comparators (Preflight / 1G) \u27F7 Spaceflight" : "Comparative Framing: 1G Earth Control \u27F7 Spaceflight";
       vitalReading = "Protocol Translation: Research Data \u2794 Flight Rules";
-      fluidShiftMetric = "Ground Baseline vs Orbital Exposure Synchronized";
-      cellularIntegrityIndex = "Operational Translation: Verified";
-      targetTakeaway = "Systematic side-by-side ground vs flight comparisons ensure space biology discoveries translate directly into validated crew health flight rules.";
-      storyNarrative = `Translating space biology research into flight operations requires comparing ground-based control baselines with active flight exposures. Synthesizing ${sA.study_id} and ${sB.study_id} bridges laboratory discovery with operational mission planning, turning research datasets into actionable flight rules.`;
-      visualMetaphor = "A side-by-side comparative layout contrasting 1G terrestrial control experiments on the left with simulated spaceflight adaptations on the right, connected by translational research milestones.";
+      fluidShiftMetric = "Baseline Comparator vs Orbital Exposure Synchronized";
+      cellularIntegrityIndex = "Illustrative Visual Concept";
+      targetTakeaway = "Systematic comparisons using each study's recorded baseline comparator help translate space biology findings toward flight health monitoring.";
+      storyNarrative = `Translating space biology research into flight operations requires respecting each dataset's recorded baseline comparator (such as postflight vs. preflight baseline in OSD-583 or flight vs. ground control in companion cohorts). Conceptualizing ${sA.study_id} and ${sB.study_id} side by side illustrates how these complementary endpoints inform follow-up validation.`;
+      visualMetaphor = hasPreflightStudy ? "An illustrative side-by-side conceptual layout contrasting recorded preflight / terrestrial baselines on the left with spaceflight exposures on the right." : "An illustrative side-by-side comparative layout contrasting 1G terrestrial control experiments on the left with simulated spaceflight adaptations on the right, connected by translational research milestones.";
       narrativeStages = [
         {
           timeRange: [0, 2],
           stageTitle: "Comparative Baseline Definition",
-          caption: `Comparing ground control parameters against spaceflight analog exposures in ${sA.study_id}.`,
-          hudFocus: `Comparison: 1G Ground Baseline \u27F7 Spaceflight Analog`
+          caption: hasPreflightStudy ? `Illustrative schematic contrasting study-specific baseline comparators (postflight vs. preflight in OSD-583; flight vs. ground control in companion cohorts).` : `Illustrative schematic comparing ground control parameters against spaceflight analog exposures in ${sA.study_id}.`,
+          hudFocus: hasPreflightStudy ? `Comparison: Preflight / 1G Baseline \u27F7 Spaceflight` : `Comparison: 1G Ground Baseline \u27F7 Spaceflight Analog`
         },
         {
           timeRange: [2, 4.2],
@@ -18290,7 +18323,8 @@ Chaining multiple slash commands in a single prompt is not supported. Please sub
         "STRICT GROUNDING MANDATE FOR THIS PRESET:",
         `- Use ONLY the canonical OSDR manifest blocks below (identical to /awg compare).`,
         `- If a field, linked publication, DOI/PMID, or study result is absent from the record, output "not listed in record".`,
-        `- Never invent placeholder DOIs (such as 10.1101/xxxxxx or .xxx) or OSDR Data Quality Tiers ("Tier 1", "Tier 2") \u2014 report App Grounding Status strictly as "App Heuristic (not listed in OSDR record)".`,
+        `- Never invent placeholder DOIs (such as 10.1101/xxxxxx or .xxx) or OSDR Data Quality Tiers ("Tier 1", "Tier 2"); report App Grounding Status strictly as "Curated Snapshot Match (App Heuristic, not an OSDR record field)".`,
+        `- Never assert overall up-regulation or down-regulation when GEO or the OSDR record only reports category enrichment; state that enrichment is reported without a uniform net direction in the record.`,
         `- Report ONLY the deterministic 7-axis compatibility scores listed below (with active denominator sum/7; never divide 4 dimensions by 5).`,
         "",
         ...studies.flatMap((study) => [formatStudyManifestContextBlock(study), ""]),
@@ -21363,21 +21397,35 @@ function resolveSourceProvenance(entry, provider) {
   }
   return provider === "local_deterministic" ? "osdr_record" : "llm_synthesis";
 }
+function formatEvidenceDataQuality(rawTier) {
+  switch (rawTier) {
+    case "verified":
+      return "curated_snapshot_match (App Heuristic, not an OSDR record field)";
+    case "partially_verified":
+      return "partial_curated_match (App Heuristic, not an OSDR record field)";
+    default:
+      return "unresolved (App Heuristic, not an OSDR record field)";
+  }
+}
 function buildOsdrRecords(accessions, generatedAt) {
   return accessions.map((accession) => {
     const manifest = getStudyManifest(accession);
     const study = getStudyById(accession);
     const osdrRecordVersion = manifest?.osdrRecordVersion || "Not specified in local OSDR manifest";
-    const retrievedUtc = study?.fetched_at || manifest?.sourceRetrievalTimestamp || generatedAt;
+    const sourceMode = study?.source_type === "live_api" ? "live_api" : "curated_snapshot";
+    const curatedSnapshotUtc = manifest?.sourceRetrievalTimestamp || study?.fetched_at || generatedAt;
+    const retrievedUtc = sourceMode === "live_api" ? study?.fetched_at || curatedSnapshotUtc : curatedSnapshotUtc;
     const sourceUrl = manifest?.osdrRecordUrl || `https://osdr.nasa.gov/bio/repo/data/studies/${accession}`;
     const rawTier = manifest?.confidence || study?.data_quality || "unresolved";
     const linkedPublicationCount = manifest ? manifest.linkedPublications.length : study?.doi || study?.pmid ? 1 : 0;
     return {
       accession,
       osdr_record_version: osdrRecordVersion,
+      source_mode: sourceMode,
+      curated_snapshot_utc: curatedSnapshotUtc,
       retrieved_utc: retrievedUtc,
       source_url: sourceUrl,
-      data_quality: `${rawTier} (App Heuristic, not listed in OSDR record)`,
+      data_quality: formatEvidenceDataQuality(rawTier),
       linked_publication_count: linkedPublicationCount
     };
   });
@@ -21388,8 +21436,16 @@ function summarizeRecordVersions(records) {
   );
   return versions.length > 0 ? versions.join(", ") : "not listed in record";
 }
-function summarizeRetrievedUtc(records, fallbackUtc) {
-  const timestamps = Array.from(new Set(records.map((rec) => rec.retrieved_utc).filter(Boolean)));
+function summarizeSourceMode(records) {
+  if (records.length === 0) return "curated_snapshot";
+  const modes = new Set(records.map((r) => r.source_mode));
+  if (modes.size > 1) return "hybrid";
+  return modes.has("live_api") ? "live_api" : "curated_snapshot";
+}
+function summarizeSnapshotUtc(records, fallbackUtc) {
+  const timestamps = Array.from(
+    new Set(records.map((rec) => rec.curated_snapshot_utc).filter(Boolean))
+  );
   if (timestamps.length === 0) return fallbackUtc;
   if (timestamps.length === 1) return timestamps[0];
   return timestamps.join(", ");
@@ -21398,6 +21454,7 @@ function normalizeEntry(entry, generatedAt) {
   const provider = asText(entry.provider) || "Not reported";
   const citedAccessions = collectAccessions(entry);
   const osdrRecords = buildOsdrRecords(citedAccessions, generatedAt);
+  const snapshotSummary = summarizeSnapshotUtc(osdrRecords, generatedAt);
   return {
     userPrompt: asText(entry.prompt),
     assistantResponse: asText(entry.response),
@@ -21405,8 +21462,10 @@ function normalizeEntry(entry, generatedAt) {
     model: asText(entry.model) || "Not reported",
     provider,
     source_provenance: resolveSourceProvenance(entry, provider),
+    source_mode: summarizeSourceMode(osdrRecords),
     osdr_record_version: summarizeRecordVersions(osdrRecords),
-    retrieved_utc: summarizeRetrievedUtc(osdrRecords, generatedAt),
+    curated_snapshot_utc: snapshotSummary,
+    retrieved_utc: snapshotSummary,
     osdr_records: osdrRecords
   };
 }
@@ -21422,6 +21481,8 @@ function createEvidenceBundle(input, format, timestamp = /* @__PURE__ */ new Dat
     }
   }
   const osdrRecordsSummary = Array.from(uniqueRecordsMap.values());
+  const topSourceMode = summarizeSourceMode(osdrRecordsSummary);
+  const topSnapshotUtc = summarizeSnapshotUtc(osdrRecordsSummary, generatedAt);
   if (format === "json") {
     const latest = entries[entries.length - 1];
     return {
@@ -21429,7 +21490,10 @@ function createEvidenceBundle(input, format, timestamp = /* @__PURE__ */ new Dat
         {
           formatVersion: "1.1",
           generatedAt,
-          retrieved_utc: generatedAt,
+          exported_utc: generatedAt,
+          metadata_source_mode: topSourceMode,
+          curated_snapshot_utc: topSnapshotUtc,
+          retrieved_utc: topSnapshotUtc,
           osdr_record_version: summarizeRecordVersions(osdrRecordsSummary),
           activeModel: latest?.model || "Not reported",
           activeProvider: latest?.provider || "Not reported",
@@ -21448,7 +21512,7 @@ function createEvidenceBundle(input, format, timestamp = /* @__PURE__ */ new Dat
     const recordLines = entry.osdr_records.length > 0 ? [
       `**OSDR record metadata (\`osdr_records\`):**`,
       ...entry.osdr_records.map(
-        (rec) => `- ${rec.accession}: version=${rec.osdr_record_version}; retrieved_utc=${rec.retrieved_utc}; source=${rec.source_url}; data_quality=${rec.data_quality}; linked_publications=${rec.linked_publication_count}`
+        (rec) => `- ${rec.accession}: version=${rec.osdr_record_version}; source_mode=${rec.source_mode}; curated_snapshot_utc=${rec.curated_snapshot_utc}; source=${rec.source_url}; data_quality=${rec.data_quality}; linked_publications=${rec.linked_publication_count}`
       )
     ] : [`**OSDR record metadata (\`osdr_records\`):** None cited`];
     return [
@@ -21466,8 +21530,9 @@ function createEvidenceBundle(input, format, timestamp = /* @__PURE__ */ new Dat
       `**Model:** ${entry.model}`,
       `**Provider:** ${entry.provider}`,
       `**Source provenance (\`source_provenance\`):** ${entry.source_provenance}`,
+      `**Metadata source mode (\`source_mode\`):** ${entry.source_mode}`,
       `**OSDR record version (\`osdr_record_version\`):** ${entry.osdr_record_version}`,
-      `**Retrieved UTC (\`retrieved_utc\`):** ${entry.retrieved_utc}`,
+      `**Curated snapshot UTC (\`curated_snapshot_utc\`):** ${entry.curated_snapshot_utc}`,
       ...recordLines
     ].join("\n");
   });
@@ -21476,8 +21541,9 @@ function createEvidenceBundle(input, format, timestamp = /* @__PURE__ */ new Dat
       "# OSDR ChatBot Evidence Bundle",
       "",
       `**Format version:** 1.1`,
-      `**Generated (UTC):** ${generatedAt}`,
-      `**Retrieved (UTC):** ${generatedAt}`,
+      `**Exported (UTC):** ${generatedAt}`,
+      `**Metadata source mode:** ${topSourceMode}`,
+      `**Curated snapshot (UTC):** ${topSnapshotUtc}`,
       `**OSDR record versions:** ${summarizeRecordVersions(osdrRecordsSummary)}`,
       "",
       ...sections,

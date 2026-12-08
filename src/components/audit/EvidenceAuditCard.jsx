@@ -159,9 +159,13 @@ export default function EvidenceAuditCard({ evidenceMap, onClose }) {
                   <span className="awg-ev-study-id">{meta.study_id}</span>
                   <span
                     className="awg-ev-verified-pill"
-                    title="App-level curation heuristic (not listed in NASA OSDR record)"
+                    title="App-level curated manifest check (not an official NASA OSDR record field)"
                   >
-                    ✓ {meta.dataQuality.toUpperCase()} · App Heuristic
+                    {meta.dataQuality === "verified"
+                      ? "Curated Snapshot · App Heuristic"
+                      : meta.dataQuality === "partially_verified"
+                        ? "Partial Snapshot · App Heuristic"
+                        : "Unresolved · App Heuristic"}
                   </span>
                 </div>
                 <a

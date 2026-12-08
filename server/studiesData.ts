@@ -110,7 +110,7 @@ export const INITIAL_STUDIES: OSDRStudy[] = [
     publication_title: "",
     publication_authors: "",
     managing_center: "NASA Ames Research Center / JSC",
-    release_date: "2022-06-20",
+    release_date: "2024-12-16",
     data_quality: "verified",
     file_count: 24,
     files: [
@@ -304,7 +304,7 @@ export const INITIAL_STUDIES: OSDRStudy[] = [
   {
     study_id: "OSD-255",
     title: "Spaceflight influences gene expression, photoreceptor integrity, and oxidative stress-related damage in the murine retina",
-    description: "Rodent Research-9 (RR-9 / SpaceX-12) 35-day ISS RNA sequencing dataset (16 distinct male C57BL/6J mouse right-retina samples: 8 Space Flight, 8 Ground Control; GEO GSE131954). GEO GSE131954 RNA-seq enrichment covers visual perception, phototransduction, and retina/photoreceptor phenotype categories under extreme p >> n (n=16) constraints (oxidative stress comes from companion immunofluorescence staining; apoptosis is not listed in GSE131954 RNA-seq pathway summaries).",
+    description: "Rodent Research-9 (RR-9 / SpaceX-12) 35-day ISS RNA sequencing dataset (16 distinct male C57BL/6J mouse right-retina samples: 8 Space Flight, 8 Ground Control; GEO GSE131954). GEO GSE131954 and the OSDR description report DEG enrichment for visual perception, phototransduction, and retina/photoreceptor phenotype categories without specifying a uniform net direction (do not assert overall up-regulation or down-regulation; oxidative stress comes from companion immunofluorescence staining; apoptosis is not listed in GSE131954 RNA-seq pathway summaries).",
     organism: "Mus musculus (Mouse, C57BL/6J male)",
     material_type: "Retina, Photoreceptor layer (Right retina)",
     assay_measurement: "transcription profiling / RNA-seq (Transcriptomics)",

@@ -16,6 +16,8 @@ export interface EvidenceBundleEntryInput {
 export interface EvidenceBundleStudyRecord {
   accession: string;
   osdr_record_version: string;
+  source_mode: "live_api" | "curated_snapshot";
+  curated_snapshot_utc: string;
   retrieved_utc: string;
   source_url: string;
   data_quality: string;
@@ -29,7 +31,9 @@ interface EvidenceBundleEntry {
   model: string;
   provider: string;
   source_provenance: EvidenceSourceProvenance;
+  source_mode: "live_api" | "curated_snapshot" | "hybrid";
   osdr_record_version: string;
+  curated_snapshot_utc: string;
   retrieved_utc: string;
   osdr_records: EvidenceBundleStudyRecord[];
 }
@@ -72,14 +76,31 @@ function resolveSourceProvenance(entry: EvidenceBundleEntryInput, provider: stri
   return provider === "local_deterministic" ? "osdr_record" : "llm_synthesis";
 }
 
+function formatEvidenceDataQuality(rawTier: string): string {
+  switch (rawTier) {
+    case "verified":
+      return "curated_snapshot_match (App Heuristic, not an OSDR record field)";
+    case "partially_verified":
+      return "partial_curated_match (App Heuristic, not an OSDR record field)";
+    default:
+      return "unresolved (App Heuristic, not an OSDR record field)";
+  }
+}
+
 function buildOsdrRecords(accessions: string[], generatedAt: string): EvidenceBundleStudyRecord[] {
   return accessions.map((accession) => {
     const manifest = getStudyManifest(accession);
     const study = getStudyById(accession);
     const osdrRecordVersion =
       manifest?.osdrRecordVersion || "Not specified in local OSDR manifest";
+    const sourceMode: "live_api" | "curated_snapshot" =
+      study?.source_type === "live_api" ? "live_api" : "curated_snapshot";
+    const curatedSnapshotUtc =
+      manifest?.sourceRetrievalTimestamp || study?.fetched_at || generatedAt;
     const retrievedUtc =
-      study?.fetched_at || manifest?.sourceRetrievalTimestamp || generatedAt;
+      sourceMode === "live_api"
+        ? study?.fetched_at || curatedSnapshotUtc
+        : curatedSnapshotUtc;
     const sourceUrl =
       manifest?.osdrRecordUrl || `https://osdr.nasa.gov/bio/repo/data/studies/${accession}`;
     const rawTier = manifest?.confidence || study?.data_quality || "unresolved";
@@ -91,9 +112,11 @@ function buildOsdrRecords(accessions: string[], generatedAt: string): EvidenceBu
     return {
       accession,
       osdr_record_version: osdrRecordVersion,
+      source_mode: sourceMode,
+      curated_snapshot_utc: curatedSnapshotUtc,
       retrieved_utc: retrievedUtc,
       source_url: sourceUrl,
-      data_quality: `${rawTier} (App Heuristic, not listed in OSDR record)`,
+      data_quality: formatEvidenceDataQuality(rawTier),
       linked_publication_count: linkedPublicationCount,
     };
   });
@@ -106,8 +129,19 @@ function summarizeRecordVersions(records: EvidenceBundleStudyRecord[]): string {
   return versions.length > 0 ? versions.join(", ") : "not listed in record";
 }
 
-function summarizeRetrievedUtc(records: EvidenceBundleStudyRecord[], fallbackUtc: string): string {
-  const timestamps = Array.from(new Set(records.map((rec) => rec.retrieved_utc).filter(Boolean)));
+function summarizeSourceMode(
+  records: EvidenceBundleStudyRecord[]
+): "live_api" | "curated_snapshot" | "hybrid" {
+  if (records.length === 0) return "curated_snapshot";
+  const modes = new Set(records.map((r) => r.source_mode));
+  if (modes.size > 1) return "hybrid";
+  return modes.has("live_api") ? "live_api" : "curated_snapshot";
+}
+
+function summarizeSnapshotUtc(records: EvidenceBundleStudyRecord[], fallbackUtc: string): string {
+  const timestamps = Array.from(
+    new Set(records.map((rec) => rec.curated_snapshot_utc).filter(Boolean))
+  );
   if (timestamps.length === 0) return fallbackUtc;
   if (timestamps.length === 1) return timestamps[0];
   return timestamps.join(", ");
@@ -117,6 +151,7 @@ function normalizeEntry(entry: EvidenceBundleEntryInput, generatedAt: string): E
   const provider = asText(entry.provider) || "Not reported";
   const citedAccessions = collectAccessions(entry);
   const osdrRecords = buildOsdrRecords(citedAccessions, generatedAt);
+  const snapshotSummary = summarizeSnapshotUtc(osdrRecords, generatedAt);
   return {
     userPrompt: asText(entry.prompt),
     assistantResponse: asText(entry.response),
@@ -124,8 +159,10 @@ function normalizeEntry(entry: EvidenceBundleEntryInput, generatedAt: string): E
     model: asText(entry.model) || "Not reported",
     provider,
     source_provenance: resolveSourceProvenance(entry, provider),
+    source_mode: summarizeSourceMode(osdrRecords),
     osdr_record_version: summarizeRecordVersions(osdrRecords),
-    retrieved_utc: summarizeRetrievedUtc(osdrRecords, generatedAt),
+    curated_snapshot_utc: snapshotSummary,
+    retrieved_utc: snapshotSummary,
     osdr_records: osdrRecords,
   };
 }
@@ -146,6 +183,8 @@ export function createEvidenceBundle(
     }
   }
   const osdrRecordsSummary = Array.from(uniqueRecordsMap.values());
+  const topSourceMode = summarizeSourceMode(osdrRecordsSummary);
+  const topSnapshotUtc = summarizeSnapshotUtc(osdrRecordsSummary, generatedAt);
 
   if (format === "json") {
     const latest = entries[entries.length - 1];
@@ -154,7 +193,10 @@ export function createEvidenceBundle(
         {
           formatVersion: "1.1",
           generatedAt,
-          retrieved_utc: generatedAt,
+          exported_utc: generatedAt,
+          metadata_source_mode: topSourceMode,
+          curated_snapshot_utc: topSnapshotUtc,
+          retrieved_utc: topSnapshotUtc,
           osdr_record_version: summarizeRecordVersions(osdrRecordsSummary),
           activeModel: latest?.model || "Not reported",
           activeProvider: latest?.provider || "Not reported",
@@ -177,7 +219,7 @@ export function createEvidenceBundle(
             `**OSDR record metadata (\`osdr_records\`):**`,
             ...entry.osdr_records.map(
               (rec) =>
-                `- ${rec.accession}: version=${rec.osdr_record_version}; retrieved_utc=${rec.retrieved_utc}; source=${rec.source_url}; data_quality=${rec.data_quality}; linked_publications=${rec.linked_publication_count}`
+                `- ${rec.accession}: version=${rec.osdr_record_version}; source_mode=${rec.source_mode}; curated_snapshot_utc=${rec.curated_snapshot_utc}; source=${rec.source_url}; data_quality=${rec.data_quality}; linked_publications=${rec.linked_publication_count}`
             ),
           ]
         : [`**OSDR record metadata (\`osdr_records\`):** None cited`];
@@ -197,8 +239,9 @@ export function createEvidenceBundle(
       `**Model:** ${entry.model}`,
       `**Provider:** ${entry.provider}`,
       `**Source provenance (\`source_provenance\`):** ${entry.source_provenance}`,
+      `**Metadata source mode (\`source_mode\`):** ${entry.source_mode}`,
       `**OSDR record version (\`osdr_record_version\`):** ${entry.osdr_record_version}`,
-      `**Retrieved UTC (\`retrieved_utc\`):** ${entry.retrieved_utc}`,
+      `**Curated snapshot UTC (\`curated_snapshot_utc\`):** ${entry.curated_snapshot_utc}`,
       ...recordLines,
     ].join("\n");
   });
@@ -208,8 +251,9 @@ export function createEvidenceBundle(
       "# OSDR ChatBot Evidence Bundle",
       "",
       `**Format version:** 1.1`,
-      `**Generated (UTC):** ${generatedAt}`,
-      `**Retrieved (UTC):** ${generatedAt}`,
+      `**Exported (UTC):** ${generatedAt}`,
+      `**Metadata source mode:** ${topSourceMode}`,
+      `**Curated snapshot (UTC):** ${topSnapshotUtc}`,
       `**OSDR record versions:** ${summarizeRecordVersions(osdrRecordsSummary)}`,
       "",
       ...sections,
