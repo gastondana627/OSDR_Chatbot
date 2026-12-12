@@ -10055,7 +10055,7 @@ init_osdrClient();
 // server/radarSnapshot.json
 var radarSnapshot_default = {
   schemaVersion: "1.2.0",
-  generatedAt: "2026-12-11T07:52:34.031Z",
+  generatedAt: "2026-12-12T00:59:33.383Z",
   currentMonthLabel: "Last 30 Days",
   currentQuarterLabel: "2026-Q4",
   previousQuarterLabel: "2026-Q3",
@@ -10217,7 +10217,7 @@ var radarSnapshot_default = {
       inScopeCount: 12,
       preOsdrCount: 12,
       liveOsdrCount: 0,
-      filteredOutNonSpaceCount: 8
+      filteredOutNonSpaceCount: 7
     },
     {
       id: "kirill-grigorev",
@@ -10331,7 +10331,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-12-07",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10393,7 +10393,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-11-25",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.781Z",
+        fetched_at: "2026-12-12T00:59:33.802Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10465,7 +10465,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-11-18",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.781Z",
+        fetched_at: "2026-12-12T00:59:33.802Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10537,7 +10537,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-11-04",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10609,7 +10609,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-11-04",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.781Z",
+        fetched_at: "2026-12-12T00:59:33.802Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10671,7 +10671,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-10-28",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.781Z",
+        fetched_at: "2026-12-12T00:59:33.802Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10733,7 +10733,7 @@ var radarSnapshot_default = {
         managing_center: "Marshall Space Flight Center (MSFC)",
         release_date: "2026-10-21",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.781Z",
+        fetched_at: "2026-12-12T00:59:33.802Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10795,7 +10795,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-10-21",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.781Z",
+        fetched_at: "2026-12-12T00:59:33.802Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10857,7 +10857,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-09-28",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10929,7 +10929,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-09-21",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.802Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10991,7 +10991,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-09-17",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11053,7 +11053,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-08-14",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11126,7 +11126,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11199,7 +11199,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11272,7 +11272,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11344,7 +11344,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-06-16",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11406,7 +11406,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-06-09",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11478,7 +11478,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-27",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11540,7 +11540,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-05-21",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11602,7 +11602,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-05-20",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11674,7 +11674,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-19",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11746,7 +11746,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-15",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11808,7 +11808,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-05-11",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11880,7 +11880,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-08",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11952,7 +11952,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-04-29",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12014,7 +12014,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-04-28",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12086,7 +12086,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-03-03",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12158,7 +12158,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-03-03",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12230,7 +12230,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-02-26",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12302,7 +12302,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12374,7 +12374,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12446,7 +12446,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12518,7 +12518,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12590,7 +12590,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:37.782Z",
+        fetched_at: "2026-12-12T00:59:33.803Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12663,7 +12663,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-02-04",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:40.584Z",
+        fetched_at: "2026-12-12T00:59:34.242Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12725,7 +12725,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2025-12-22",
         file_count: 0,
-        fetched_at: "2026-12-11T07:52:38.441Z",
+        fetched_at: "2026-12-12T00:59:34.176Z",
         source_type: "cached_snapshot"
       }
     }
@@ -14280,47 +14280,6 @@ var radarSnapshot_default = {
       ]
     },
     {
-      id: "amber-paul-10-1038-S41577-025-01226-6",
-      leadId: "amber-paul",
-      leadName: "Amber M. Paul",
-      leadRole: "Animal AWG Chair",
-      leadSubgroup: "Animal",
-      leadOrcid: "0000-0002-1657-3618",
-      spotlight: false,
-      status: "pre_osdr_signal",
-      sourcePlatform: "ORCID + OpenAlex",
-      title: "Astroimmunology: the effects of spaceflight and its associated stressors on the immune system",
-      journal: "NATURE REVIEWS IMMUNOLOGY",
-      publishedDate: "2026-02-11",
-      quarterLabel: "2026-Q1",
-      windowBucket: "archive",
-      isRecentMonth: false,
-      isPreprint: false,
-      doi: "10.1038/S41577-025-01226-6",
-      url: "https://doi.org/10.1038/s41577-025-01226-6",
-      externalAccessions: [],
-      linkedOsdIds: [],
-      scopeMatchedBy: [
-        "spaceflight",
-        "Gravitropism / TOAST / Astrobiology"
-      ],
-      summarySnippet: "As humans embark on longer and deeper missions into space, it is crucial to understand how spaceflight impacts the immune system. Decades of discoveries, bolstered by recent multiomic analyses, have identified key immune processes that are affected by the spaceflight environment. These fin\u2026",
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Bridge Pre-OSDR Topic to Indexed Studies",
-          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Amber M. Paul's release.",
-          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Astroimmunology: the effects of spaceflight and its associated stressors on the immune ..." (Animal)?'
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] Animal Pre-OSDR Watch Alert Hook",
-          detail: "Auto-watch Amber M. Paul's ORCID / bioRxiv DOI (10.1038/S41577-025-01226-6) for new OSD-* deposition links in future weekly syncs.",
-          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
-        }
-      ]
-    },
-    {
       id: "begum-mathyk-10-1016-j-rbmo-2025-105431",
       leadId: "begum-mathyk",
       leadName: "Begum Aydogan Mathyk",
@@ -14680,6 +14639,46 @@ var radarSnapshot_default = {
           title: "[ROADMAP] AI/ML AWG Benchmark & Schema Contract Hook",
           detail: "Align ChatBot's Copy Schema Contract JSON (animal-disjoint folds & inner-fold scaling) with Lauren M. Sanders's latest AI/ML methodology.",
           extensionTarget: "server/awg.ts (recommendedCvStrategy)"
+        }
+      ]
+    },
+    {
+      id: "amber-paul-10-1038-S41577-025-01226-6",
+      leadId: "amber-paul",
+      leadName: "Amber M. Paul",
+      leadRole: "Animal AWG Chair",
+      leadSubgroup: "Animal",
+      leadOrcid: "0000-0002-1657-3618",
+      spotlight: false,
+      status: "pre_osdr_signal",
+      sourcePlatform: "ORCID + OpenAlex",
+      title: "Astroimmunology: the effects of spaceflight and its associated stressors on the immune system",
+      journal: "NATURE REVIEWS IMMUNOLOGY",
+      publishedDate: "2025-10-16",
+      quarterLabel: "2025-Q4",
+      windowBucket: "archive",
+      isRecentMonth: false,
+      isPreprint: false,
+      doi: "10.1038/S41577-025-01226-6",
+      url: "https://doi.org/10.1038/s41577-025-01226-6",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "spaceflight",
+        "Gravitropism / TOAST / Astrobiology"
+      ],
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Amber M. Paul's release.",
+          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Astroimmunology: the effects of spaceflight and its associated stressors on the immune ..." (Animal)?'
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] Animal Pre-OSDR Watch Alert Hook",
+          detail: "Auto-watch Amber M. Paul's ORCID / bioRxiv DOI (10.1038/S41577-025-01226-6) for new OSD-* deposition links in future weekly syncs.",
+          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
         }
       ]
     },
@@ -16818,9 +16817,9 @@ var radarSnapshot_default = {
     }
   ],
   scopeAudit: {
-    totalWorksScanned: 344,
+    totalWorksScanned: 343,
     inScopeCount: 99,
-    filteredOutNonSpaceCount: 63,
+    filteredOutNonSpaceCount: 62,
     filterDescription: "Strictly scoped to NASA OSDR, GeneLab AWG, Space Biology, microgravity, space radiation, SOMA, and SANS domains."
   }
 };
