@@ -1,15 +1,45 @@
 /**
- * LEO Dosimetry · SAA/GCR Separation & Pass-Audit Client-Side Parity Engine
+ * LEO Dosimetry - SAA/GCR Separation & Pass-Audit Client-Side Parity Engine (v1.2.0)
+ * Author: Gaston Dana (@GasMan), Volunteer Open-Science Contributor to NASA OSDR AWG.
  *
  * Mathematically mirrors `scripts/leo_saa_eval.py` for NASA OSDR AWG Thread #3665
  * ("LEO Dosimetry - SAA/GCR Separation Using ML"):
- *   - Hysteresis (enter=0.65, exit=0.35) & Merge (threshold=0.50, gap=2.0 min) segmentation
+ *   - Default untuned 0.00 boundary baseline (Merge, gap=2.0 min; 0.50 in [0, 1] probability mode)
+ *   - Toggleable Exploratory Hysteresis preset (+0.20 / -0.10 signed, 0.65 / 0.35 probability; tuned on W1/W2)
  *   - Hybrid "Arm-and-Confirm" two-stage trigger state machine (IDLE -> ARMED -> ACTIVE_SAA -> COOLDOWN)
  *   - Pass-level Precision / Recall / F1 + seeded pass-level bootstrap 95% CIs (1,000 resamples, seed=42)
- *   - Entry Lead/Lag (min), Exit Lag (min), False Alarms/Day, SAA Dose Fraction (%)
- *   - Automated Label Discrepancy Auditor (flags 3/3 missing human labels, boundary divergence, NASA false alarms)
- *   - Vector SVG publication snapshot generator
+ *   - Lag parity (#248): mean entry/exit lag (min, det - hum) + median entry lead (s, pos=earlier) & median exit lag (s)
+ *   - Raw False Alarm (FA) counts alongside FA/observed day (#249) + SAA Dose Fraction (%)
+ *   - SPACEDOS Collaborative Model Comparison CSV Exporter & Validator (Post #264 / Dec 10 Brief)
+ *   - Automated Label Discrepancy Auditor & vector SVG publication snapshot generator
  */
+
+export const LEO_SCHEMA_VERSION = "1.2.0";
+export const DEFAULT_LEO_RULE = "merge";
+export const DEFAULT_DEMO_ORIGIN_UTC = "2020-11-04T00:00:00Z";
+export const SPACEDOS_CSV_HEADER = ["model_id", "start_utc", "end_utc"];
+
+export const LAG_SIGN_CONVENTIONS = {
+  entry_lead_lag_min:
+    "mean(detector_start - human_start) in minutes (positive = late, negative = earlier)",
+  exit_lag_min:
+    "mean(detector_end - human_end) in minutes (positive = late exit, negative = early exit)",
+  median_entry_lead_s:
+    "median(human_start - detector_start) in seconds (positive = earlier; reconciles with #244/#247)",
+  median_exit_lag_s:
+    "median(detector_end - human_end) in seconds (positive = late exit)",
+};
+
+export const GROUND_TRUTH_SCOPE = {
+  ruling_ref: "Martin Dec 8, 2026 (#255-#259)",
+  official_reference_window: "15 Oct - 7 Nov 2020",
+  train_window: "15 Oct - 3 Nov 2020",
+  held_out_test_window: "4 - 7 Nov 2020",
+  retired_non_ground_truth:
+    "Late Nov / early Dec Window 2 marks and PASS_26 are retired as non-ground-truth working notes.",
+  default_threshold_policy:
+    "Default evaluation uses the untuned 0.00 boundary baseline (Merge); Hysteresis (+0.20 / -0.10) is retained as an exploratory preset (tuned on W1/W2).",
+};
 
 export const LEO_DEMO_BADGE =
   "Illustrative Synthetic LEO Demo - drop your own pass CSV/JSON to audit real telemetry";
@@ -75,8 +105,19 @@ function roundN(val, decimals) {
   return Object.is(rounded, -0) ? 0 : rounded;
 }
 
+function round2(val) {
+  return roundN(val, 2);
+}
+
 function round3(val) {
   return roundN(val, 3);
+}
+
+function medianValue(values) {
+  if (!values || !values.length) return null;
+  const sorted = values.slice().sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : 0.5 * (sorted[mid - 1] + sorted[mid]);
 }
 
 function round4(val) {
@@ -865,11 +906,23 @@ function evaluateRule(groupedPasses, rule, observedDays, scoringConfig, nBoot, s
         hybrid_exit_lag_min: perDetMatch.hybrid.exit_lags.length
           ? round3(perDetMatch.hybrid.exit_lags[0])
           : null,
+        hybrid_entry_lead_s: perDetMatch.hybrid.entry_lags.length
+          ? round2(-perDetMatch.hybrid.entry_lags[0] * 60.0)
+          : null,
+        hybrid_exit_lag_s: perDetMatch.hybrid.exit_lags.length
+          ? round2(perDetMatch.hybrid.exit_lags[0] * 60.0)
+          : null,
         nasa_entry_lag_min: perDetMatch.nasa_flag.entry_lags.length
           ? round3(perDetMatch.nasa_flag.entry_lags[0])
           : null,
         nasa_exit_lag_min: perDetMatch.nasa_flag.exit_lags.length
           ? round3(perDetMatch.nasa_flag.exit_lags[0])
+          : null,
+        nasa_entry_lead_s: perDetMatch.nasa_flag.entry_lags.length
+          ? round2(-perDetMatch.nasa_flag.entry_lags[0] * 60.0)
+          : null,
+        nasa_exit_lag_s: perDetMatch.nasa_flag.exit_lags.length
+          ? round2(perDetMatch.nasa_flag.exit_lags[0] * 60.0)
           : null,
       },
       discrepancy_code: discrepancyItem ? discrepancyItem.code : null,
@@ -906,6 +959,8 @@ function evaluateRule(groupedPasses, rule, observedDays, scoringConfig, nBoot, s
     const exitMean = xLags.length
       ? xLags.reduce((acc, v) => acc + v, 0) / xLags.length
       : null;
+    const medianEntryLeadS = eLags.length ? medianValue(eLags.map((v) => -v * 60.0)) : null;
+    const medianExitLagS = xLags.length ? medianValue(xLags.map((v) => v * 60.0)) : null;
     const faPerDay = fpSum / Math.max(observedDays, 1 / 24);
     const dosePct = totalDose > 0 ? (100 * detectorDose[det]) / totalDose : 0;
 
@@ -915,6 +970,7 @@ function evaluateRule(groupedPasses, rule, observedDays, scoringConfig, nBoot, s
       tp: tpSum,
       fp: fpSum,
       fn: fnSum,
+      false_alarms_raw: fpSum,
       precision: round4(prec),
       recall: round4(rec),
       f1: round4(f1),
@@ -922,6 +978,8 @@ function evaluateRule(groupedPasses, rule, observedDays, scoringConfig, nBoot, s
       delta_f1_vs_nasa: null,
       entry_lead_lag_min: round3(entryMean),
       exit_lag_min: round3(exitMean),
+      median_entry_lead_s: round2(medianEntryLeadS),
+      median_exit_lag_s: round2(medianExitLagS),
       false_alarms_per_day: round3(faPerDay),
       saa_dose_fraction_pct: round3(dosePct),
     };
@@ -956,12 +1014,21 @@ function evaluateRule(groupedPasses, rule, observedDays, scoringConfig, nBoot, s
             enter_threshold: round4(cfg.enter_threshold),
             exit_threshold: round4(cfg.exit_threshold),
             min_duration_min: round4(cfg.min_duration_min),
+            preset_id: "exploratory_hysteresis",
+            preset_label: "Exploratory (tuned on W1/W2)",
+            is_exploratory: true,
           }
         : {
             score_mode: cfg.score_mode,
             threshold: round4(cfg.merge_threshold),
             merge_gap_min: round4(cfg.merge_gap_min),
             min_duration_min: round4(cfg.min_duration_min),
+            preset_id: "baseline_000",
+            preset_label:
+              cfg.score_mode === "signed"
+                ? "0.00 Baseline (untuned)"
+                : "0.50 Baseline (untuned)",
+            is_exploratory: false,
           },
     scoreboard,
     human_saa_dose_fraction_pct: round3(totalDose > 0 ? (100 * humanDose) / totalDose : 0),
@@ -970,9 +1037,73 @@ function evaluateRule(groupedPasses, rule, observedDays, scoringConfig, nBoot, s
   };
 }
 
+const ISO_UTC_Z_REGEX = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,6}))?Z$/;
+
+export function formatUtcIsoZ(epochMs) {
+  const roundedMs = Math.round(Number(epochMs));
+  const dt = new Date(roundedMs);
+  if (!Number.isFinite(dt.getTime())) {
+    throw new Error(`Invalid UTC timestamp epoch: ${epochMs}`);
+  }
+  const iso = dt.toISOString();
+  if (iso.endsWith(".000Z")) {
+    return `${iso.slice(0, -5)}Z`;
+  }
+  return iso.replace(/(\.\d*?[1-9])0+Z$/, "$1Z");
+}
+
+export function parseSpacedosUtcIsoZ(raw) {
+  const s = String(raw ?? "").trim();
+  const match = ISO_UTC_Z_REGEX.exec(s);
+  if (!match) {
+    throw new Error(
+      `Timestamp '${s}' must be ISO 8601 UTC ending in 'Z' (e.g., 2020-11-04T05:12:00Z).`
+    );
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = Number(match[6]);
+  const fracRaw = match[7] || "";
+  const ms = fracRaw ? Math.round(Number(`0.${fracRaw}`) * 1000) : 0;
+
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) {
+    throw new Error(`Timestamp '${s}' contains out-of-range calendar or clock values.`);
+  }
+  const epochMs = Date.UTC(year, month - 1, day, hour, minute, second, ms);
+  const check = new Date(epochMs);
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day ||
+    check.getUTCHours() !== hour ||
+    check.getUTCMinutes() !== minute ||
+    check.getUTCSeconds() !== second
+  ) {
+    throw new Error(`Timestamp '${s}' is not a valid calendar date.`);
+  }
+  return epochMs;
+}
+
+function resolveOriginUtcFromRows(rows, fallbackOriginUtc = null) {
+  for (const r of rows) {
+    if (r.epoch_s !== null && r.epoch_s !== undefined && Number.isFinite(Number(r.epoch_s))) {
+      const originEpochMs = (Number(r.epoch_s) - Number(r.time_min || 0) * 60.0) * 1000.0;
+      return formatUtcIsoZ(originEpochMs);
+    }
+  }
+  return fallbackOriginUtc || null;
+}
+
 export function evaluateLeoRows(rows, options = {}) {
   const bootstrapResamples = options.bootstrapResamples ?? DEFAULT_BOOTSTRAP_RESAMPLES;
   const seed = options.seed ?? DEFAULT_SEED;
+  const defaultRule =
+    String(options.defaultRule || DEFAULT_LEO_RULE).trim().toLowerCase() === "hysteresis"
+      ? "hysteresis"
+      : DEFAULT_LEO_RULE;
   const datasetLabel = options.datasetLabel || "LEO Dosimetry SAA/GCR Pass Cohort";
   const note =
     options.note ||
@@ -980,6 +1111,7 @@ export function evaluateLeoRows(rows, options = {}) {
 
   const { rows: normRows, bFieldUnit, normalizedFromNt } = normalizeBFieldRows(rows);
   const scoringConfig = resolveScoringConfig(normRows, options);
+  const originUtc = resolveOriginUtcFromRows(normRows, options.originUtc || null);
 
   const groupedMap = new Map();
   for (const row of normRows) {
@@ -1030,7 +1162,7 @@ export function evaluateLeoRows(rows, options = {}) {
   const isIllustrativeDemo = Boolean(options.isIllustrativeDemo);
 
   return {
-    schema_version: "1.1.0",
+    schema_version: LEO_SCHEMA_VERSION,
     summary: {
       total_samples: normRows.length,
       total_passes: groupedPasses.length,
@@ -1039,12 +1171,16 @@ export function evaluateLeoRows(rows, options = {}) {
       observed_min: round3(observedMin),
       observed_days: round4(observedDays),
       outage_gap_count: outageGapCount,
+      default_rule: defaultRule,
+      origin_utc: originUtc,
       score_mode: scoringConfig.score_mode,
       detected_score_mode: scoringConfig.detected_score_mode,
       score_range: [scoringConfig.score_min, scoringConfig.score_max],
       b_field_unit: bFieldUnit,
       b_field_normalized_to_ut: normalizedFromNt,
       nasa_box_diagnostics: nasaBoxDiagnostics,
+      lag_sign_conventions: { ...LAG_SIGN_CONVENTIONS },
+      ground_truth_scope: { ...GROUND_TRUTH_SCOPE },
       bootstrap_resamples: bootstrapResamples,
       seed,
     },
@@ -1053,7 +1189,7 @@ export function evaluateLeoRows(rows, options = {}) {
     provenance: {
       method:
         options.method ||
-        "Pass-level SAA/GCR Eval · Merge & Hysteresis · Hybrid Arm-and-Confirm · Bootstrap 95% CI (local browser JS)",
+        "Pass-level SAA/GCR Eval - 0.00 Baseline (Merge) & Exploratory Hysteresis - Hybrid Arm-and-Confirm - Bootstrap 95% CI (local browser JS v1.2.0)",
       dataset_label: datasetLabel,
       note,
     },
@@ -1167,17 +1303,21 @@ export function parseLeoCsvText(csvText, filename = "leo_passes.csv") {
   const parsed = [];
   for (const r of rawDicts) {
     let tVal = timeCol ? toNumOrNull(r[timeCol]) : null;
-    if (tVal === null && tsCol && r[tsCol]) {
+    let epochS = null;
+    if (tsCol && r[tsCol]) {
       const ms = parseTimestampMs(r[tsCol]);
       if (Number.isFinite(ms)) {
         if (originMs === null) originMs = ms;
-        tVal = (ms - originMs) / 60000;
+        epochS = ms / 1000.0;
+        if (tVal === null) {
+          tVal = (ms - originMs) / 60000;
+        }
       }
     }
     const fluxVal = toNumOrNull(r[fluxCol]);
     if (tVal === null || fluxVal === null) continue;
 
-    parsed.push({
+    const rowObj = {
       time_min: tVal,
       flux: fluxVal,
       b_field: bCol ? toNumOrNull(r[bCol]) : null,
@@ -1187,7 +1327,11 @@ export function parseLeoCsvText(csvText, filename = "leo_passes.csv") {
       model_b: mbCol ? toNumOrNull(r[mbCol]) : null,
       human_label: humanCol ? toNumOrNull(r[humanCol]) : null,
       pass_id: passCol ? String(r[passCol] || "").trim() : "",
-    });
+    };
+    if (epochS !== null) {
+      rowObj.epoch_s = epochS;
+    }
+    parsed.push(rowObj);
   }
 
   if (parsed.length < 6) {
@@ -1281,10 +1425,19 @@ export function evaluateLeoCsvText(csvText, options = {}) {
 
 export function extractRowsFromEvalPayload(payload) {
   if (!payload || !payload.pass_traces) return [];
+  const originUtc = payload.summary?.origin_utc || null;
+  let originEpochS = null;
+  if (originUtc) {
+    try {
+      originEpochS = parseSpacedosUtcIsoZ(originUtc) / 1000.0;
+    } catch {
+      originEpochS = null;
+    }
+  }
   const rows = [];
   for (const [passId, trace] of Object.entries(payload.pass_traces)) {
     for (const pt of trace || []) {
-      rows.push({
+      const row = {
         pass_id: passId,
         time_min: pt.time_min,
         flux: pt.flux,
@@ -1294,7 +1447,11 @@ export function extractRowsFromEvalPayload(payload) {
         model_a: pt.model_a ?? 0,
         model_b: pt.model_b ?? 0,
         human_label: pt.human_label ?? 0,
-      });
+      };
+      if (originEpochS !== null && Number.isFinite(Number(pt.time_min))) {
+        row.epoch_s = originEpochS + Number(pt.time_min) * 60.0;
+      }
+      rows.push(row);
     }
   }
   rows.sort((a, b) => a.time_min - b.time_min);
@@ -1530,6 +1687,299 @@ export function serializeDiscrepanciesToCsv(discrepancies = [], passes = []) {
   return `${header}\n${rows.join("\n")}${rows.length ? "\n" : ""}`;
 }
 
+/**
+ * Export predicted SAA intervals strictly matching the Dec 10, 2026 SPACEDOS Collaborative
+ * Model Comparison Participant Brief (Post #264):
+ *   - UTF-8 CSV with exact header: model_id,start_utc,end_utc
+ *   - ISO 8601 UTC timestamps ending in 'Z'
+ *   - Strictly sorted by start_utc
+ *   - Positive-duration (end_utc > start_utc), non-overlapping [start, end) intervals
+ */
+export function exportSpacedosIntervalsCsv(dataset, options = {}) {
+  const modelId = String(options.modelId || "").trim();
+  if (!modelId) {
+    throw new Error("modelId must be a non-empty string for SPACEDOS CSV export.");
+  }
+  const detector = options.detector || "hybrid";
+  const ruleKey = options.rule || dataset?.summary?.default_rule || DEFAULT_LEO_RULE;
+  const ruleObj = dataset?.rules?.[ruleKey];
+  if (!ruleObj) {
+    throw new Error(`Unknown rule '${ruleKey}'; expected 'merge' or 'hysteresis'.`);
+  }
+
+  const originStr =
+    options.originUtc ||
+    dataset?.summary?.origin_utc ||
+    (dataset?.isIllustrativeDemo ? DEFAULT_DEMO_ORIGIN_UTC : null);
+  if (!originStr) {
+    throw new Error(
+      "Dataset has relative time_min only (no UTC timestamps). Provide originUtc (ISO 8601 UTC ending in 'Z')."
+    );
+  }
+  const originMs = parseSpacedosUtcIsoZ(originStr);
+
+  const rawIntervals = [];
+  for (const passObj of ruleObj.passes || []) {
+    const events = passObj?.events?.[detector] || [];
+    for (const ev of events) {
+      const sMin = Number(ev.start);
+      const eMin = Number(ev.end);
+      if (!Number.isFinite(sMin) || !Number.isFinite(eMin) || eMin <= sMin) continue;
+      const sMs = originMs + sMin * 60000.0;
+      const eMs = originMs + eMin * 60000.0;
+      if (eMs > sMs) rawIntervals.push([sMs, eMs]);
+    }
+  }
+
+  rawIntervals.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+
+  const merged = [];
+  for (const [sMs, eMs] of rawIntervals) {
+    if (!merged.length) {
+      merged.push([sMs, eMs]);
+      continue;
+    }
+    const prev = merged[merged.length - 1];
+    if (sMs < prev[1] - 1e-3 || Math.abs(sMs - prev[0]) < 1e-3) {
+      prev[1] = Math.max(prev[1], eMs);
+    } else {
+      merged.push([sMs, eMs]);
+    }
+  }
+
+  const lines = [SPACEDOS_CSV_HEADER.join(",")];
+  for (const [sMs, eMs] of merged) {
+    const sStr = formatUtcIsoZ(sMs);
+    const eStr = formatUtcIsoZ(eMs);
+    if (parseSpacedosUtcIsoZ(eStr) <= parseSpacedosUtcIsoZ(sStr)) continue;
+    lines.push([modelId, sStr, eStr].map(csvCell).join(","));
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+function parseCsvLineStrict(line) {
+  const out = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cur += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      out.push(cur);
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+/**
+ * Validate a SPACEDOS Collaborative Model Comparison interval CSV against the Dec 10, 2026
+ * Participant Brief schema (exact parity with scripts/leo_saa_eval.py::validate_spacedos_csv_text).
+ */
+export function validateSpacedosCsvText(csvText, options = {}) {
+  const errors = [];
+  const warnings = [];
+  const cleaned = String(csvText ?? "").replace(/^\uFEFF/, "");
+  const rawLines = cleaned.split(/\r?\n/).filter((l) => l.trim() !== "");
+
+  if (!rawLines.length) {
+    errors.push({
+      row: null,
+      code: "EMPTY_FILE",
+      message: "SPACEDOS CSV is empty. Expected header: model_id,start_utc,end_utc.",
+    });
+    return {
+      valid: false,
+      schema: "spacedos_saa_intervals_v1",
+      expected_header: [...SPACEDOS_CSV_HEADER],
+      row_count: 0,
+      model_ids: [],
+      total_duration_s: 0,
+      errors,
+      warnings,
+    };
+  }
+
+  const header = parseCsvLineStrict(rawLines[0]);
+  const headerMatches =
+    header.length === SPACEDOS_CSV_HEADER.length &&
+    header.every((col, idx) => col === SPACEDOS_CSV_HEADER[idx]);
+  if (!headerMatches) {
+    errors.push({
+      row: 1,
+      code: "INVALID_HEADER",
+      message: `Header must be exactly 'model_id,start_utc,end_utc' (found: '${header.join(",")}').`,
+    });
+    return {
+      valid: false,
+      schema: "spacedos_saa_intervals_v1",
+      expected_header: [...SPACEDOS_CSV_HEADER],
+      row_count: Math.max(0, rawLines.length - 1),
+      model_ids: [],
+      total_duration_s: 0,
+      errors,
+      warnings,
+    };
+  }
+
+  const dataLines = rawLines.slice(1);
+  if (!dataLines.length) {
+    warnings.push({
+      row: null,
+      code: "NO_INTERVAL_ROWS",
+      message: "Header is valid, but file contains 0 predicted interval rows.",
+    });
+  }
+
+  const expectedMid =
+    options.expectedModelId !== undefined && options.expectedModelId !== null && String(options.expectedModelId).trim() !== ""
+      ? String(options.expectedModelId).trim()
+      : null;
+  const allowMultipleModels = Boolean(options.allowMultipleModels);
+  const seenModelIds = [];
+  const seenModelSet = new Set();
+  let firstModelId = null;
+  let prevStartMs = null;
+  let prevRowNum = null;
+  let maxEndMs = null;
+  let maxEndRowNum = null;
+  let totalDurationS = 0;
+
+  for (let i = 0; i < dataLines.length; i += 1) {
+    const rowNum = i + 2;
+    const cols = parseCsvLineStrict(dataLines[i]);
+    if (cols.length !== 3) {
+      errors.push({
+        row: rowNum,
+        code: "INVALID_COLUMN_COUNT",
+        message: `Row ${rowNum} has ${cols.length} columns; expected exactly 3 (model_id,start_utc,end_utc).`,
+      });
+      continue;
+    }
+
+    const mid = cols[0].trim();
+    const startRaw = cols[1].trim();
+    const endRaw = cols[2].trim();
+
+    if (!mid) {
+      errors.push({
+        row: rowNum,
+        code: "EMPTY_MODEL_ID",
+        message: `Row ${rowNum} has an empty model_id.`,
+      });
+    } else {
+      if (!seenModelSet.has(mid)) {
+        seenModelSet.add(mid);
+        seenModelIds.push(mid);
+      }
+      if (expectedMid !== null && mid !== expectedMid) {
+        errors.push({
+          row: rowNum,
+          code: "MODEL_ID_MISMATCH",
+          message: `Row ${rowNum} model_id '${mid}' does not match expected '${expectedMid}'.`,
+        });
+      }
+      if (firstModelId === null) {
+        firstModelId = mid;
+      } else if (!allowMultipleModels && mid !== firstModelId) {
+        errors.push({
+          row: rowNum,
+          code: "INCONSISTENT_MODEL_ID",
+          message: `Row ${rowNum} model_id '${mid}' differs from first row model_id '${firstModelId}'.`,
+        });
+      }
+    }
+
+    let startMs = null;
+    let endMs = null;
+    try {
+      startMs = parseSpacedosUtcIsoZ(startRaw);
+    } catch (err) {
+      errors.push({
+        row: rowNum,
+        code: "INVALID_TIMESTAMP",
+        message: `Row ${rowNum} start_utc invalid: ${err.message}`,
+      });
+    }
+    try {
+      endMs = parseSpacedosUtcIsoZ(endRaw);
+    } catch (err) {
+      errors.push({
+        row: rowNum,
+        code: "INVALID_TIMESTAMP",
+        message: `Row ${rowNum} end_utc invalid: ${err.message}`,
+      });
+    }
+
+    if (startMs === null || endMs === null) continue;
+
+    const durS = (endMs - startMs) / 1000.0;
+    if (durS <= 0) {
+      errors.push({
+        row: rowNum,
+        code: "NON_POSITIVE_DURATION",
+        message: `Row ${rowNum} has non-positive duration (${durS.toFixed(3)}s): end_utc '${endRaw}' must be strictly after start_utc '${startRaw}'.`,
+      });
+    } else {
+      totalDurationS += durS;
+    }
+
+    if (prevStartMs !== null) {
+      if (startMs < prevStartMs) {
+        errors.push({
+          row: rowNum,
+          code: "UNSORTED_INTERVALS",
+          message: `Row ${rowNum} start_utc '${startRaw}' is earlier than row ${prevRowNum} start_utc '${formatUtcIsoZ(prevStartMs)}'.`,
+        });
+      } else if (startMs === prevStartMs) {
+        errors.push({
+          row: rowNum,
+          code: "DUPLICATE_START_UTC",
+          message: `Row ${rowNum} start_utc '${startRaw}' duplicates row ${prevRowNum} (intervals must be strictly sorted by start_utc).`,
+        });
+      } else if (maxEndMs !== null && startMs < maxEndMs) {
+        const overlapS = (maxEndMs - startMs) / 1000.0;
+        errors.push({
+          row: rowNum,
+          code: "OVERLAPPING_INTERVALS",
+          message: `Row ${rowNum} overlaps row ${maxEndRowNum} by ${overlapS.toFixed(3)}s under [start, end): start_utc '${startRaw}' < previous end_utc '${formatUtcIsoZ(maxEndMs)}'.`,
+        });
+      }
+    }
+
+    prevStartMs = startMs;
+    prevRowNum = rowNum;
+    if (maxEndMs === null || endMs > maxEndMs) {
+      maxEndMs = endMs;
+      maxEndRowNum = rowNum;
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    schema: "spacedos_saa_intervals_v1",
+    expected_header: [...SPACEDOS_CSV_HEADER],
+    row_count: dataLines.length,
+    model_ids: seenModelIds,
+    total_duration_s: round3(totalDurationS) || 0,
+    errors,
+    warnings,
+  };
+}
+
 function escapeXml(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -1544,7 +1994,9 @@ function escapeXml(str) {
  * and pass-level detector scoreboard.
  */
 export function generateLeoSvgSnapshot(dataset, options = {}) {
-  const ruleKey = options.rule === "merge" ? "merge" : "hysteresis";
+  const defaultRule = dataset?.summary?.default_rule || DEFAULT_LEO_RULE;
+  const ruleKey =
+    options.rule === "hysteresis" || options.rule === "merge" ? options.rule : defaultRule;
   const ruleData = dataset.rules[ruleKey];
   const passId = options.passId || ruleData.passes[0]?.pass_id;
   const passSummary =
@@ -1641,6 +2093,15 @@ export function generateLeoSvgSnapshot(dataset, options = {}) {
         s.exit_lag_min !== null
           ? `${s.exit_lag_min >= 0 ? "+" : ""}${s.exit_lag_min.toFixed(2)}m`
           : "N/A";
+      const medLeadTxt =
+        s.median_entry_lead_s !== null && s.median_entry_lead_s !== undefined
+          ? `${s.median_entry_lead_s >= 0 ? "+" : ""}${s.median_entry_lead_s.toFixed(0)}s`
+          : "N/A";
+      const medExitTxt =
+        s.median_exit_lag_s !== null && s.median_exit_lag_s !== undefined
+          ? `${s.median_exit_lag_s >= 0 ? "+" : ""}${s.median_exit_lag_s.toFixed(0)}s`
+          : "N/A";
+      const rawFa = s.false_alarms_raw ?? s.fp ?? 0;
       const df = s.delta_f1_vs_nasa;
       const deltaLine = df
         ? `ΔF1 vs NASA: ${df.delta >= 0 ? "+" : ""}${df.delta.toFixed(3)} [${df.ci_95[0] >= 0 ? "+" : ""}${df.ci_95[0].toFixed(2)}, ${df.ci_95[1] >= 0 ? "+" : ""}${df.ci_95[1].toFixed(2)}]${df.significant ? " ★Sig" : ""}`
@@ -1650,9 +2111,9 @@ export function generateLeoSvgSnapshot(dataset, options = {}) {
       <circle cx="784" cy="${y + 20}" r="5" fill="${col}" />
       <text x="796" y="${y + 24}" fill="#f8fafc" font-size="12.5" font-weight="700">${escapeXml(s.label)}</text>
       <text x="1070" y="${y + 24}" fill="${col}" font-size="13" font-weight="800" text-anchor="end">F1 ${s.f1.toFixed(3)}</text>
-      <text x="780" y="${y + 46}" fill="${df?.significant ? "#34d399" : "#94a3b8"}" font-size="10.8" font-weight="${df?.significant ? "700" : "500"}">${escapeXml(deltaLine)}</text>
-      <text x="780" y="${y + 66}" fill="#cbd5e1" font-size="11">Entry: ${entryTxt} · Exit: ${exitTxt}</text>
-      <text x="780" y="${y + 84}" fill="#cbd5e1" font-size="11">FA/Day: ${s.false_alarms_per_day.toFixed(2)} · SAA Dose: ${s.saa_dose_fraction_pct.toFixed(1)}%</text>
+      <text x="780" y="${y + 45}" fill="${df?.significant ? "#34d399" : "#94a3b8"}" font-size="10.5" font-weight="${df?.significant ? "700" : "500"}">${escapeXml(deltaLine)}</text>
+      <text x="780" y="${y + 64}" fill="#cbd5e1" font-size="10.4">Mean E/X: ${entryTxt}/${exitTxt} | Med Lead/Exit: ${medLeadTxt}/${medExitTxt}</text>
+      <text x="780" y="${y + 82}" fill="#cbd5e1" font-size="10.4">FA: ${rawFa} (${s.false_alarms_per_day.toFixed(2)}/d) | SAA Dose: ${s.saa_dose_fraction_pct.toFixed(1)}%</text>
     </g>`;
     })
     .join("\n    ");
@@ -1661,18 +2122,22 @@ export function generateLeoSvgSnapshot(dataset, options = {}) {
     (ruleData.parameters?.score_mode || dataset.summary?.score_mode) === "signed"
       ? "Signed SVM"
       : "[0,1] Prob";
+  const presetTag =
+    ruleKey === "hysteresis"
+      ? "EXPLORATORY (TUNED ON W1/W2)"
+      : "UNTUNED BASELINE";
   const thrSummary =
     ruleKey === "hysteresis"
-      ? `${scoreModeLabel} (enter ${Number(ruleData.parameters?.enter_threshold ?? 0.65).toFixed(2)}, exit ${Number(ruleData.parameters?.exit_threshold ?? 0.35).toFixed(2)})`
-      : `${scoreModeLabel} (thr ${Number(ruleData.parameters?.threshold ?? 0.5).toFixed(2)}, gap ${Number(ruleData.parameters?.merge_gap_min ?? 2.0).toFixed(1)}m)`;
+      ? `${scoreModeLabel} Exploratory (enter ${Number(ruleData.parameters?.enter_threshold ?? 0.65).toFixed(2)}, exit ${Number(ruleData.parameters?.exit_threshold ?? 0.35).toFixed(2)})`
+      : `${scoreModeLabel} Baseline (thr ${Number(ruleData.parameters?.threshold ?? 0.5).toFixed(2)}, gap ${Number(ruleData.parameters?.merge_gap_min ?? 2.0).toFixed(1)}m)`;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="LEO Dosimetry SAA/GCR Pass ${escapeXml(passSummary.pass_id)}">
-  <title>LEO Dosimetry · ${escapeXml(passSummary.pass_id)} (${ruleKey})</title>
+  <title>LEO Dosimetry - ${escapeXml(passSummary.pass_id)} (${ruleKey})</title>
   <rect width="${width}" height="${height}" fill="#080d17" rx="14" />
   <rect x="18" y="18" width="${width - 36}" height="${height - 36}" fill="#0d1424" stroke="#1e293b" stroke-width="1.2" rx="12" />
 
-  <text x="38" y="52" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="750">LEO Dosimetry · SAA/GCR Pass-Audit (${escapeXml(passSummary.pass_id)} · ${ruleKey.toUpperCase()})</text>
+  <text x="38" y="52" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="750">LEO Dosimetry - SAA/GCR Pass-Audit (${escapeXml(passSummary.pass_id)} | ${presetTag})</text>
   <text x="38" y="73" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="11.5">${escapeXml(dataset.provenance.dataset_label)} · ${escapeXml(thrSummary)}</text>
 
   <rect x="646" y="32" width="438" height="28" rx="14" fill="${badgeFill}" stroke="${badgeStroke}" stroke-width="1" />

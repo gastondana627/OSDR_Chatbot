@@ -217,7 +217,8 @@ def test_signed_ocsvm_autodetect_thresholds_and_hysteresis_noise_suppression(tmp
 
     res = evaluator.evaluate_leo_file(csv_path, bootstrap_resamples=200, seed=42)
     _assert_valid_eval_schema(res)
-    assert res["schema_version"] == "1.1.0"
+    assert res["schema_version"] == "1.2.0"
+    assert res["summary"]["default_rule"] == "merge"
     assert res["summary"]["score_mode"] == "signed"
     assert res["summary"]["detected_score_mode"] == "signed"
     assert res["summary"]["b_field_unit"] == "nT"
@@ -310,3 +311,235 @@ def test_nt_fallback_off_box_high_flux_and_spacedos_gap_handling(tmp_path: Path)
     _assert_valid_eval_schema(sp_res)
     assert sp_res["summary"]["total_samples"] == 20
     assert sp_res["rules"]["hysteresis"]["passes"][0]["has_human_saa"] is True
+
+
+def test_v12_lag_parity_sign_conventions_raw_fa_and_martin_dec8_defaults(tmp_path: Path) -> None:
+    """v1.2: median_entry_lead_s/median_exit_lag_s sign parity (#248), raw FA (#249), and 0.00 default vs Exploratory Hysteresis."""
+    csv_path = tmp_path / "skewed_lags_signed.csv"
+    lines = ["pass_id,timestamp_utc,flux,b_field,l_shell,nasa_flag,model_a,model_b,human_label"]
+    # 3 SAA passes with asymmetric lags so median != mean:
+    #   PASS_01: human [10, 18], nasa [9, 20] (entry -1m => lead +60s, exit +2m => +120s), mb [11, 18] (entry +1m => lead -60s)
+    #   PASS_02: human [10, 18], nasa [9, 20] (entry -1m => lead +60s, exit +2m => +120s), mb [11, 19] (entry +1m => lead -60s, exit +1m => +60s)
+    #   PASS_03: human [10, 18], nasa [5, 26] (entry -5m => lead +300s, exit +8m => +480s), mb [14, 21] (entry +4m => lead -240s, exit +3m => +180s)
+    #   PASS_04: NASA-only false alarm (raw FA = 1 for nasa_flag, 0 for hybrid)
+    specs = [
+        ("PASS_01", 0, (10, 18), (9, 20), (11, 18)),
+        ("PASS_02", 2, (10, 18), (9, 20), (11, 19)),
+        ("PASS_03", 4, (10, 18), (5, 26), (14, 21)),
+        ("PASS_04", 6, None, (8, 13), None),
+    ]
+    for pid, hr, hum_rng, nasa_rng, ml_rng in specs:
+        for i in range(30):
+            ts = f"2020-11-04T{hr:02d}:{i:02d}:00Z"
+            in_h = hum_rng is not None and hum_rng[0] <= i <= hum_rng[1]
+            in_n = nasa_rng is not None and nasa_rng[0] <= i <= nasa_rng[1]
+            in_m = ml_rng is not None and ml_rng[0] <= i <= ml_rng[1]
+            b_nt = 21000.0 if in_n else 37000.0
+            l_val = 1.5 if in_n else 3.8
+            flux = 10.0 if in_h else 0.15
+            sc = 1.5 if in_m else -1.2
+            lines.append(f"{pid},{ts},{flux},{b_nt},{l_val},{int(in_n)},{sc},{sc},{int(in_h)}")
+    csv_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    res = evaluator.evaluate_leo_file(csv_path, bootstrap_resamples=100, seed=42)
+    assert res["schema_version"] == "1.2.0"
+    assert res["summary"]["default_rule"] == "merge"
+    assert res["summary"]["origin_utc"] == "2020-11-04T00:00:00Z"
+    assert "15 Oct - 7 Nov 2020" in res["summary"]["ground_truth_scope"]["official_reference_window"]
+    assert "PASS_26" in res["summary"]["ground_truth_scope"]["retired_non_ground_truth"]
+    assert "positive = earlier" in res["summary"]["lag_sign_conventions"]["median_entry_lead_s"]
+
+    # Untuned 0.00 baseline vs Exploratory Hysteresis badges
+    assert res["rules"]["merge"]["parameters"]["threshold"] == 0.0
+    assert res["rules"]["merge"]["parameters"]["is_exploratory"] is False
+    assert "0.00 Baseline" in res["rules"]["merge"]["parameters"]["preset_label"]
+    assert res["rules"]["hysteresis"]["parameters"]["enter_threshold"] == 0.2
+    assert res["rules"]["hysteresis"]["parameters"]["exit_threshold"] == -0.1
+    assert res["rules"]["hysteresis"]["parameters"]["is_exploratory"] is True
+    assert res["rules"]["hysteresis"]["parameters"]["preset_label"] == "Exploratory (tuned on W1/W2)"
+
+    sb = res["rules"]["merge"]["scoreboard"]
+    nasa = sb["nasa_flag"]
+    mb = sb["model_b"]
+    hy = sb["hybrid"]
+
+    # NASA entry lags = [-1, -1, -5] min => mean = -2.333m, median lead = +60.0s (positive = earlier!)
+    # NASA exit lags  = [+2, +2, +8] min => mean = +4.000m, median exit = +120.0s (positive = late!)
+    assert abs(nasa["entry_lead_lag_min"] - (-7.0 / 3.0)) < 0.01
+    assert nasa["median_entry_lead_s"] == 60.0
+    assert nasa["exit_lag_min"] == 4.0
+    assert nasa["median_exit_lag_s"] == 120.0
+    assert nasa["false_alarms_raw"] == 1 and nasa["fp"] == 1
+
+    # Model B entry lags = [+1, +1, +4] min => mean = +2.000m, median lead = -60.0s (late => negative lead!)
+    # Model B exit lags  = [0, +1, +3] min => median exit = +60.0s
+    assert mb["entry_lead_lag_min"] == 2.0
+    assert mb["median_entry_lead_s"] == -60.0
+    assert mb["median_exit_lag_s"] == 60.0
+    assert mb["false_alarms_raw"] == 0
+
+    # Hybrid inherits NASA early arm (+60s median lead), Model B clean exit (+60s median exit), 0 raw FA
+    assert hy["median_entry_lead_s"] == 60.0
+    assert hy["median_exit_lag_s"] == 60.0
+    assert hy["false_alarms_raw"] == 0
+
+    # CLI --print-summary outputs sign conventions and raw FA counts
+    summary_text = evaluator.format_cli_summary(res)
+    assert "median_entry_lead_s" in summary_text
+    assert "positive = earlier" in summary_text
+    assert "1 (" in summary_text
+
+
+def test_v12_spacedos_csv_exporter_and_validator_edge_cases(tmp_path: Path) -> None:
+    """v1.2: SPACEDOS Dec 10 Brief CSV exporter & validator covering all schema violation edge cases."""
+    # 1. Round-trip export from timestamped telemetry via CLI + standalone CLI validator
+    telemetry_csv = tmp_path / "spacedos_telemetry.csv"
+    lines = ["pass_id,timestamp_utc,flux,b_field,l_shell,nasa_flag,model_a,model_b,human_label"]
+    for p_idx, hr in enumerate([5, 7], start=1):
+        for i in range(25):
+            ts = f"2020-11-04T{hr:02d}:{i:02d}:00Z"
+            saa = 6 <= i <= 14
+            lines.append(
+                f"P{p_idx},{ts},{11.0 if saa else 0.12},{20500.0 if saa else 36000.0},{1.5 if saa else 3.8},{int(saa)},{1.6 if saa else -1.2},{1.8 if saa else -1.3},{int(saa)}"
+            )
+    telemetry_csv.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    exported_csv = tmp_path / "gasman_hybrid.csv"
+    out_json = tmp_path / "eval_out.json"
+    proc_exp = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "leo_saa_eval.py"),
+            "--input",
+            str(telemetry_csv),
+            "--rule",
+            "merge",
+            "--bootstrap",
+            "50",
+            "--export-spacedos-csv",
+            str(exported_csv),
+            "--spacedos-detector",
+            "hybrid",
+            "--model-id",
+            "gasman_ocsvm_hybrid_000",
+            "--out",
+            str(out_json),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert proc_exp.returncode == 0
+    exported_text = exported_csv.read_text(encoding="utf-8")
+    exported_lines = exported_text.strip().splitlines()
+    assert exported_lines[0] == "model_id,start_utc,end_utc"
+    assert exported_lines[1] == "gasman_ocsvm_hybrid_000,2020-11-04T05:06:00Z,2020-11-04T05:14:00Z"
+    assert exported_lines[2] == "gasman_ocsvm_hybrid_000,2020-11-04T07:06:00Z,2020-11-04T07:14:00Z"
+
+    proc_val = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "leo_saa_eval.py"),
+            "--validate-spacedos-csv",
+            str(exported_csv),
+            "--expected-model-id",
+            "gasman_ocsvm_hybrid_000",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    val_report = json.loads(proc_val.stdout)
+    assert val_report["valid"] is True
+    assert val_report["row_count"] == 2
+    assert val_report["model_ids"] == ["gasman_ocsvm_hybrid_000"]
+
+    # 2. Half-open [start, end) touching boundary MUST PASS (next.start_utc == prev.end_utc)
+    touching_csv = (
+        "model_id,start_utc,end_utc\n"
+        "m1,2020-11-04T05:00:00Z,2020-11-04T05:10:00Z\n"
+        "m1,2020-11-04T05:10:00Z,2020-11-04T05:20:00Z\n"
+    )
+    assert evaluator.validate_spacedos_csv_text(touching_csv, expected_model_id="m1")["valid"] is True
+
+    # 3. Wrong header
+    bad_hdr = evaluator.validate_spacedos_csv_text("model,start,end\nm1,2020-11-04T05:00:00Z,2020-11-04T05:10:00Z\n")
+    assert bad_hdr["valid"] is False
+    assert any(e["code"] == "INVALID_HEADER" for e in bad_hdr["errors"])
+
+    # 4. Missing 'Z' / +00:00 / space separator / invalid calendar date
+    bad_ts = evaluator.validate_spacedos_csv_text(
+        "model_id,start_utc,end_utc\n"
+        "m1,2020-11-04T05:00:00,2020-11-04T05:10:00+00:00\n"
+        "m1,2020-02-30T06:00:00Z,2020-11-04 06:10:00Z\n"
+    )
+    assert bad_ts["valid"] is False
+    assert sum(1 for e in bad_ts["errors"] if e["code"] == "INVALID_TIMESTAMP") == 4
+
+    # 5. Unsorted rows
+    unsorted = evaluator.validate_spacedos_csv_text(
+        "model_id,start_utc,end_utc\n"
+        "m1,2020-11-04T07:00:00Z,2020-11-04T07:10:00Z\n"
+        "m1,2020-11-04T05:00:00Z,2020-11-04T05:10:00Z\n"
+    )
+    assert unsorted["valid"] is False
+    assert any(e["code"] == "UNSORTED_INTERVALS" for e in unsorted["errors"])
+
+    # 6. Zero and negative duration
+    bad_dur = evaluator.validate_spacedos_csv_text(
+        "model_id,start_utc,end_utc\n"
+        "m1,2020-11-04T05:00:00Z,2020-11-04T05:00:00Z\n"
+        "m1,2020-11-04T06:10:00Z,2020-11-04T06:05:00Z\n"
+    )
+    assert bad_dur["valid"] is False
+    assert sum(1 for e in bad_dur["errors"] if e["code"] == "NON_POSITIVE_DURATION") == 2
+
+    # 7. Overlapping intervals (both direct 1s overlap and non-adjacent overlap with longer prior interval)
+    overlapping = evaluator.validate_spacedos_csv_text(
+        "model_id,start_utc,end_utc\n"
+        "m1,2020-11-04T05:00:00Z,2020-11-04T05:20:00Z\n"
+        "m1,2020-11-04T05:10:00Z,2020-11-04T05:15:00Z\n"
+        "m1,2020-11-04T05:18:00Z,2020-11-04T05:25:00Z\n"
+    )
+    assert overlapping["valid"] is False
+    assert sum(1 for e in overlapping["errors"] if e["code"] == "OVERLAPPING_INTERVALS") == 2
+
+    # 8. Mismatched / inconsistent model_id and CLI non-zero exit code
+    bad_mid_path = tmp_path / "bad_mid.csv"
+    bad_mid_path.write_text(
+        "model_id,start_utc,end_utc\n"
+        "m1,2020-11-04T05:00:00Z,2020-11-04T05:10:00Z\n"
+        "m2,2020-11-04T06:00:00Z,2020-11-04T06:10:00Z\n",
+        encoding="utf-8",
+    )
+    mid_rep = evaluator.validate_spacedos_csv_file(bad_mid_path, expected_model_id="m1")
+    assert mid_rep["valid"] is False
+    assert any(e["code"] == "INCONSISTENT_MODEL_ID" for e in mid_rep["errors"])
+    assert any(e["code"] == "MODEL_ID_MISMATCH" for e in mid_rep["errors"])
+
+    proc_fail = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "leo_saa_eval.py"),
+            "--validate-spacedos-csv",
+            str(bad_mid_path),
+            "--expected-model-id",
+            "m1",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert proc_fail.returncode == 1
+
+
+def test_v12_zero_em_or_en_dashes_in_leo_code_and_ui() -> None:
+    """Enforce zero em-dashes and zero en-dashes across LEO v1.2 evaluator, parity util, and Explorer UI."""
+    targets = [
+        REPO_ROOT / "scripts" / "leo_saa_eval.py",
+        REPO_ROOT / "src" / "utils" / "leoDosimetry.js",
+        REPO_ROOT / "src" / "components" / "leo" / "LeoDosimetryExplorer.jsx",
+    ]
+    for path in targets:
+        text = path.read_text(encoding="utf-8")
+        assert "\u2014" not in text, f"Found em-dash in {path}"
+        assert "\u2013" not in text, f"Found en-dash in {path}"

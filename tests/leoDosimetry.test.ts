@@ -3,18 +3,21 @@ import fs from "fs";
 import path from "path";
 import { execFileSync, spawnSync } from "child_process";
 import {
+  DEFAULT_LEO_RULE,
   LEO_DEMO_BADGE,
   LEO_PROVENANCE_BROWSER,
   LEO_PROVENANCE_PYTHON,
   buildLeoDemoDataset,
   evaluateLeoCsvText,
   evaluateLeoRows,
+  exportSpacedosIntervalsCsv,
   generateIllustrativeLeoDemoRows,
   generateLeoSvgSnapshot,
   getLeoProvenanceBadgeText,
   runHybridArmAndConfirm,
   serializeDiscrepanciesToCsv,
   validateLeoEvalJson,
+  validateSpacedosCsvText,
 } from "../src/utils/leoDosimetry.js";
 import { SYSTEM_PROMPT } from "../server/rag";
 import { AWG_SYSTEM_PROMPT, createAwgHelpMessage } from "../server/awg";
@@ -112,6 +115,19 @@ function runLeoDosimetryTests() {
           assert.ok(
             Math.abs(p.exit_lag_min - j.exit_lag_min) < 1e-3,
             `${rule}.${det} exit lag mismatch`
+          );
+          assert.ok(
+            Math.abs((p.median_entry_lead_s ?? 0) - (j.median_entry_lead_s ?? 0)) < 1e-1,
+            `${rule}.${det} median_entry_lead_s mismatch`
+          );
+          assert.ok(
+            Math.abs((p.median_exit_lag_s ?? 0) - (j.median_exit_lag_s ?? 0)) < 1e-1,
+            `${rule}.${det} median_exit_lag_s mismatch`
+          );
+          assert.strictEqual(
+            p.false_alarms_raw,
+            j.false_alarms_raw,
+            `${rule}.${det} false_alarms_raw mismatch`
           );
           assert.ok(
             Math.abs(p.false_alarms_per_day - j.false_alarms_per_day) < 1e-3,
@@ -314,7 +330,8 @@ function runLeoDosimetryTests() {
       bootstrapResamples: 400,
       seed: 42,
     });
-    assert.strictEqual(jsSigned.schema_version, "1.1.0");
+    assert.strictEqual(jsSigned.schema_version, "1.2.0");
+    assert.strictEqual(jsSigned.summary.default_rule, "merge");
     assert.strictEqual(jsSigned.summary.score_mode, "signed");
     assert.strictEqual(jsSigned.summary.detected_score_mode, "signed");
     assert.strictEqual(jsSigned.summary.b_field_unit, "nT");
@@ -421,6 +438,96 @@ function runLeoDosimetryTests() {
       }
     }
     console.log("  ✔ v1.1 signed SVM auto-detection, nT normalization, OFF_BOX_HIGH_FLUX, SPACEDOS UTC & Python parity verified");
+  }
+
+  // 7. v1.2 Lag Parity, Raw FA Count, Martin Dec 8 0.00 Default, Exploratory Badge & SPACEDOS Validator
+  console.log("\nTest 7: v1.2 Lag Parity (#248), Raw FA (#249), Martin Dec 8 Defaults & SPACEDOS CSV Validator");
+  {
+    assert.strictEqual(DEFAULT_LEO_RULE, "merge", "Default LEO rule must be untuned baseline ('merge')");
+    const demo = buildLeoDemoDataset();
+    assert.strictEqual(demo.schema_version, "1.2.0");
+    assert.strictEqual(demo.summary.default_rule, "merge");
+    assert.strictEqual(demo.rules.merge.parameters.is_exploratory, false);
+    assert.strictEqual(demo.rules.hysteresis.parameters.is_exploratory, true);
+    assert.strictEqual(
+      demo.rules.hysteresis.parameters.preset_label,
+      "Exploratory (tuned on W1/W2)"
+    );
+
+    // Raw FA count & median lag parity signs on demo cohort
+    const nasa = demo.rules.merge.scoreboard.nasa_flag;
+    const hy = demo.rules.merge.scoreboard.hybrid;
+    const mb = demo.rules.merge.scoreboard.model_b;
+    assert.strictEqual(nasa.false_alarms_raw, nasa.fp);
+    assert.ok(nasa.false_alarms_raw >= 3, "NASA raw FA count must be >= 3 on demo cohort");
+    assert.ok(hy.median_entry_lead_s > 0, "Hybrid early arm must have positive median_entry_lead_s");
+    assert.ok(mb.median_entry_lead_s < 0, "Model B late entry must have negative median_entry_lead_s");
+    assert.ok(nasa.median_exit_lag_s > 200, "NASA long exit tail must exceed +200s median_exit_lag_s");
+
+    // Explorer UI source checks: default rule = DEFAULT_LEO_RULE, Martin Dec 8 scope banner, Exploratory badge, SPACEDOS panel
+    const explorerSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/components/leo/LeoDosimetryExplorer.jsx"),
+      "utf-8"
+    );
+    assert.ok(explorerSrc.includes("useState(DEFAULT_LEO_RULE)"), "Explorer must default to untuned baseline rule");
+    assert.ok(explorerSrc.includes("Exploratory (tuned on W1/W2)"), "Explorer must badge Hysteresis as Exploratory (tuned on W1/W2)");
+    assert.ok(explorerSrc.includes("15 Oct - 7 Nov 2020") || explorerSrc.includes("GROUND_TRUTH_SCOPE.official_reference_window"), "Explorer must show Martin Dec 8 ground-truth scope banner");
+    assert.ok(explorerSrc.includes("PASS_26"), "Explorer scope banner must note PASS_26 retirement");
+    assert.ok(explorerSrc.includes("leo-spacedos-panel"), "Explorer must render SPACEDOS CSV exporter & validator panel");
+    assert.ok(!explorerSrc.includes("\u2014") && !explorerSrc.includes("\u2013"), "Zero em/en-dashes in Explorer UI");
+
+    // SPACEDOS CSV export & validator edge cases
+    const exported = exportSpacedosIntervalsCsv(demo, {
+      modelId: "gasman_demo_000",
+      detector: "hybrid",
+      rule: "merge",
+      originUtc: "2020-11-04T00:00:00Z",
+    });
+    const expReport = validateSpacedosCsvText(exported, { expectedModelId: "gasman_demo_000" });
+    assert.strictEqual(expReport.valid, true, `Exported SPACEDOS CSV must validate cleanly: ${JSON.stringify(expReport.errors)}`);
+    assert.ok(expReport.row_count >= 1);
+
+    // Touching [start, end) intervals must PASS
+    const touching = validateSpacedosCsvText(
+      "model_id,start_utc,end_utc\nm1,2020-11-04T05:00:00Z,2020-11-04T05:10:00Z\nm1,2020-11-04T05:10:00Z,2020-11-04T05:20:00Z\n",
+      { expectedModelId: "m1" }
+    );
+    assert.strictEqual(touching.valid, true, "Touching [start, end) intervals must be valid");
+
+    // Wrong header, invalid timestamps (incl. Feb 30 rollover), unsorted, zero/neg duration, overlap, mismatched model_id
+    assert.strictEqual(
+      validateSpacedosCsvText("id,start,end\nm1,2020-11-04T05:00:00Z,2020-11-04T05:10:00Z\n").errors[0].code,
+      "INVALID_HEADER"
+    );
+    const badTs = validateSpacedosCsvText(
+      "model_id,start_utc,end_utc\nm1,2020-11-04T05:00:00,2020-11-04T05:10:00+00:00\nm1,2020-02-30T06:00:00Z,2020-11-04 06:10:00Z\n"
+    );
+    assert.strictEqual(badTs.valid, false);
+    assert.strictEqual(badTs.errors.filter((e: any) => e.code === "INVALID_TIMESTAMP").length, 4);
+
+    const badSort = validateSpacedosCsvText(
+      "model_id,start_utc,end_utc\nm1,2020-11-04T07:00:00Z,2020-11-04T07:10:00Z\nm1,2020-11-04T05:00:00Z,2020-11-04T05:10:00Z\n"
+    );
+    assert.ok(badSort.errors.some((e: any) => e.code === "UNSORTED_INTERVALS"));
+
+    const badDur = validateSpacedosCsvText(
+      "model_id,start_utc,end_utc\nm1,2020-11-04T05:00:00Z,2020-11-04T05:00:00Z\nm1,2020-11-04T06:10:00Z,2020-11-04T06:05:00Z\n"
+    );
+    assert.strictEqual(badDur.errors.filter((e: any) => e.code === "NON_POSITIVE_DURATION").length, 2);
+
+    const badOverlap = validateSpacedosCsvText(
+      "model_id,start_utc,end_utc\nm1,2020-11-04T05:00:00Z,2020-11-04T05:20:00Z\nm1,2020-11-04T05:10:00Z,2020-11-04T05:15:00Z\nm1,2020-11-04T05:18:00Z,2020-11-04T05:25:00Z\n"
+    );
+    assert.strictEqual(badOverlap.errors.filter((e: any) => e.code === "OVERLAPPING_INTERVALS").length, 2);
+
+    const badMid = validateSpacedosCsvText(
+      "model_id,start_utc,end_utc\nm1,2020-11-04T05:00:00Z,2020-11-04T05:10:00Z\nm2,2020-11-04T06:00:00Z,2020-11-04T06:10:00Z\n",
+      { expectedModelId: "m1" }
+    );
+    assert.ok(badMid.errors.some((e: any) => e.code === "INCONSISTENT_MODEL_ID"));
+    assert.ok(badMid.errors.some((e: any) => e.code === "MODEL_ID_MISMATCH"));
+
+    console.log("  ✔ v1.2 lag parity, raw FA, Martin Dec 8 defaults, Exploratory badge & SPACEDOS CSV validator verified");
   }
 
   console.log("\n============================================================");

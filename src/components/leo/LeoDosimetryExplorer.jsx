@@ -15,9 +15,14 @@ import {
   Upload,
 } from "lucide-react";
 import {
+  DEFAULT_DEMO_ORIGIN_UTC,
+  DEFAULT_LEO_RULE,
   DETECTOR_COLORS,
+  GROUND_TRUTH_SCOPE,
+  LAG_SIGN_CONVENTIONS,
   buildLeoDemoDataset,
   evaluateLeoRows,
+  exportSpacedosIntervalsCsv,
   extractRowsFromEvalPayload,
   generateIllustrativeLeoDemoRows,
   generateLeoSvgSnapshot,
@@ -26,6 +31,7 @@ import {
   serializeDemoRowsToCsv,
   serializeDiscrepanciesToCsv,
   validateLeoEvalJson,
+  validateSpacedosCsvText,
 } from "../../utils/leoDosimetry.js";
 
 function downloadBlob(blob, filename) {
@@ -43,6 +49,12 @@ function fmtSignedMin(val) {
   if (val === null || val === undefined || !Number.isFinite(val)) return "N/A";
   const sign = val > 0 ? "+" : "";
   return `${sign}${val.toFixed(2)}m`;
+}
+
+function fmtSignedSec(val) {
+  if (val === null || val === undefined || !Number.isFinite(val)) return "N/A";
+  const sign = val > 0 ? "+" : "";
+  return `${sign}${Math.round(val)}s`;
 }
 
 function fmtSignedScore(val, isSigned) {
@@ -71,6 +83,11 @@ const LAYER_CONFIG = [
 
 export default function LeoDosimetryExplorer({ onBackToChat }) {
   const fileInputId = useId();
+  const spacedosValInputId = useId();
+  const spacedosModelId = useId();
+  const spacedosDetId = useId();
+  const spacedosOriginId = useId();
+  const spacedosExpectedId = useId();
   const passSelectId = useId();
   const scrubberId = useId();
   const scoreModeId = useId();
@@ -92,9 +109,9 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
     seed: 42,
   }));
   const [thresholdOverrides, setThresholdOverrides] = useState(DEFAULT_THRESHOLD_OVERRIDES);
-  const [rule, setRule] = useState("hysteresis");
+  const [rule, setRule] = useState(DEFAULT_LEO_RULE);
   const [selectedPassId, setSelectedPassId] = useState(
-    () => demoDataset.rules.hysteresis.passes[0]?.pass_id || "PASS_01"
+    () => demoDataset.rules[DEFAULT_LEO_RULE]?.passes[0]?.pass_id || "PASS_01"
   );
   const [visibleLayers, setVisibleLayers] = useState(
     () => new Set(["human", "hybrid", "model_b", "model_a", "nasa_flag"])
@@ -103,6 +120,12 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [statusAnnouncement, setStatusAnnouncement] = useState("");
+  const [spacedosModelName, setSpacedosModelName] = useState("gasman_hybrid_000_baseline");
+  const [spacedosDetector, setSpacedosDetector] = useState("hybrid");
+  const [spacedosOriginUtc, setSpacedosOriginUtc] = useState(DEFAULT_DEMO_ORIGIN_UTC);
+  const [spacedosExpectedModel, setSpacedosExpectedModel] = useState("");
+  const [spacedosValidation, setSpacedosValidation] = useState(null);
+  const [spacedosExportError, setSpacedosExportError] = useState("");
   const scrubberRef = useRef(null);
 
   const isCustomThresholds =
@@ -111,12 +134,14 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
     thresholdOverrides.hysteresisExit !== "" ||
     thresholdOverrides.mergeThreshold !== "";
 
-  const ruleData = dataset.rules[rule] || dataset.rules.hysteresis;
+  const ruleData = dataset.rules[rule] || dataset.rules.merge || dataset.rules.hysteresis;
+  const isExploratoryRule = rule === "hysteresis";
   const activeScoreMode =
     ruleData.parameters?.score_mode || dataset.summary?.score_mode || "probability";
   const detectedScoreMode = dataset.summary?.detected_score_mode || activeScoreMode;
   const isSignedMode = activeScoreMode === "signed";
   const nasaBoxDiag = dataset.summary?.nasa_box_diagnostics || null;
+  const effectiveOriginUtc = dataset.summary?.origin_utc || spacedosOriginUtc;
 
   const activePass = useMemo(
     () =>
@@ -169,15 +194,16 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
       return;
     }
 
-    const updated = evaluateLeoRows(sourceRows, {
+      const updated = evaluateLeoRows(sourceRows, {
       datasetLabel: sourceMeta.datasetLabel,
       note: sourceMeta.note,
       method: sourceMeta.isIllustrativeDemo
         ? sourceMeta.method
-        : "Pass-level SAA/GCR Eval · Merge & Hysteresis · Hybrid Arm-and-Confirm · Bootstrap 95% CI (local browser JS)",
+        : "Pass-level SAA/GCR Eval - 0.00 Baseline (Merge) & Exploratory Hysteresis - Hybrid Arm-and-Confirm - Bootstrap 95% CI (local browser JS v1.2.0)",
       bootstrapResamples: sourceMeta.bootstrapResamples ?? 1000,
       seed: sourceMeta.seed ?? 42,
       isIllustrativeDemo: Boolean(sourceMeta.isIllustrativeDemo),
+      originUtc: baseDataset.summary?.origin_utc || null,
       scoreMode: nextOverrides.scoreMode,
       hysteresisEnter: enterVal,
       hysteresisExit: exitVal,
@@ -280,9 +306,14 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
         seed: parsed.summary?.seed ?? 42,
       });
       setThresholdOverrides(DEFAULT_THRESHOLD_OVERRIDES);
+      if (parsed.summary?.origin_utc) {
+        setSpacedosOriginUtc(parsed.summary.origin_utc);
+      }
+      setSpacedosValidation(null);
+      setSpacedosExportError("");
 
       const firstPid =
-        parsed.rules[rule]?.passes?.[0]?.pass_id || parsed.rules.hysteresis.passes[0]?.pass_id;
+        parsed.rules[rule]?.passes?.[0]?.pass_id || parsed.rules.merge?.passes?.[0]?.pass_id;
       if (firstPid) {
         setSelectedPassId(firstPid);
         const firstTrace = parsed.pass_traces[firstPid] || [];
@@ -376,6 +407,77 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
     downloadBlob(blob, `leo-dosimetry-discrepancies-${rule}.csv`);
     setStatusAnnouncement(
       `Exported ${ruleData.discrepancies.length} flagged orbital pass discrepancies as CSV.`
+    );
+  };
+
+  const handleExportSpacedosCsv = () => {
+    setSpacedosExportError("");
+    try {
+      const cleanModel = spacedosModelName.trim();
+      if (!cleanModel) {
+        throw new Error("Enter a model_id before exporting the SPACEDOS interval CSV.");
+      }
+      const csvText = exportSpacedosIntervalsCsv(dataset, {
+        modelId: cleanModel,
+        detector: spacedosDetector,
+        rule,
+        originUtc: effectiveOriginUtc,
+      });
+      const report = validateSpacedosCsvText(csvText, { expectedModelId: cleanModel });
+      setSpacedosValidation({
+        ...report,
+        sourceName: `${cleanModel}.csv (exported ${rule}/${spacedosDetector})`,
+      });
+      if (!report.valid) {
+        setSpacedosExportError("Exported CSV failed SPACEDOS schema validation. Review errors below.");
+        return;
+      }
+      const blob = new Blob([csvText], { type: "text/csv;charset=utf-8" });
+      downloadBlob(blob, `${cleanModel}.csv`);
+      setStatusAnnouncement(
+        `Exported and validated ${report.row_count} SPACEDOS intervals for ${cleanModel}.`
+      );
+    } catch (err) {
+      setSpacedosExportError(
+        err instanceof Error ? err.message : "Failed to export SPACEDOS interval CSV."
+      );
+    }
+  };
+
+  const handleValidateSpacedosFile = async (file) => {
+    if (!file) return;
+    setSpacedosExportError("");
+    try {
+      const text = await file.text();
+      const report = validateSpacedosCsvText(text, {
+        expectedModelId: spacedosExpectedModel.trim() || null,
+      });
+      setSpacedosValidation({ ...report, sourceName: file.name });
+      setStatusAnnouncement(
+        report.valid
+          ? `SPACEDOS CSV ${file.name} passed validation (${report.row_count} intervals).`
+          : `SPACEDOS CSV ${file.name} failed validation with ${report.errors.length} error(s).`
+      );
+    } catch (err) {
+      setSpacedosExportError(
+        err instanceof Error ? err.message : "Could not read SPACEDOS CSV file for validation."
+      );
+    }
+  };
+
+  const handleApplyBaselinePreset = () => {
+    setRule("merge");
+    reevaluateWithThresholds(DEFAULT_THRESHOLD_OVERRIDES);
+    setStatusAnnouncement(
+      "Applied untuned 0.00 boundary baseline preset (default per Martin Dec 8 ruling)."
+    );
+  };
+
+  const handleApplyExploratoryHysteresisPreset = () => {
+    setRule("hysteresis");
+    reevaluateWithThresholds(DEFAULT_THRESHOLD_OVERRIDES);
+    setStatusAnnouncement(
+      "Applied Exploratory Hysteresis preset (+0.20 / -0.10 signed, tuned on W1/W2)."
     );
   };
 
@@ -517,6 +619,20 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
         </div>
       </div>
 
+      {/* Martin Dec 8 Ground-Truth Scope Banner (#255-#259) */}
+      <div className="leo-scope-banner" data-testid="leo-gt-scope-banner" role="note">
+        <ShieldAlert size={15} aria-hidden="true" className="leo-scope-banner-icon" />
+        <div className="leo-scope-banner-copy">
+          <strong>Ground-Truth Scope ({GROUND_TRUTH_SCOPE.ruling_ref}):</strong>{" "}
+          Official reference annotations cover <code>{GROUND_TRUTH_SCOPE.official_reference_window}</code> only
+          (train <code>{GROUND_TRUTH_SCOPE.train_window}</code>, held-out test{" "}
+          <code>{GROUND_TRUTH_SCOPE.held_out_test_window}</code>). Late Nov / early Dec Window 2 marks and{" "}
+          <code>PASS_26</code> are retired as non-ground-truth working notes. Default mode uses the untuned{" "}
+          <code>0.00</code> boundary baseline; Hysteresis (<code>+0.20 / -0.10</code>) is badged{" "}
+          <strong>Exploratory (tuned on W1/W2)</strong>.
+        </div>
+      </div>
+
       {/* Primary Above-the-Fold Grid: Interactive Pass Timeline + Scoreboard & Discrepancy Audit Rail */}
       <div className="leo-grid">
         {/* Left: Interactive Pass Timeline Scrubber */}
@@ -538,33 +654,36 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
               <div className="leo-rule-switch" role="group" aria-label="Boundary segmentation rule">
                 <button
                   type="button"
-                  className={`leo-rule-btn ${rule === "hysteresis" ? "is-active" : ""}`}
-                  aria-pressed={rule === "hysteresis"}
-                  onClick={() => {
-                    setRule("hysteresis");
-                    const hp = dataset.rules.hysteresis?.parameters || {};
-                    setStatusAnnouncement(
-                      `Switched boundary rule to Hysteresis (${hp.score_mode || activeScoreMode}: enter ${hp.enter_threshold ?? 0.65} / exit ${hp.exit_threshold ?? 0.35}).`
-                    );
-                  }}
-                  data-testid="leo-rule-hysteresis"
-                >
-                  Hysteresis
-                </button>
-                <button
-                  type="button"
                   className={`leo-rule-btn ${rule === "merge" ? "is-active" : ""}`}
                   aria-pressed={rule === "merge"}
                   onClick={() => {
                     setRule("merge");
                     const mp = dataset.rules.merge?.parameters || {};
                     setStatusAnnouncement(
-                      `Switched boundary rule to Merge (${mp.score_mode || activeScoreMode}: threshold ${mp.threshold ?? 0.5}, ${mp.merge_gap_min ?? 2.0}m gap).`
+                      `Switched to untuned baseline rule (${mp.score_mode || activeScoreMode}: threshold ${mp.threshold ?? 0.0}, ${mp.merge_gap_min ?? 2.0}m gap).`
                     );
                   }}
+                  title="Default untuned boundary baseline (0.00 in signed SVM mode / 0.50 in probability mode) per Martin Dec 8 ruling"
                   data-testid="leo-rule-merge"
                 >
-                  Merge
+                  0.00 Baseline
+                </button>
+                <button
+                  type="button"
+                  className={`leo-rule-btn ${rule === "hysteresis" ? "is-active is-exploratory" : ""}`}
+                  aria-pressed={rule === "hysteresis"}
+                  onClick={() => {
+                    setRule("hysteresis");
+                    const hp = dataset.rules.hysteresis?.parameters || {};
+                    setStatusAnnouncement(
+                      `Switched to Exploratory Hysteresis preset (tuned on W1/W2; enter ${hp.enter_threshold ?? 0.2} / exit ${hp.exit_threshold ?? -0.1}).`
+                    );
+                  }}
+                  title="Exploratory (tuned on W1/W2): Schmitt-trigger hysteresis (+0.20 / -0.10 signed, 0.65 / 0.35 probability)"
+                  data-testid="leo-rule-hysteresis"
+                >
+                  <span>Hysteresis</span>
+                  <span className="leo-exploratory-mini">Exploratory</span>
                 </button>
               </div>
 
@@ -747,9 +866,38 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
                   <span>Reset</span>
                 </button>
               )}
+
+              <div className="leo-preset-group" role="group" aria-label="Threshold presets">
+                <button
+                  type="button"
+                  className={`leo-preset-btn ${rule === "merge" && !isCustomThresholds ? "is-active" : ""}`}
+                  onClick={handleApplyBaselinePreset}
+                  data-testid="leo-preset-baseline"
+                >
+                  0.00 Baseline
+                </button>
+                <button
+                  type="button"
+                  className={`leo-preset-btn is-exploratory ${rule === "hysteresis" ? "is-active" : ""}`}
+                  onClick={handleApplyExploratoryHysteresisPreset}
+                  data-testid="leo-preset-hysteresis"
+                >
+                  Hysteresis (+0.20 / -0.10): Exploratory (tuned on W1/W2)
+                </button>
+              </div>
             </div>
 
             <div className="leo-diag-pills" data-testid="leo-diagnostics-pills">
+              <span
+                className={`leo-diag-pill ${isExploratoryRule ? "is-warn" : "is-baseline"}`}
+                data-testid="leo-active-preset-badge"
+              >
+                {isExploratoryRule
+                  ? "Exploratory (tuned on W1/W2)"
+                  : isSignedMode
+                    ? "0.00 Baseline (Untuned)"
+                    : "0.50 Baseline (Untuned)"}
+              </span>
               <span className={`leo-diag-pill ${isSignedMode ? "is-signed" : ""}`}>
                 {isSignedMode ? "Signed SVM" : "[0,1] Prob"}
               </span>
@@ -785,21 +933,25 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
 
           {/* Live Entry/Exit Lag Comparison Strip */}
           <div className="leo-lag-strip" data-testid="leo-lag-strip">
-            <span>
-              <strong>Hybrid Entry:</strong>{" "}
+            <span title={LAG_SIGN_CONVENTIONS.entry_lead_lag_min}>
+              <strong>Hybrid Entry (det-hum):</strong>{" "}
               <em className="is-good">{fmtSignedMin(activePass?.metrics?.hybrid_entry_lag_min)}</em>
             </span>
-            <span>
+            <span title={LAG_SIGN_CONVENTIONS.median_entry_lead_s}>
+              <strong>Hybrid Lead (#244/#247):</strong>{" "}
+              <em className="is-good">{fmtSignedSec(activePass?.metrics?.hybrid_entry_lead_s)}</em>
+            </span>
+            <span title={LAG_SIGN_CONVENTIONS.exit_lag_min}>
               <strong>Hybrid Exit:</strong>{" "}
-              <em className="is-good">{fmtSignedMin(activePass?.metrics?.hybrid_exit_lag_min)}</em>
+              <em className="is-good">
+                {fmtSignedMin(activePass?.metrics?.hybrid_exit_lag_min)} ({fmtSignedSec(activePass?.metrics?.hybrid_exit_lag_s)})
+              </em>
             </span>
-            <span>
-              <strong>NASA Entry:</strong>{" "}
-              <em>{fmtSignedMin(activePass?.metrics?.nasa_entry_lag_min)}</em>
-            </span>
-            <span>
+            <span title={LAG_SIGN_CONVENTIONS.exit_lag_min}>
               <strong>NASA Exit Tail:</strong>{" "}
-              <em className="is-warn">{fmtSignedMin(activePass?.metrics?.nasa_exit_lag_min)}</em>
+              <em className="is-warn">
+                {fmtSignedMin(activePass?.metrics?.nasa_exit_lag_min)} ({fmtSignedSec(activePass?.metrics?.nasa_exit_lag_s)})
+              </em>
             </span>
             <span>
               <strong>Peak Flux:</strong>{" "}
@@ -1080,10 +1232,27 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
           <div className="brain-card leo-scoreboard-card" data-testid="leo-scoreboard">
             <div className="leo-card-head">
               <h2 className="brain-card-heading">
-                Pass-Level Scoreboard ({rule === "hysteresis" ? "Hysteresis" : "Merge"})
+                Pass-Level Scoreboard ({isExploratoryRule ? "Hysteresis" : "0.00 Baseline"})
               </h2>
-              <span className="leo-boot-pill">
-                {dataset.summary.bootstrap_resamples}× Pass Bootstrap
+              <span
+                className={`leo-boot-pill ${isExploratoryRule ? "is-exploratory" : ""}`}
+                data-testid="leo-scoreboard-preset-pill"
+              >
+                {isExploratoryRule
+                  ? "Exploratory (tuned on W1/W2)"
+                  : `${dataset.summary.bootstrap_resamples}x Pass Bootstrap`}
+              </span>
+            </div>
+
+            <div className="leo-sign-key" data-testid="leo-sign-convention-key">
+              <span>
+                <strong>Mean E/X:</strong> det - hum (+ late, - early)
+              </span>
+              <span>
+                <strong>Med Lead (#244/#247):</strong> hum - det (+ earlier)
+              </span>
+              <span>
+                <strong>Med Exit:</strong> det - hum (+ late)
               </span>
             </div>
 
@@ -1092,6 +1261,7 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
                 const s = ruleData.scoreboard[key];
                 const isHybrid = key === "hybrid";
                 const df = s.delta_f1_vs_nasa;
+                const rawFa = s.false_alarms_raw ?? s.fp ?? 0;
                 const fmtDelta = (v) => `${v >= 0 ? "+" : ""}${Number(v).toFixed(3)}`;
                 const fmtBound = (v) => `${v >= 0 ? "+" : ""}${Number(v).toFixed(2)}`;
                 return (
@@ -1130,10 +1300,27 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
                       </div>
                     )}
                     <div className="leo-sb-metrics">
-                      <span>Entry <strong>{fmtSignedMin(s.entry_lead_lag_min)}</strong></span>
-                      <span>Exit <strong>{fmtSignedMin(s.exit_lag_min)}</strong></span>
-                      <span>FA/d <strong>{s.false_alarms_per_day.toFixed(2)}</strong></span>
-                      <span>Dose <strong>{s.saa_dose_fraction_pct.toFixed(1)}%</strong></span>
+                      <span title={LAG_SIGN_CONVENTIONS.entry_lead_lag_min}>
+                        Mean Entry <strong>{fmtSignedMin(s.entry_lead_lag_min)}</strong>
+                      </span>
+                      <span title={LAG_SIGN_CONVENTIONS.median_entry_lead_s}>
+                        Med Lead <strong>{fmtSignedSec(s.median_entry_lead_s)}</strong>
+                      </span>
+                      <span title={LAG_SIGN_CONVENTIONS.exit_lag_min}>
+                        Mean Exit <strong>{fmtSignedMin(s.exit_lag_min)}</strong>
+                      </span>
+                      <span title={LAG_SIGN_CONVENTIONS.median_exit_lag_s}>
+                        Med Exit <strong>{fmtSignedSec(s.median_exit_lag_s)}</strong>
+                      </span>
+                      <span
+                        title="Raw False Alarm (FA) pass count alongside FA per observed day (#249)"
+                        data-testid={`leo-fa-${key}`}
+                      >
+                        FA <strong>{rawFa}</strong> ({s.false_alarms_per_day.toFixed(2)}/d)
+                      </span>
+                      <span>
+                        Dose <strong>{s.saa_dose_fraction_pct.toFixed(1)}%</strong>
+                      </span>
                     </div>
                   </div>
                 );
@@ -1264,7 +1451,8 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
 
         <section className="brain-table-card leo-table-card" aria-labelledby="leo-pass-table-heading">
           <h2 id="leo-pass-table-heading" className="brain-card-heading">
-            Accessible Orbital Pass Summary Table ({ruleData.passes.length} passes · {rule})
+            Accessible Orbital Pass Summary Table ({ruleData.passes.length} passes |{" "}
+            {isExploratoryRule ? "Exploratory Hysteresis" : "0.00 Baseline"})
           </h2>
           <div
             tabIndex={0}
@@ -1274,15 +1462,21 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
           >
             <table className="leo-pass-table">
               <caption className="visually-hidden">
-                Orbital pass summary with peak flux, Hybrid vs. NASA timing lag, and discrepancy flags
+                Orbital pass summary with peak flux, Hybrid vs. NASA entry lead and exit lag, and discrepancy flags
               </caption>
               <thead>
                 <tr>
                   <th scope="col">Pass ID</th>
                   <th scope="col">Peak Flux</th>
-                  <th scope="col">Hybrid Entry</th>
-                  <th scope="col">Hybrid Exit</th>
-                  <th scope="col">NASA Exit</th>
+                  <th scope="col" title={LAG_SIGN_CONVENTIONS.entry_lead_lag_min}>
+                    Hybrid Entry (det-hum)
+                  </th>
+                  <th scope="col" title={LAG_SIGN_CONVENTIONS.median_entry_lead_s}>
+                    Hybrid Lead (s)
+                  </th>
+                  <th scope="col" title={LAG_SIGN_CONVENTIONS.median_exit_lag_s}>
+                    Hybrid Exit (s)
+                  </th>
                   <th scope="col">Audit Status</th>
                 </tr>
               </thead>
@@ -1302,9 +1496,15 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
                         </button>
                       </th>
                       <td className="is-mono">{Number(p.peak_flux || 0).toFixed(1)}</td>
-                      <td className="is-mono">{fmtSignedMin(p.metrics?.hybrid_entry_lag_min)}</td>
-                      <td className="is-mono">{fmtSignedMin(p.metrics?.hybrid_exit_lag_min)}</td>
-                      <td className="is-mono">{fmtSignedMin(p.metrics?.nasa_exit_lag_min)}</td>
+                      <td className="is-mono" title={LAG_SIGN_CONVENTIONS.entry_lead_lag_min}>
+                        {fmtSignedMin(p.metrics?.hybrid_entry_lag_min)}
+                      </td>
+                      <td className="is-mono" title={LAG_SIGN_CONVENTIONS.median_entry_lead_s}>
+                        {fmtSignedSec(p.metrics?.hybrid_entry_lead_s)}
+                      </td>
+                      <td className="is-mono" title={LAG_SIGN_CONVENTIONS.median_exit_lag_s}>
+                        {fmtSignedSec(p.metrics?.hybrid_exit_lag_s)}
+                      </td>
                       <td>
                         {p.discrepancy_code ? (
                           <span className={`leo-sev-tag is-${p.discrepancy_severity}`}>
@@ -1325,16 +1525,188 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
         </section>
       </div>
 
+      {/* SPACEDOS Collaborative Model Comparison CSV Exporter & Validator (Post #264 / Dec 10 Brief) */}
+      <section
+        className="brain-card leo-spacedos-card"
+        aria-labelledby="leo-spacedos-heading"
+        data-testid="leo-spacedos-panel"
+      >
+        <div className="leo-card-head">
+          <div>
+            <h2 id="leo-spacedos-heading" className="brain-card-heading">
+              SPACEDOS Collaborative Model Comparison CSV Exporter &amp; Validator (Dec 31 Freeze / Jan 31 Submission)
+            </h2>
+            <p className="leo-spacedos-sub">
+              Participant Brief schema (Post #264): UTF-8 CSV with exact header{" "}
+              <code>model_id,start_utc,end_utc</code>, ISO 8601 UTC timestamps ending in <code>Z</code>, strictly
+              sorted by <code>start_utc</code>, positive duration, non-overlapping <code>[start, end)</code> intervals.
+            </p>
+          </div>
+          <span className="leo-boot-pill">Schema v1: [start, end)</span>
+        </div>
+
+        {dataset.isIllustrativeDemo && (
+          <p className="leo-spacedos-demo-note">
+            Synthetic demo active: exported intervals use the synthetic 12-pass demo anchored to{" "}
+            <code>{effectiveOriginUtc}</code> for schema/validator testing only. Drop real SPACEDOS telemetry CSV to
+            export submission intervals.
+          </p>
+        )}
+
+        <div className="leo-spacedos-grid">
+          <div className="leo-spacedos-controls">
+            <label htmlFor={spacedosModelId} className="leo-spacedos-field">
+              <span>model_id</span>
+              <input
+                id={spacedosModelId}
+                type="text"
+                className="leo-spacedos-input"
+                value={spacedosModelName}
+                onChange={(e) => setSpacedosModelName(e.target.value)}
+                placeholder="gasman_hybrid_000_baseline"
+                data-testid="leo-spacedos-model-id"
+              />
+            </label>
+
+            <label htmlFor={spacedosDetId} className="leo-spacedos-field">
+              <span>Detector ({rule})</span>
+              <select
+                id={spacedosDetId}
+                className="leo-cal-select"
+                value={spacedosDetector}
+                onChange={(e) => setSpacedosDetector(e.target.value)}
+                data-testid="leo-spacedos-detector"
+              >
+                <option value="hybrid">Hybrid (Arm &amp; Confirm)</option>
+                <option value="model_b">Model B (Sensor + B/L)</option>
+                <option value="model_a">Model A (Sensor)</option>
+                <option value="nasa_flag">NASA Flag</option>
+              </select>
+            </label>
+
+            <label htmlFor={spacedosOriginId} className="leo-spacedos-field">
+              <span>UTC Origin (if relative time_min)</span>
+              <input
+                id={spacedosOriginId}
+                type="text"
+                className="leo-spacedos-input"
+                value={effectiveOriginUtc}
+                disabled={Boolean(dataset.summary?.origin_utc)}
+                onChange={(e) => setSpacedosOriginUtc(e.target.value)}
+                placeholder="2020-11-04T00:00:00Z"
+                data-testid="leo-spacedos-origin-utc"
+              />
+            </label>
+
+            <div className="leo-spacedos-actions">
+              <button
+                type="button"
+                className="brain-action-btn is-primary"
+                onClick={handleExportSpacedosCsv}
+                data-testid="leo-spacedos-export-btn"
+              >
+                <Download size={13} aria-hidden="true" />
+                <span>Export &amp; Validate SPACEDOS CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="leo-spacedos-validator-box">
+            <label htmlFor={spacedosExpectedId} className="leo-spacedos-field">
+              <span>Validate Any Submission CSV (optional expected model_id)</span>
+              <input
+                id={spacedosExpectedId}
+                type="text"
+                className="leo-spacedos-input"
+                value={spacedosExpectedModel}
+                onChange={(e) => setSpacedosExpectedModel(e.target.value)}
+                placeholder="Optional: enforce exact model_id"
+                data-testid="leo-spacedos-expected-model"
+              />
+            </label>
+            <div className="leo-spacedos-actions">
+              <label htmlFor={spacedosValInputId} className="brain-upload-label">
+                Validate Existing CSV
+              </label>
+              <input
+                id={spacedosValInputId}
+                type="file"
+                accept=".csv,.txt"
+                className="visually-hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) handleValidateSpacedosFile(file);
+                  e.target.value = "";
+                }}
+                data-testid="leo-spacedos-validate-input"
+              />
+            </div>
+          </div>
+        </div>
+
+        {spacedosExportError && (
+          <p className="brain-error-banner" role="alert" data-testid="leo-spacedos-error">
+            {spacedosExportError}
+          </p>
+        )}
+
+        {spacedosValidation && (
+          <div
+            className={`leo-spacedos-report ${spacedosValidation.valid ? "is-valid" : "is-invalid"}`}
+            data-testid="leo-spacedos-validation-result"
+            role="status"
+          >
+            <div className="leo-spacedos-report-head">
+              <strong>
+                {spacedosValidation.valid ? "PASS: Valid SPACEDOS Interval CSV" : "FAIL: Schema Violations Detected"}
+              </strong>
+              <span>
+                {spacedosValidation.sourceName} | {spacedosValidation.row_count} interval(s) | total{" "}
+                {Number(spacedosValidation.total_duration_s || 0).toFixed(0)}s | models:{" "}
+                {spacedosValidation.model_ids?.join(", ") || "none"}
+              </span>
+            </div>
+            {spacedosValidation.errors?.length > 0 && (
+              <ul className="leo-spacedos-error-list">
+                {spacedosValidation.errors.map((err, i) => (
+                  <li key={`${err.code}-${err.row ?? "hdr"}-${i}`}>
+                    <code>{err.code}</code>
+                    {err.row ? ` (row ${err.row})` : ""}: {err.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {spacedosValidation.warnings?.length > 0 && (
+              <ul className="leo-spacedos-warn-list">
+                {spacedosValidation.warnings.map((w, i) => (
+                  <li key={`${w.code}-${i}`}>
+                    <code>{w.code}</code>: {w.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </section>
+
       {/* Static Footer with Attribution & Epistemic Guardrails */}
       <footer className="leo-footer">
         <p>
-          <strong>Method:</strong> {dataset.provenance?.method} ·{" "}
-          <strong>CLI Harness:</strong> <code>python scripts/leo_saa_eval.py --input passes.csv --out leo_eval.json</code>
+          <strong>Method:</strong> {dataset.provenance?.method} |{" "}
+          <strong>CLI Harness:</strong>{" "}
+          <code>
+            python scripts/leo_saa_eval.py --input passes.csv --rule merge --export-spacedos-csv out_intervals.csv --out
+            leo_eval.json
+          </code>{" "}
+          |{" "}
+          <strong>Validate CSV:</strong>{" "}
+          <code>python scripts/leo_saa_eval.py --validate-spacedos-csv out_intervals.csv</code>
         </p>
         <p>
-          <strong>Epistemic Integrity (NASA OSDR AWG Thread #3665):</strong>{" "}
-          Built-in 12-pass dataset is strictly an illustrative synthetic simulation - never empirical RadLab, SPACEDOS, or ISS mission telemetry. ·{" "}
-          <span className="brain-license-inline">MIT License · Open Source v1.0.0</span>
+          <strong>Epistemic Integrity (NASA OSDR AWG Thread #3665):</strong> Built-in 12-pass dataset is strictly an
+          illustrative synthetic simulation - never empirical RadLab, SPACEDOS, or ISS mission telemetry. | Built by
+          Gaston Dana (@GasMan), Volunteer Open-Science Contributor to NASA OSDR AWG (not an official NASA product) |{" "}
+          <span className="brain-license-inline">MIT License | v1.2.0</span>
         </p>
       </footer>
     </div>

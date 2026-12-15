@@ -1,35 +1,42 @@
 #!/usr/bin/env python3
 """
-LEO Dosimetry · SAA/GCR Separation & Pass-Audit Frozen Evaluation Harness (`scripts/leo_saa_eval.py`)
+LEO Dosimetry - SAA/GCR Separation & Pass-Audit Frozen Evaluation Harness (`scripts/leo_saa_eval.py`)
+Version 1.2.0 - Author: Gaston Dana (@GasMan), Volunteer Open-Science Contributor to NASA OSDR AWG.
 
 Deterministic CLI and library for NASA OSDR AWG Thread #3665 ("LEO Dosimetry - SAA/GCR
 Separation Using ML"). Evaluates radiation pass detectors at the ORBITAL PASS level
 (eliminating sample-level autocorrelation bias in confidence intervals):
 
   1. Boundary Segmentation Rules (with native [0, 1] Probability & Raw Signed SVM Auto-Detection):
-     - `hysteresis`: Schmitt-trigger enter/exit thresholds
-       - `[0, 1]` probability mode: `enter=0.65`, `exit=0.35`
-       - raw signed One-Class SVM mode (`-decision_function`, positive=SAA): `enter=+0.20`, `exit=-0.10`
-     - `merge`: single threshold + gap-merging (`merge_gap_min=2.0`)
+     - `merge` (DEFAULT baseline, untuned): single threshold + gap-merging (`merge_gap_min=2.0`)
+       - raw signed One-Class SVM mode (`-decision_function`, positive=SAA): `threshold=0.00` (untuned baseline)
        - `[0, 1]` probability mode: `threshold=0.50`
-       - raw signed One-Class SVM mode: `threshold=0.00`
-  2. Hybrid "Arm-and-Confirm" State Machine & Verified NASA Box Diagnostics:
+     - `hysteresis` (Exploratory preset, tuned on W1/W2): Schmitt-trigger enter/exit thresholds
+       - raw signed One-Class SVM mode: `enter=+0.20`, `exit=-0.10`
+       - `[0, 1]` probability mode: `enter=0.65`, `exit=0.35`
+  2. Ground-Truth Scope Alignment (Martin Dec 8 Ruling, #255-#259):
+     - Official reference annotations cover 15 Oct - 7 Nov 2020 only (train 15 Oct - 3 Nov,
+       held-out test 4 - 7 Nov). Late Nov / early Dec Window 2 marks and PASS_26 are retired
+       as non-ground-truth working notes.
+  3. Hybrid "Arm-and-Confirm" State Machine & Verified NASA Box Diagnostics:
      - Uses explicit NASA ephemeris flag (or verified NASA box `L < 3.0`, `B < 23,000 nT` / `23.0 uT`
        fallback when `nasa_flag` is absent; auto-detects `nT` vs `uT`) as early `ARMED` pre-alert
      - Confirms `ACTIVE_SAA` when Model B fires (suppressing position-only false alarms)
      - Triggers a clean `EXIT` + post-exit cooldown when Model B drops (cutting NASA's exit tail)
      - Reports 1% tolerant box (`B < 23,230 nT` / `23.23 uT`, `L < 3.0`), `SAA_auto` (`flux > 0.268`),
        and flags `OFF_BOX_HIGH_FLUX` passes.
-  3. Pass-Level Scoring + Seeded Pass-Level Bootstrap 95% CIs (default 1,000 resamples, seed=42):
+  4. Pass-Level Scoring + Lag Parity (#248) + Raw FA Count (#249) + Pass-Level Bootstrap 95% CIs:
      - Precision, Recall, F1 (+ 95% bootstrap CI & Paired Delta F1 vs NASA)
-     - Entry Lead/Lag (min; negative = early warning, positive = late)
-     - Exit Lag (min)
-     - False Alarms / Observed Day (excludes multi-hour telemetry outages > 6h)
+     - Mean Entry Lead/Lag (min; detector - human: negative = earlier, positive = late)
+     - Mean Exit Lag (min; detector - human: positive = late exit)
+     - Median Entry Lead (s; human - detector: positive = earlier; reconciles with #244/#247)
+     - Median Exit Lag (s; detector - human: positive = late exit)
+     - Raw False Alarm (FA) counts alongside False Alarms / Observed Day (excludes outages > 6h)
      - SAA Dose Fraction (%)
-  4. Automated Label Discrepancy Auditor:
-     - Flags orbital passes where 3/3 automated detectors fire while `human_label` is absent,
-       where human vs. model boundaries diverge strongly, where high-flux events occur outside
-       the tolerant NASA box (`OFF_BOX_HIGH_FLUX`), or where NASA triggers an unconfirmed arm.
+  5. SPACEDOS Collaborative Model Comparison CSV Exporter & Validator (Post #264 / Dec 10 Brief):
+     - Exports and validates UTF-8 interval CSVs with exact header `model_id,start_utc,end_utc`,
+       ISO 8601 UTC timestamps ending in `Z`, strictly sorted by `start_utc`, positive duration,
+       and non-overlapping `[start, end)` intervals.
 
 Outputs a deterministic, public-safe JSON payload directly loadable into `/leo-dosimetry`.
 """
@@ -38,15 +45,19 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import math
+import re
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+SCHEMA_VERSION = "1.2.0"
+DEFAULT_RULE = "merge"  # Untuned 0.00 signed / 0.50 probability boundary baseline (Martin Dec 8 ruling)
 HARD_GAP_MIN = 5.0
 OUTAGE_GAP_MIN = 360.0  # 6h gap excluded from active observed_days for FA/day
 DEFAULT_HYSTERESIS_ENTER = 0.65
@@ -66,6 +77,38 @@ NASA_TOLERANT_B_UT = 23.23    # 23,230 nT (1% tolerance)
 NASA_L_SHELL_MAX = 3.0
 SAA_AUTO_FLUX_THRESHOLD = 0.268
 B_FIELD_NT_DETECT_THRESHOLD = 200.0  # LEO B is ~18-65 uT; >200 indicates nT units
+
+SPACEDOS_CSV_HEADER = ("model_id", "start_utc", "end_utc")
+DEFAULT_DEMO_ORIGIN_UTC = "2020-11-04T00:00:00Z"
+_ISO_UTC_Z_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$")
+
+LAG_SIGN_CONVENTIONS: Dict[str, str] = {
+    "entry_lead_lag_min": "mean(detector_start - human_start) in minutes (positive = late, negative = earlier)",
+    "exit_lag_min": "mean(detector_end - human_end) in minutes (positive = late exit, negative = early exit)",
+    "median_entry_lead_s": "median(human_start - detector_start) in seconds (positive = earlier; reconciles with #244/#247)",
+    "median_exit_lag_s": "median(detector_end - human_end) in seconds (positive = late exit)",
+}
+
+GROUND_TRUTH_SCOPE: Dict[str, str] = {
+    "ruling_ref": "Martin Dec 8, 2026 (#255-#259)",
+    "official_reference_window": "15 Oct - 7 Nov 2020",
+    "train_window": "15 Oct - 3 Nov 2020",
+    "held_out_test_window": "4 - 7 Nov 2020",
+    "retired_non_ground_truth": (
+        "Late Nov / early Dec Window 2 marks and PASS_26 are retired as non-ground-truth working notes."
+    ),
+    "default_threshold_policy": (
+        "Default evaluation uses the untuned 0.00 boundary baseline (Merge); "
+        "Hysteresis (+0.20 / -0.10) is retained as an exploratory preset (tuned on W1/W2)."
+    ),
+}
+
+
+def _round2(val: Optional[float]) -> Optional[float]:
+    if val is None or not math.isfinite(val):
+        return None
+    r = round(float(val), 2)
+    return 0.0 if r == 0.0 else r
 
 
 def _round4(val: Optional[float]) -> Optional[float]:
@@ -96,13 +139,42 @@ def _detect_delimiter(path: Path, text: str) -> str:
     return "\t" if first.count("\t") > first.count(",") else ","
 
 
-def _parse_iso_timestamp_minutes(ts: str, origin_epoch: Optional[float]) -> Tuple[float, float]:
+def _parse_iso_timestamp_epoch(ts: str) -> float:
     cleaned = ts.strip().replace("Z", "+00:00")
     dt = datetime.fromisoformat(cleaned)
-    epoch = dt.timestamp()
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.timestamp()
+
+
+def _parse_iso_timestamp_minutes(ts: str, origin_epoch: Optional[float]) -> Tuple[float, float, float]:
+    epoch = _parse_iso_timestamp_epoch(ts)
     if origin_epoch is None:
-        return 0.0, epoch
-    return (epoch - origin_epoch) / 60.0, origin_epoch
+        return 0.0, epoch, epoch
+    return (epoch - origin_epoch) / 60.0, origin_epoch, epoch
+
+
+def format_utc_iso_z(epoch_s: float) -> str:
+    """Format POSIX UTC seconds as strict ISO 8601 UTC ending in 'Z'."""
+    dt = datetime.fromtimestamp(float(epoch_s), tz=timezone.utc)
+    # Round to nearest millisecond to eliminate binary float drift (e.g. .999999 -> next second)
+    ms_total = int(round(dt.timestamp() * 1000.0))
+    dt_clean = datetime.fromtimestamp(ms_total / 1000.0, tz=timezone.utc)
+    if dt_clean.microsecond == 0:
+        return dt_clean.strftime("%Y-%m-%dT%H:%M:%SZ")
+    frac = f"{dt_clean.microsecond:06d}".rstrip("0")
+    return dt_clean.strftime("%Y-%m-%dT%H:%M:%S") + f".{frac}Z"
+
+
+def parse_spacedos_utc_iso_z(raw: str) -> datetime:
+    """Strictly parse an ISO 8601 UTC timestamp ending in 'Z' (Dec 10 Participant Brief)."""
+    s = str(raw or "").strip()
+    if not _ISO_UTC_Z_RE.match(s):
+        raise ValueError(
+            f"Timestamp '{s}' must be ISO 8601 UTC ending in 'Z' (e.g., 2020-11-04T05:12:00Z)."
+        )
+    dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+    return dt.astimezone(timezone.utc)
 
 
 def _to_float_or_none(raw: Optional[str]) -> Optional[float]:
@@ -164,10 +236,19 @@ def load_leo_table(path: Path) -> List[Dict[str, Any]]:
             continue
 
         t_val: Optional[float] = None
+        epoch_val: Optional[float] = None
         if time_col is not None:
             t_val = _to_float_or_none(cleaned.get(time_col))
-        if t_val is None and ts_col is not None and cleaned.get(ts_col):
-            t_val, origin_epoch = _parse_iso_timestamp_minutes(cleaned[ts_col], origin_epoch)
+        if ts_col is not None and cleaned.get(ts_col):
+            try:
+                parsed_min, origin_epoch, epoch_val = _parse_iso_timestamp_minutes(
+                    cleaned[ts_col], origin_epoch
+                )
+                if t_val is None:
+                    t_val = parsed_min
+            except ValueError:
+                if t_val is None:
+                    raise
 
         flux_val = _to_float_or_none(cleaned.get(flux_col))
         if t_val is None or flux_val is None:
@@ -181,19 +262,20 @@ def load_leo_table(path: Path) -> List[Dict[str, Any]]:
         human_val = _to_float_or_none(cleaned.get(human_col)) if human_col else None
         pid = cleaned.get(pass_col, "") if pass_col else ""
 
-        raw_rows.append(
-            {
-                "time_min": float(t_val),
-                "flux": float(flux_val),
-                "b_field": b_val,
-                "l_shell": l_val,
-                "nasa_flag": nasa_val,
-                "model_a": ma_val,
-                "model_b": mb_val,
-                "human_label": human_val,
-                "pass_id": pid,
-            }
-        )
+        row_obj: Dict[str, Any] = {
+            "time_min": float(t_val),
+            "flux": float(flux_val),
+            "b_field": b_val,
+            "l_shell": l_val,
+            "nasa_flag": nasa_val,
+            "model_a": ma_val,
+            "model_b": mb_val,
+            "human_label": human_val,
+            "pass_id": pid,
+        }
+        if epoch_val is not None:
+            row_obj["epoch_s"] = float(epoch_val)
+        raw_rows.append(row_obj)
 
     if len(raw_rows) < 6:
         raise ValueError(f"Expected at least 6 valid radiation telemetry rows; found {len(raw_rows)}.")
@@ -1060,8 +1142,12 @@ def evaluate_rule(
                 "metrics": {
                     "hybrid_entry_lag_min": _round3(hy_entry),
                     "hybrid_exit_lag_min": _round3(hy_exit),
+                    "hybrid_entry_lead_s": _round2(-hy_entry * 60.0) if hy_entry is not None else None,
+                    "hybrid_exit_lag_s": _round2(hy_exit * 60.0) if hy_exit is not None else None,
                     "nasa_entry_lag_min": _round3(nasa_entry),
                     "nasa_exit_lag_min": _round3(nasa_exit),
+                    "nasa_entry_lead_s": _round2(-nasa_entry * 60.0) if nasa_entry is not None else None,
+                    "nasa_exit_lag_s": _round2(nasa_exit * 60.0) if nasa_exit is not None else None,
                 },
                 "discrepancy_code": discrepancy_item["code"] if discrepancy_item else None,
                 "discrepancy_severity": discrepancy_item["severity"] if discrepancy_item else None,
@@ -1093,6 +1179,12 @@ def evaluate_rule(
         x_lags = exit_lags_all[det]
         entry_mean = float(np.mean(e_lags)) if e_lags else None
         exit_mean = float(np.mean(x_lags)) if x_lags else None
+        # Dec 1 Post #248 lag parity:
+        #   entry_lead_lag_min: mean(detector - human) in min (positive = late, negative = earlier)
+        #   median_entry_lead_s: median(human - detector) in s (positive = earlier; matches #244/#247)
+        #   median_exit_lag_s: median(detector - human) in s (positive = late exit)
+        median_entry_lead_s = float(np.median([-v * 60.0 for v in e_lags])) if e_lags else None
+        median_exit_lag_s = float(np.median([v * 60.0 for v in x_lags])) if x_lags else None
         fa_per_day = fp_sum / max(observed_days, 1.0 / 24.0)
         dose_pct = (100.0 * detector_dose[det] / total_dose) if total_dose > 0 else 0.0
 
@@ -1102,6 +1194,7 @@ def evaluate_rule(
             "tp": tp_sum,
             "fp": fp_sum,
             "fn": fn_sum,
+            "false_alarms_raw": int(fp_sum),
             "precision": _round4(prec),
             "recall": _round4(rec),
             "f1": _round4(f1),
@@ -1109,6 +1202,8 @@ def evaluate_rule(
             "delta_f1_vs_nasa": None,
             "entry_lead_lag_min": _round3(entry_mean),
             "exit_lag_min": _round3(exit_mean),
+            "median_entry_lead_s": _round2(median_entry_lead_s),
+            "median_exit_lag_s": _round2(median_exit_lag_s),
             "false_alarms_per_day": _round3(fa_per_day),
             "saa_dose_fraction_pct": _round3(dose_pct),
         }
@@ -1139,6 +1234,9 @@ def evaluate_rule(
                 "enter_threshold": _round4(enter_thr),
                 "exit_threshold": _round4(exit_thr),
                 "min_duration_min": _round4(min_dur),
+                "preset_id": "exploratory_hysteresis",
+                "preset_label": "Exploratory (tuned on W1/W2)",
+                "is_exploratory": True,
             }
             if rule == "hysteresis"
             else {
@@ -1146,6 +1244,13 @@ def evaluate_rule(
                 "threshold": _round4(merge_thr),
                 "merge_gap_min": _round4(merge_gap),
                 "min_duration_min": _round4(min_dur),
+                "preset_id": "baseline_000",
+                "preset_label": (
+                    "0.00 Baseline (untuned)"
+                    if cfg["score_mode"] == "signed"
+                    else "0.50 Baseline (untuned)"
+                ),
+                "is_exploratory": False,
             }
         ),
         "scoreboard": scoreboard,
@@ -1155,13 +1260,23 @@ def evaluate_rule(
     }
 
 
+def _resolve_origin_utc(rows: Sequence[Dict[str, Any]]) -> Optional[str]:
+    for r in rows:
+        ep = r.get("epoch_s")
+        if ep is not None and math.isfinite(float(ep)):
+            origin_epoch = float(ep) - float(r.get("time_min", 0.0)) * 60.0
+            return format_utc_iso_z(origin_epoch)
+    return None
+
+
 def evaluate_leo_rows(
     rows: Sequence[Dict[str, Any]],
     *,
     dataset_label: str = "LEO Dosimetry SAA/GCR Pass Cohort",
-    note: str = "Evaluated via scripts/leo_saa_eval.py (pass-level bootstrap, seed=42).",
+    note: str = "Evaluated via scripts/leo_saa_eval.py v1.2.0 (pass-level bootstrap, seed=42).",
     bootstrap_resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
     seed: int = DEFAULT_SEED,
+    default_rule: str = DEFAULT_RULE,
     score_mode: str = "auto",
     hysteresis_enter: Optional[float] = None,
     hysteresis_exit: Optional[float] = None,
@@ -1169,7 +1284,8 @@ def evaluate_leo_rows(
     merge_gap_min: float = DEFAULT_MERGE_GAP_MIN,
     min_duration_min: float = DEFAULT_MIN_DURATION_MIN,
 ) -> Dict[str, Any]:
-    """Run full frozen pass-level evaluation across both Hysteresis and Merge rules."""
+    """Run full frozen pass-level evaluation across both baseline (0.00/Merge) and exploratory Hysteresis rules."""
+    resolved_default_rule = "hysteresis" if str(default_rule).strip().lower() == "hysteresis" else DEFAULT_RULE
     norm_rows, b_field_unit, b_normalized_from_nt = _normalize_b_field_rows(rows)
     scoring_config = resolve_scoring_config(
         norm_rows,
@@ -1195,6 +1311,7 @@ def evaluate_leo_rows(
     duration_days = max(duration_min / 1440.0, 1.0 / 24.0)
     observed_days = max(observed_min / 1440.0, 1.0 / 24.0)
     nasa_box_diag = _compute_nasa_box_diagnostics(norm_rows)
+    origin_utc = _resolve_origin_utc(norm_rows)
 
     rules_out = {
         "hysteresis": evaluate_rule(
@@ -1233,7 +1350,7 @@ def evaluate_leo_rows(
         ]
 
     return {
-        "schema_version": "1.1.0",
+        "schema_version": SCHEMA_VERSION,
         "summary": {
             "total_samples": len(norm_rows),
             "total_passes": len(grouped_passes),
@@ -1242,19 +1359,23 @@ def evaluate_leo_rows(
             "observed_min": _round3(observed_min),
             "observed_days": _round4(observed_days),
             "outage_gap_count": int(outage_gap_count),
+            "default_rule": resolved_default_rule,
+            "origin_utc": origin_utc,
             "score_mode": scoring_config["score_mode"],
             "detected_score_mode": scoring_config["detected_score_mode"],
             "score_range": [scoring_config["score_min"], scoring_config["score_max"]],
             "b_field_unit": b_field_unit,
             "b_field_normalized_to_ut": bool(b_normalized_from_nt),
             "nasa_box_diagnostics": nasa_box_diag,
+            "lag_sign_conventions": dict(LAG_SIGN_CONVENTIONS),
+            "ground_truth_scope": dict(GROUND_TRUTH_SCOPE),
             "bootstrap_resamples": int(bootstrap_resamples),
             "seed": int(seed),
         },
         "rules": rules_out,
         "pass_traces": pass_traces,
         "provenance": {
-            "method": "Pass-level SAA/GCR Eval · Merge & Hysteresis · Hybrid Arm-and-Confirm · Bootstrap 95% CI (leo_saa_eval.py)",
+            "method": "Pass-level SAA/GCR Eval - 0.00 Baseline (Merge) & Exploratory Hysteresis - Hybrid Arm-and-Confirm - Bootstrap 95% CI (leo_saa_eval.py v1.2.0)",
             "dataset_label": str(dataset_label),
             "note": str(note),
         },
@@ -1268,6 +1389,7 @@ def evaluate_leo_file(
     note: Optional[str] = None,
     bootstrap_resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
     seed: int = DEFAULT_SEED,
+    default_rule: str = DEFAULT_RULE,
     score_mode: str = "auto",
     hysteresis_enter: Optional[float] = None,
     hysteresis_exit: Optional[float] = None,
@@ -1287,6 +1409,7 @@ def evaluate_leo_file(
         note=resolved_note,
         bootstrap_resamples=bootstrap_resamples,
         seed=seed,
+        default_rule=default_rule,
         score_mode=score_mode,
         hysteresis_enter=hysteresis_enter,
         hysteresis_exit=hysteresis_exit,
@@ -1294,6 +1417,349 @@ def evaluate_leo_file(
         merge_gap_min=merge_gap_min,
         min_duration_min=min_duration_min,
     )
+
+
+def export_spacedos_intervals_csv(
+    payload: Dict[str, Any],
+    *,
+    model_id: str,
+    detector: str = "hybrid",
+    rule: Optional[str] = None,
+    origin_utc: Optional[str] = None,
+) -> str:
+    """
+    Export predicted SAA intervals as a UTF-8 CSV matching the Dec 10, 2026 SPACEDOS
+    Collaborative Model Comparison Participant Brief (Post #264):
+      - Header: model_id,start_utc,end_utc
+      - ISO 8601 UTC timestamps ending in 'Z'
+      - Strictly sorted by start_utc
+      - Positive-duration (end_utc > start_utc), non-overlapping [start, end) intervals
+    """
+    clean_model_id = str(model_id or "").strip()
+    if not clean_model_id:
+        raise ValueError("model_id must be a non-empty string for SPACEDOS CSV export.")
+
+    resolved_rule = rule or payload.get("summary", {}).get("default_rule") or DEFAULT_RULE
+    if resolved_rule not in payload.get("rules", {}):
+        raise ValueError(f"Unknown rule '{resolved_rule}'; expected 'merge' or 'hysteresis'.")
+
+    resolved_origin_str = origin_utc or payload.get("summary", {}).get("origin_utc")
+    if not resolved_origin_str:
+        raise ValueError(
+            "Dataset has relative time_min only (no UTC timestamps). Pass origin_utc (ISO 8601 UTC ending in 'Z') to export UTC intervals."
+        )
+    origin_dt = parse_spacedos_utc_iso_z(resolved_origin_str)
+    origin_epoch = origin_dt.timestamp()
+
+    raw_intervals: List[Tuple[float, float]] = []
+    for pass_obj in payload["rules"][resolved_rule].get("passes", []):
+        events = pass_obj.get("events", {}).get(detector, [])
+        for ev in events:
+            s_min = float(ev["start"])
+            e_min = float(ev["end"])
+            if e_min <= s_min:
+                continue
+            s_ep = origin_epoch + s_min * 60.0
+            e_ep = origin_epoch + e_min * 60.0
+            if e_ep > s_ep:
+                raw_intervals.append((s_ep, e_ep))
+
+    raw_intervals.sort(key=lambda pair: (pair[0], pair[1]))
+
+    # Enforce non-overlapping [start, end) intervals across passes
+    merged: List[List[float]] = []
+    for s_ep, e_ep in raw_intervals:
+        if not merged:
+            merged.append([s_ep, e_ep])
+            continue
+        prev_s, prev_e = merged[-1]
+        if s_ep < prev_e - 1e-6:
+            merged[-1][1] = max(prev_e, e_ep)
+        elif abs(s_ep - prev_s) < 1e-6:
+            merged[-1][1] = max(prev_e, e_ep)
+        else:
+            merged.append([s_ep, e_ep])
+
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(list(SPACEDOS_CSV_HEADER))
+    for s_ep, e_ep in merged:
+        s_str = format_utc_iso_z(s_ep)
+        e_str = format_utc_iso_z(e_ep)
+        if parse_spacedos_utc_iso_z(e_str) <= parse_spacedos_utc_iso_z(s_str):
+            continue
+        writer.writerow([clean_model_id, s_str, e_str])
+    return buf.getvalue()
+
+
+def validate_spacedos_csv_text(
+    csv_text: str,
+    *,
+    expected_model_id: Optional[str] = None,
+    allow_multiple_models: bool = False,
+) -> Dict[str, Any]:
+    """
+    Validate a SPACEDOS Collaborative Model Comparison interval CSV against the Dec 10, 2026
+    Participant Brief schema (Post #264):
+      - Exact header: model_id,start_utc,end_utc
+      - ISO 8601 UTC timestamps ending in 'Z'
+      - Strictly sorted by start_utc
+      - Positive duration (end_utc > start_utc)
+      - Non-overlapping intervals under half-open [start, end) convention
+      - Consistent model_id (and matching expected_model_id if provided)
+    """
+    errors: List[Dict[str, Any]] = []
+    warnings: List[Dict[str, Any]] = []
+
+    cleaned = str(csv_text or "").lstrip("\ufeff")
+    raw_lines = [line for line in cleaned.splitlines() if line.strip() != ""]
+    if not raw_lines:
+        errors.append(
+            {
+                "row": None,
+                "code": "EMPTY_FILE",
+                "message": "SPACEDOS CSV is empty. Expected header: model_id,start_utc,end_utc.",
+            }
+        )
+        return {
+            "valid": False,
+            "schema": "spacedos_saa_intervals_v1",
+            "expected_header": list(SPACEDOS_CSV_HEADER),
+            "row_count": 0,
+            "model_ids": [],
+            "total_duration_s": 0.0,
+            "errors": errors,
+            "warnings": warnings,
+        }
+
+    reader = csv.reader(raw_lines)
+    rows_all = list(reader)
+    header = rows_all[0]
+    if tuple(header) != SPACEDOS_CSV_HEADER:
+        errors.append(
+            {
+                "row": 1,
+                "code": "INVALID_HEADER",
+                "message": (
+                    f"Header must be exactly 'model_id,start_utc,end_utc' "
+                    f"(found: '{','.join(header)}')."
+                ),
+            }
+        )
+        return {
+            "valid": False,
+            "schema": "spacedos_saa_intervals_v1",
+            "expected_header": list(SPACEDOS_CSV_HEADER),
+            "row_count": max(0, len(rows_all) - 1),
+            "model_ids": [],
+            "total_duration_s": 0.0,
+            "errors": errors,
+            "warnings": warnings,
+        }
+
+    data_rows = rows_all[1:]
+    if not data_rows:
+        warnings.append(
+            {
+                "row": None,
+                "code": "NO_INTERVAL_ROWS",
+                "message": "Header is valid, but file contains 0 predicted interval rows.",
+            }
+        )
+
+    expected_mid = expected_model_id.strip() if expected_model_id is not None else None
+    seen_model_ids: List[str] = []
+    seen_model_set = set()
+    first_model_id: Optional[str] = None
+    prev_start_dt: Optional[datetime] = None
+    prev_row_num: Optional[int] = None
+    max_end_dt: Optional[datetime] = None
+    max_end_row_num: Optional[int] = None
+    total_duration_s = 0.0
+
+    for idx, cols in enumerate(data_rows, start=2):
+        if len(cols) != 3:
+            errors.append(
+                {
+                    "row": idx,
+                    "code": "INVALID_COLUMN_COUNT",
+                    "message": f"Row {idx} has {len(cols)} columns; expected exactly 3 (model_id,start_utc,end_utc).",
+                }
+            )
+            continue
+
+        mid_raw, start_raw, end_raw = cols[0].strip(), cols[1].strip(), cols[2].strip()
+        if not mid_raw:
+            errors.append(
+                {
+                    "row": idx,
+                    "code": "EMPTY_MODEL_ID",
+                    "message": f"Row {idx} has an empty model_id.",
+                }
+            )
+        else:
+            if mid_raw not in seen_model_set:
+                seen_model_set.add(mid_raw)
+                seen_model_ids.append(mid_raw)
+            if expected_mid is not None and mid_raw != expected_mid:
+                errors.append(
+                    {
+                        "row": idx,
+                        "code": "MODEL_ID_MISMATCH",
+                        "message": f"Row {idx} model_id '{mid_raw}' does not match expected '{expected_mid}'.",
+                    }
+                )
+            if first_model_id is None:
+                first_model_id = mid_raw
+            elif not allow_multiple_models and mid_raw != first_model_id:
+                errors.append(
+                    {
+                        "row": idx,
+                        "code": "INCONSISTENT_MODEL_ID",
+                        "message": (
+                            f"Row {idx} model_id '{mid_raw}' differs from first row model_id '{first_model_id}'."
+                        ),
+                    }
+                )
+
+        start_dt: Optional[datetime] = None
+        end_dt: Optional[datetime] = None
+        try:
+            start_dt = parse_spacedos_utc_iso_z(start_raw)
+        except ValueError as exc:
+            errors.append(
+                {
+                    "row": idx,
+                    "code": "INVALID_TIMESTAMP",
+                    "message": f"Row {idx} start_utc invalid: {exc}",
+                }
+            )
+        try:
+            end_dt = parse_spacedos_utc_iso_z(end_raw)
+        except ValueError as exc:
+            errors.append(
+                {
+                    "row": idx,
+                    "code": "INVALID_TIMESTAMP",
+                    "message": f"Row {idx} end_utc invalid: {exc}",
+                }
+            )
+
+        if start_dt is None or end_dt is None:
+            continue
+
+        dur_s = (end_dt - start_dt).total_seconds()
+        if dur_s <= 0.0:
+            errors.append(
+                {
+                    "row": idx,
+                    "code": "NON_POSITIVE_DURATION",
+                    "message": (
+                        f"Row {idx} has non-positive duration ({dur_s:.3f}s): "
+                        f"end_utc '{end_raw}' must be strictly after start_utc '{start_raw}'."
+                    ),
+                }
+            )
+        else:
+            total_duration_s += dur_s
+
+        if prev_start_dt is not None:
+            if start_dt < prev_start_dt:
+                errors.append(
+                    {
+                        "row": idx,
+                        "code": "UNSORTED_INTERVALS",
+                        "message": (
+                            f"Row {idx} start_utc '{start_raw}' is earlier than row {prev_row_num} "
+                            f"start_utc '{format_utc_iso_z(prev_start_dt.timestamp())}'."
+                        ),
+                    }
+                )
+            elif start_dt == prev_start_dt:
+                errors.append(
+                    {
+                        "row": idx,
+                        "code": "DUPLICATE_START_UTC",
+                        "message": (
+                            f"Row {idx} start_utc '{start_raw}' duplicates row {prev_row_num} "
+                            f"(intervals must be strictly sorted by start_utc)."
+                        ),
+                    }
+                )
+            elif max_end_dt is not None and start_dt < max_end_dt:
+                overlap_s = (max_end_dt - start_dt).total_seconds()
+                errors.append(
+                    {
+                        "row": idx,
+                        "code": "OVERLAPPING_INTERVALS",
+                        "message": (
+                            f"Row {idx} overlaps row {max_end_row_num} by {overlap_s:.3f}s under [start, end): "
+                            f"start_utc '{start_raw}' < previous end_utc '{format_utc_iso_z(max_end_dt.timestamp())}'."
+                        ),
+                    }
+                )
+
+        prev_start_dt = start_dt
+        prev_row_num = idx
+        if max_end_dt is None or end_dt > max_end_dt:
+            max_end_dt = end_dt
+            max_end_row_num = idx
+
+    return {
+        "valid": len(errors) == 0,
+        "schema": "spacedos_saa_intervals_v1",
+        "expected_header": list(SPACEDOS_CSV_HEADER),
+        "row_count": len(data_rows),
+        "model_ids": seen_model_ids,
+        "total_duration_s": round(total_duration_s, 3),
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def validate_spacedos_csv_file(
+    path: Path,
+    *,
+    expected_model_id: Optional[str] = None,
+    allow_multiple_models: bool = False,
+) -> Dict[str, Any]:
+    text = path.read_text(encoding="utf-8")
+    return validate_spacedos_csv_text(
+        text,
+        expected_model_id=expected_model_id,
+        allow_multiple_models=allow_multiple_models,
+    )
+
+
+def format_cli_summary(payload: Dict[str, Any], rule: Optional[str] = None) -> str:
+    """Format a compact CLI summary showing lag-parity sign conventions and raw FA counts."""
+    resolved_rule = rule or payload["summary"].get("default_rule", DEFAULT_RULE)
+    rule_obj = payload["rules"][resolved_rule]
+    params = rule_obj["parameters"]
+    preset_label = params.get("preset_label", resolved_rule)
+    lines = [
+        f"LEO SAA/GCR Pass-Level Summary (v{payload['schema_version']} | rule={resolved_rule} | {preset_label})",
+        f"Ground-Truth Scope ({GROUND_TRUTH_SCOPE['ruling_ref']}): {GROUND_TRUTH_SCOPE['official_reference_window']} "
+        f"(train {GROUND_TRUTH_SCOPE['train_window']}, held-out test {GROUND_TRUTH_SCOPE['held_out_test_window']})",
+        "Sign Conventions:",
+        f"  - entry_lead_lag_min : {LAG_SIGN_CONVENTIONS['entry_lead_lag_min']}",
+        f"  - exit_lag_min       : {LAG_SIGN_CONVENTIONS['exit_lag_min']}",
+        f"  - median_entry_lead_s: {LAG_SIGN_CONVENTIONS['median_entry_lead_s']}",
+        f"  - median_exit_lag_s  : {LAG_SIGN_CONVENTIONS['median_exit_lag_s']}",
+        "Detector               |   F1  | Mean Entry (m) | Med Entry Lead (s) | Mean Exit (m) | Med Exit Lag (s) | FA (raw / day) | Dose %",
+        "-----------------------+-------+----------------+--------------------+---------------+------------------+----------------+-------",
+    ]
+    for det_key in ("nasa_flag", "model_a", "model_b", "hybrid"):
+        s = rule_obj["scoreboard"][det_key]
+        me = f"{s['entry_lead_lag_min']:+.2f}" if s["entry_lead_lag_min"] is not None else "N/A"
+        mel = f"{s['median_entry_lead_s']:+.1f}" if s["median_entry_lead_s"] is not None else "N/A"
+        mx = f"{s['exit_lag_min']:+.2f}" if s["exit_lag_min"] is not None else "N/A"
+        mxl = f"{s['median_exit_lag_s']:+.1f}" if s["median_exit_lag_s"] is not None else "N/A"
+        fa_str = f"{s['false_alarms_raw']} ({s['false_alarms_per_day']:.2f}/d)"
+        lines.append(
+            f"{s['label']:<22} | {s['f1']:.3f} | {me:>14} | {mel:>18} | {mx:>13} | {mxl:>16} | {fa_str:>14} | {s['saa_dose_fraction_pct']:5.1f}%"
+        )
+    return "\n".join(lines) + "\n"
 
 
 def generate_illustrative_demo_rows() -> List[Dict[str, Any]]:
@@ -1443,7 +1909,10 @@ def write_demo_csv(out_path: Path) -> None:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Frozen pass-level evaluator for LEO Dosimetry SAA/GCR separation (NASA OSDR AWG Thread #3665)."
+        description=(
+            "Frozen pass-level evaluator (v1.2.0) for LEO Dosimetry SAA/GCR separation "
+            "(NASA OSDR AWG Thread #3665) and SPACEDOS Collaborative Model Comparison CSV exporter/validator."
+        )
     )
     parser.add_argument(
         "--input",
@@ -1454,6 +1923,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--out", type=Path, default=None, help="Output JSON path (stdout if omitted).")
     parser.add_argument("--dataset-label", default=None, help="Human-readable dataset label.")
     parser.add_argument("--note", default=None, help="Provenance note.")
+    parser.add_argument(
+        "--rule",
+        choices=("merge", "hysteresis"),
+        default=DEFAULT_RULE,
+        help="Primary evaluation rule: 'merge' (DEFAULT untuned 0.00 signed / 0.50 prob baseline) or 'hysteresis' (Exploratory, tuned on W1/W2).",
+    )
     parser.add_argument(
         "--bootstrap",
         type=int,
@@ -1471,19 +1946,19 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--hyst-enter",
         type=float,
         default=None,
-        help="Override Hysteresis enter threshold (default: 0.65 probability / +0.20 signed).",
+        help="Override Hysteresis enter threshold (Exploratory preset default: 0.65 probability / +0.20 signed).",
     )
     parser.add_argument(
         "--hyst-exit",
         type=float,
         default=None,
-        help="Override Hysteresis exit threshold (default: 0.35 probability / -0.10 signed).",
+        help="Override Hysteresis exit threshold (Exploratory preset default: 0.35 probability / -0.10 signed).",
     )
     parser.add_argument(
         "--merge-threshold",
         type=float,
         default=None,
-        help="Override Merge threshold (default: 0.50 probability / 0.00 signed).",
+        help="Override untuned baseline Merge threshold (default: 0.50 probability / 0.00 signed).",
     )
     parser.add_argument(
         "--merge-gap-min",
@@ -1498,6 +1973,44 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Minimum event duration in minutes (default: 1.0).",
     )
     parser.add_argument(
+        "--export-spacedos-csv",
+        type=Path,
+        default=None,
+        help="Export predicted SAA intervals to a SPACEDOS Participant Brief CSV (model_id,start_utc,end_utc).",
+    )
+    parser.add_argument(
+        "--spacedos-detector",
+        choices=("hybrid", "model_b", "model_a", "nasa_flag"),
+        default="hybrid",
+        help="Detector whose intervals are exported with --export-spacedos-csv (default: hybrid).",
+    )
+    parser.add_argument(
+        "--model-id",
+        default=None,
+        help="Model identifier written to model_id column when exporting SPACEDOS CSV (default: gasman_<detector>_<rule>).",
+    )
+    parser.add_argument(
+        "--origin-utc",
+        default=None,
+        help="Optional ISO 8601 UTC anchor ending in 'Z' when exporting intervals from relative time_min inputs.",
+    )
+    parser.add_argument(
+        "--validate-spacedos-csv",
+        type=Path,
+        default=None,
+        help="Validate an existing SPACEDOS interval CSV against the Dec 10, 2026 Participant Brief schema and print JSON report.",
+    )
+    parser.add_argument(
+        "--expected-model-id",
+        default=None,
+        help="Optional expected model_id enforced by --validate-spacedos-csv.",
+    )
+    parser.add_argument(
+        "--print-summary",
+        action="store_true",
+        help="Print human-readable lag-parity and raw FA count table with sign conventions to stderr.",
+    )
+    parser.add_argument(
         "--generate-demo-csv",
         type=Path,
         default=None,
@@ -1510,13 +2023,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 
+    if args.validate_spacedos_csv is not None:
+        report = validate_spacedos_csv_file(
+            args.validate_spacedos_csv,
+            expected_model_id=args.expected_model_id,
+        )
+        sys.stdout.write(json.dumps(report, indent=2) + "\n")
+        return 0 if report["valid"] else 1
+
     if args.generate_demo_csv is not None:
         write_demo_csv(args.generate_demo_csv)
         if args.input is None:
             return 0
 
     if args.input is None:
-        parser.error("--input is required unless --generate-demo-csv is specified.")
+        parser.error("--input is required unless --generate-demo-csv or --validate-spacedos-csv is specified.")
 
     payload = evaluate_leo_file(
         args.input,
@@ -1524,6 +2045,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         note=args.note,
         bootstrap_resamples=args.bootstrap,
         seed=args.seed,
+        default_rule=args.rule,
         score_mode=args.score_mode,
         hysteresis_enter=args.hyst_enter,
         hysteresis_exit=args.hyst_exit,
@@ -1531,11 +2053,31 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         merge_gap_min=args.merge_gap_min,
         min_duration_min=args.min_duration_min,
     )
+
+    if args.export_spacedos_csv is not None:
+        model_id = args.model_id or f"gasman_{args.spacedos_detector}_{args.rule}"
+        csv_text = export_spacedos_intervals_csv(
+            payload,
+            model_id=model_id,
+            detector=args.spacedos_detector,
+            rule=args.rule,
+            origin_utc=args.origin_utc,
+        )
+        validation = validate_spacedos_csv_text(csv_text, expected_model_id=model_id)
+        if not validation["valid"]:
+            sys.stderr.write(f"Exported SPACEDOS CSV failed self-validation: {json.dumps(validation)}\n")
+            return 1
+        args.export_spacedos_csv.parent.mkdir(parents=True, exist_ok=True)
+        args.export_spacedos_csv.write_text(csv_text, encoding="utf-8", newline="")
+
+    if args.print_summary:
+        sys.stderr.write(format_cli_summary(payload, rule=args.rule))
+
     serialized = json.dumps(payload, indent=2) + "\n"
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(serialized, encoding="utf-8")
-    else:
+    elif args.export_spacedos_csv is None:
         sys.stdout.write(serialized)
     return 0
 
