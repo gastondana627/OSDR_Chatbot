@@ -217,7 +217,7 @@ def test_signed_ocsvm_autodetect_thresholds_and_hysteresis_noise_suppression(tmp
 
     res = evaluator.evaluate_leo_file(csv_path, bootstrap_resamples=200, seed=42)
     _assert_valid_eval_schema(res)
-    assert res["schema_version"] == "1.2.0"
+    assert res["schema_version"] == "1.3.0"
     assert res["summary"]["default_rule"] == "merge"
     assert res["summary"]["score_mode"] == "signed"
     assert res["summary"]["detected_score_mode"] == "signed"
@@ -342,7 +342,7 @@ def test_v12_lag_parity_sign_conventions_raw_fa_and_martin_dec8_defaults(tmp_pat
     csv_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     res = evaluator.evaluate_leo_file(csv_path, bootstrap_resamples=100, seed=42)
-    assert res["schema_version"] == "1.2.0"
+    assert res["schema_version"] == "1.3.0"
     assert res["summary"]["default_rule"] == "merge"
     assert res["summary"]["origin_utc"] == "2020-11-04T00:00:00Z"
     assert "15 Oct - 7 Nov 2020" in res["summary"]["ground_truth_scope"]["official_reference_window"]
@@ -530,6 +530,93 @@ def test_v12_spacedos_csv_exporter_and_validator_edge_cases(tmp_path: Path) -> N
         text=True,
     )
     assert proc_fail.returncode == 1
+
+
+def test_v13_martin_saa_autodetect_quiet_split_and_direct_interval_scoring(tmp_path: Path) -> None:
+    """v1.3: Auto-detect martin_saa, preserve active passes across 92-min cuts, and score directly vs pass_id,start_utc,end_utc."""
+    # 1. Continuous timeseries without pass_id where a martin_saa==1 pass straddles t=92.0 min!
+    ts_path = tmp_path / "martin_ts.csv"
+    lines = ["timestamp_utc,flux,b_field,l_shell,martin_saa"]
+    base_epoch = evaluator.parse_spacedos_utc_iso_z("2020-11-04T00:00:00Z").timestamp()
+    for m in range(120):
+        ts = evaluator.format_utc_iso_z(base_epoch + m * 60.0)
+        in_saa = 88 <= m <= 96  # straddles 92.0-minute boundary!
+        b_ut = 20.5 if in_saa else 36.0
+        l_val = 1.45 if in_saa else 3.8
+        flux = 4.5 if in_saa else 0.08
+        lines.append(f"{ts},{flux},{b_ut},{l_val},{int(in_saa)}")
+    ts_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    payload = evaluator.evaluate_leo_file(ts_path, bootstrap_resamples=100, seed=42)
+    assert payload["schema_version"] == "1.3.0"
+    human_csv = evaluator.export_spacedos_intervals_csv(
+        payload, model_id="martin_saa_check", detector="human", rule="merge"
+    )
+    human_rows = [l for l in human_csv.strip().splitlines()[1:] if l.strip()]
+    assert len(human_rows) == 1, f"Active SAA pass straddling 92-min cut must stay intact (got {human_rows})"
+    assert human_rows[0] == "martin_saa_check,2020-11-04T01:28:00Z,2020-11-04T01:36:00Z"
+
+    # 2. Direct interval scoring against pass_id,start_utc,end_utc (TP, FP, FN, lag parity, splits, window filter)
+    ref_csv = (
+        "pass_id,start_utc,end_utc\n"
+        "1,2020-11-03T10:00:00Z,2020-11-03T10:10:00Z\n"
+        "2,2020-11-04T01:28:00Z,2020-11-04T01:36:00Z\n"
+        "3,2020-11-04T05:00:00Z,2020-11-04T05:10:00Z\n"
+        "4,2020-11-04T08:00:00Z,2020-11-04T08:10:00Z\n"
+    )
+    pred_csv = (
+        "model_id,start_utc,end_utc\n"
+        "svm_bl,2020-11-03T09:59:30Z,2020-11-03T10:11:00Z\n"
+        "svm_bl,2020-11-04T01:27:00Z,2020-11-04T01:37:00Z\n"
+        "svm_bl,2020-11-04T05:01:00Z,2020-11-04T05:04:00Z\n"
+        "svm_bl,2020-11-04T05:05:00Z,2020-11-04T05:11:00Z\n"
+        "svm_bl,2020-11-04T12:00:00Z,2020-11-04T12:08:00Z\n"
+    )
+    ref_path = tmp_path / "ref_marks.csv"
+    pred_path = tmp_path / "pred_intervals.csv"
+    ref_path.write_text(ref_csv, encoding="utf-8")
+    pred_path.write_text(pred_csv, encoding="utf-8")
+
+    # Full span: 4 ref passes, 5 pred intervals -> pass 1,2,3 matched (pass 3 split across 2 preds -> 1 FP), pass 4 missed (FN=1), 12:00 FA (FP=2)
+    full_rep = evaluator.score_spacedos_intervals_files(ref_path, pred_path, bootstrap_resamples=200, seed=42)
+    assert full_rep["counts"]["reference_passes"] == 4
+    assert full_rep["counts"]["predicted_intervals"] == 5
+    assert full_rep["counts"]["tp"] == 3
+    assert full_rep["counts"]["fp"] == 2
+    assert full_rep["counts"]["fn"] == 1
+    assert full_rep["counts"]["split_reference_passes"] == 1
+    assert full_rep["counts"]["merged_prediction_intervals"] == 0
+    assert full_rep["metrics"]["false_alarms_raw"] == 2
+    assert len(full_rep["missed_passes"]) == 1 and full_rep["missed_passes"][0]["pass_id"] == "4"
+
+    # Held-out test window filter (4 - 7 Nov 2020) excludes pass 1 (3 Nov)
+    out_score = tmp_path / "score_nov4.json"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts" / "leo_saa_eval.py"),
+            "--reference-intervals",
+            str(ref_path),
+            "--score-intervals",
+            str(pred_path),
+            "--window-start-utc",
+            "2020-11-04T00:00:00Z",
+            "--window-end-utc",
+            "2020-11-08T00:00:00Z",
+            "--print-summary",
+            "--out",
+            str(out_score),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert proc.returncode == 0
+    assert "SPACEDOS Direct Interval Scoring (v1.3.0" in proc.stderr
+    nov4_rep = json.loads(out_score.read_text(encoding="utf-8"))
+    assert nov4_rep["counts"]["reference_passes"] == 3
+    assert nov4_rep["counts"]["tp"] == 2
+    assert nov4_rep["window"]["observed_days"] == 4.0
 
 
 def test_v12_zero_em_or_en_dashes_in_leo_code_and_ui() -> None:

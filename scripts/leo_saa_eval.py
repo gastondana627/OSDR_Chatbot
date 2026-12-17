@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 LEO Dosimetry - SAA/GCR Separation & Pass-Audit Frozen Evaluation Harness (`scripts/leo_saa_eval.py`)
-Version 1.2.0 - Author: Gaston Dana (@GasMan), Volunteer Open-Science Contributor to NASA OSDR AWG.
+Version 1.3.0 - Author: Gaston Dana (@GasMan), Volunteer Open-Science Contributor to NASA OSDR AWG.
 
 Deterministic CLI and library for NASA OSDR AWG Thread #3665 ("LEO Dosimetry - SAA/GCR
 Separation Using ML"). Evaluates radiation pass detectors at the ORBITAL PASS level
@@ -33,10 +33,15 @@ Separation Using ML"). Evaluates radiation pass detectors at the ORBITAL PASS le
      - Median Exit Lag (s; detector - human: positive = late exit)
      - Raw False Alarm (FA) counts alongside False Alarms / Observed Day (excludes outages > 6h)
      - SAA Dose Fraction (%)
-  5. SPACEDOS Collaborative Model Comparison CSV Exporter & Validator (Post #264 / Dec 10 Brief):
+  5. SPACEDOS Collaborative Model Comparison CSV Exporter, Validator & Direct Interval Scorer (Post #264 / #271):
+     - Auto-detects `martin_saa` alongside `human_label` on reference timeseries CSVs (deferring automatic 92-min
+       orbit splits until quiet background so multi-week continuous streams never chop active SAA passes).
      - Exports and validates UTF-8 interval CSVs with exact header `model_id,start_utc,end_utc`,
        ISO 8601 UTC timestamps ending in `Z`, strictly sorted by `start_utc`, positive duration,
        and non-overlapping `[start, end)` intervals.
+     - Directly scores any submission interval CSV (`model_id,start_utc,end_utc`) against a reference pass list
+       (`pass_id,start_utc,end_utc`, e.g. Martin's 209-pass file) for event-level F1 (with 95% bootstrap CI),
+       Precision, Recall, IoU, mean/median entry lead & exit lag, raw FA count + FA/day, and split/merge diagnostics.
 
 Outputs a deterministic, public-safe JSON payload directly loadable into `/leo-dosimetry`.
 """
@@ -56,7 +61,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-SCHEMA_VERSION = "1.2.0"
+SCHEMA_VERSION = "1.3.0"
 DEFAULT_RULE = "merge"  # Untuned 0.00 signed / 0.50 probability boundary baseline (Martin Dec 8 ruling)
 HARD_GAP_MIN = 5.0
 OUTAGE_GAP_MIN = 360.0  # 6h gap excluded from active observed_days for FA/day
@@ -79,6 +84,7 @@ SAA_AUTO_FLUX_THRESHOLD = 0.268
 B_FIELD_NT_DETECT_THRESHOLD = 200.0  # LEO B is ~18-65 uT; >200 indicates nT units
 
 SPACEDOS_CSV_HEADER = ("model_id", "start_utc", "end_utc")
+REFERENCE_MARKS_CSV_HEADER = ("pass_id", "start_utc", "end_utc")
 DEFAULT_DEMO_ORIGIN_UTC = "2020-11-04T00:00:00Z"
 _ISO_UTC_Z_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$")
 
@@ -216,7 +222,16 @@ def load_leo_table(path: Path) -> List[Dict[str, Any]]:
     nasa_col = pick("nasa_flag", "nasa_saa", "ephemeris_flag", "saa_flag")
     ma_col = pick("model_a", "model_a_score", "sensor_model", "ocsvm_a", "svm_a")
     mb_col = pick("model_b", "model_b_score", "sensor_bl_model", "ocsvm_b", "svm_b")
-    human_col = pick("human_label", "human_saa", "martins_marks", "martin_label", "ground_truth", "label", "saa")
+    human_col = pick(
+        "human_label",
+        "martin_saa",
+        "human_saa",
+        "martins_marks",
+        "martin_label",
+        "ground_truth",
+        "label",
+        "saa",
+    )
     pass_col = pick("pass_id", "orbit_id", "pass", "orbit")
 
     if time_col is None and ts_col is None:
@@ -292,23 +307,14 @@ def load_leo_table(path: Path) -> List[Dict[str, Any]]:
     finite_b = [float(r["b_field"]) for r in raw_rows if r["b_field"] is not None]
     b_scale = 1000.0 if (finite_b and max(finite_b) > B_FIELD_NT_DETECT_THRESHOLD) else 1.0
 
-    # Assign pass_id cleanly if omitted (group contiguous segments separated by > HARD_GAP_MIN or 92-min orbit windows)
+    # Assign pass_id cleanly if omitted (group contiguous segments separated by > HARD_GAP_MIN or 92-min orbit windows,
+    # deferring 92-min orbit boundaries until quiet background so active SAA passes are never split in half).
     has_explicit_pass = any(bool(r["pass_id"]) for r in raw_rows)
     auto_pass_idx = 1
+    pending_orbit_split = False
     t0 = raw_rows[0]["time_min"]
 
     for idx, row in enumerate(raw_rows):
-        if not has_explicit_pass:
-            if idx > 0:
-                dt = row["time_min"] - raw_rows[idx - 1]["time_min"]
-                if dt > HARD_GAP_MIN or int((row["time_min"] - t0) // 92.0) != int(
-                    (raw_rows[idx - 1]["time_min"] - t0) // 92.0
-                ):
-                    auto_pass_idx += 1
-            row["pass_id"] = f"PASS_{auto_pass_idx:02d}"
-        elif not row["pass_id"]:
-            row["pass_id"] = raw_rows[idx - 1]["pass_id"] if idx > 0 else "PASS_01"
-
         b_ut = (float(row["b_field"]) / b_scale) if row["b_field"] is not None else None
         in_strict_box = (
             b_ut is not None
@@ -339,6 +345,26 @@ def load_leo_table(path: Path) -> List[Dict[str, Any]]:
             row["model_b"] = _round4(max(0.0, min(1.0, norm_flux + bl_boost)))
         if row["human_label"] is None:
             row["human_label"] = 0.0
+
+        if not has_explicit_pass:
+            if idx > 0:
+                prev_row = raw_rows[idx - 1]
+                dt = row["time_min"] - prev_row["time_min"]
+                if dt > HARD_GAP_MIN:
+                    auto_pass_idx += 1
+                    pending_orbit_split = False
+                else:
+                    if int((row["time_min"] - t0) // 92.0) != int((prev_row["time_min"] - t0) // 92.0):
+                        pending_orbit_split = True
+                    if pending_orbit_split:
+                        cur_active = (row["human_label"] >= 0.5) or (row["nasa_flag"] >= 0.5)
+                        prev_active = (prev_row["human_label"] >= 0.5) or (prev_row["nasa_flag"] >= 0.5)
+                        if not cur_active and not prev_active:
+                            auto_pass_idx += 1
+                            pending_orbit_split = False
+            row["pass_id"] = f"PASS_{auto_pass_idx:02d}"
+        elif not row["pass_id"]:
+            row["pass_id"] = raw_rows[idx - 1]["pass_id"] if idx > 0 else "PASS_01"
 
     return raw_rows
 
@@ -1731,6 +1757,539 @@ def validate_spacedos_csv_file(
     )
 
 
+def parse_interval_csv_text(
+    csv_text: str,
+    *,
+    expected_kind: str = "auto",
+    expected_model_id: Optional[str] = None,
+    allow_multiple_models: bool = False,
+) -> Dict[str, Any]:
+    """
+    Parse and validate an interval CSV in either:
+      - Reference pass list schema: `pass_id,start_utc,end_utc` (e.g. martin_reference_marks_*.csv)
+      - SPACEDOS prediction schema: `model_id,start_utc,end_utc` (Post #264 / Dec 10 Brief)
+
+    Enforces UTF-8 ISO 8601 UTC timestamps ending in 'Z', positive duration, strict sorting by
+    `start_utc`, and non-overlapping half-open `[start, end)` intervals.
+    """
+    errors: List[Dict[str, Any]] = []
+    warnings: List[Dict[str, Any]] = []
+
+    cleaned = str(csv_text or "").lstrip("\ufeff")
+    raw_lines = [line for line in cleaned.splitlines() if line.strip() != ""]
+    if not raw_lines:
+        errors.append(
+            {
+                "row": None,
+                "code": "EMPTY_FILE",
+                "message": "Interval CSV is empty. Expected header: pass_id,start_utc,end_utc or model_id,start_utc,end_utc.",
+            }
+        )
+        return {
+            "valid": False,
+            "kind": "unknown",
+            "header": [],
+            "intervals": [],
+            "model_ids": [],
+            "row_count": 0,
+            "total_duration_s": 0.0,
+            "errors": errors,
+            "warnings": warnings,
+        }
+
+    rows_all = list(csv.reader(raw_lines))
+    header = [c.strip() for c in rows_all[0]]
+    header_tuple = tuple(header)
+
+    if header_tuple == REFERENCE_MARKS_CSV_HEADER:
+        kind = "reference_marks"
+    elif header_tuple == SPACEDOS_CSV_HEADER:
+        kind = "spacedos_prediction"
+    else:
+        expected_desc = (
+            "'pass_id,start_utc,end_utc'"
+            if expected_kind == "reference_marks"
+            else "'model_id,start_utc,end_utc'"
+            if expected_kind == "spacedos_prediction"
+            else "'pass_id,start_utc,end_utc' or 'model_id,start_utc,end_utc'"
+        )
+        errors.append(
+            {
+                "row": 1,
+                "code": "INVALID_HEADER",
+                "message": f"Header must be {expected_desc} (found: '{','.join(header)}').",
+            }
+        )
+        return {
+            "valid": False,
+            "kind": "unknown",
+            "header": header,
+            "intervals": [],
+            "model_ids": [],
+            "row_count": max(0, len(rows_all) - 1),
+            "total_duration_s": 0.0,
+            "errors": errors,
+            "warnings": warnings,
+        }
+
+    if expected_kind in ("reference_marks", "spacedos_prediction") and kind != expected_kind:
+        expected_hdr = (
+            ",".join(REFERENCE_MARKS_CSV_HEADER)
+            if expected_kind == "reference_marks"
+            else ",".join(SPACEDOS_CSV_HEADER)
+        )
+        errors.append(
+            {
+                "row": 1,
+                "code": "INVALID_HEADER",
+                "message": f"Header must be exactly '{expected_hdr}' (found: '{','.join(header)}').",
+            }
+        )
+        return {
+            "valid": False,
+            "kind": kind,
+            "header": header,
+            "intervals": [],
+            "model_ids": [],
+            "row_count": max(0, len(rows_all) - 1),
+            "total_duration_s": 0.0,
+            "errors": errors,
+            "warnings": warnings,
+        }
+
+    id_col_name = header[0]
+    data_rows = rows_all[1:]
+    if not data_rows:
+        warnings.append(
+            {
+                "row": None,
+                "code": "NO_INTERVAL_ROWS",
+                "message": "Header is valid, but file contains 0 interval rows.",
+            }
+        )
+
+    expected_mid = expected_model_id.strip() if expected_model_id is not None else None
+    seen_ids: List[str] = []
+    seen_id_set = set()
+    first_model_id: Optional[str] = None
+    prev_start_dt: Optional[datetime] = None
+    prev_row_num: Optional[int] = None
+    max_end_dt: Optional[datetime] = None
+    max_end_row_num: Optional[int] = None
+    total_duration_s = 0.0
+    intervals: List[Dict[str, Any]] = []
+
+    for idx, cols in enumerate(data_rows, start=2):
+        if len(cols) != 3:
+            errors.append(
+                {
+                    "row": idx,
+                    "code": "INVALID_COLUMN_COUNT",
+                    "message": f"Row {idx} has {len(cols)} columns; expected exactly 3 ({','.join(header)}).",
+                }
+            )
+            continue
+
+        id_raw, start_raw, end_raw = cols[0].strip(), cols[1].strip(), cols[2].strip()
+        if not id_raw:
+            errors.append(
+                {
+                    "row": idx,
+                    "code": "EMPTY_ID",
+                    "message": f"Row {idx} has an empty {id_col_name}.",
+                }
+            )
+        else:
+            if kind == "reference_marks":
+                if id_raw in seen_id_set:
+                    errors.append(
+                        {
+                            "row": idx,
+                            "code": "DUPLICATE_PASS_ID",
+                            "message": f"Row {idx} duplicates pass_id '{id_raw}'.",
+                        }
+                    )
+                else:
+                    seen_id_set.add(id_raw)
+                    seen_ids.append(id_raw)
+            else:
+                if id_raw not in seen_id_set:
+                    seen_id_set.add(id_raw)
+                    seen_ids.append(id_raw)
+                if expected_mid is not None and id_raw != expected_mid:
+                    errors.append(
+                        {
+                            "row": idx,
+                            "code": "MODEL_ID_MISMATCH",
+                            "message": f"Row {idx} model_id '{id_raw}' does not match expected '{expected_mid}'.",
+                        }
+                    )
+                if first_model_id is None:
+                    first_model_id = id_raw
+                elif not allow_multiple_models and id_raw != first_model_id:
+                    errors.append(
+                        {
+                            "row": idx,
+                            "code": "INCONSISTENT_MODEL_ID",
+                            "message": (
+                                f"Row {idx} model_id '{id_raw}' differs from first row model_id '{first_model_id}'."
+                            ),
+                        }
+                    )
+
+        start_dt: Optional[datetime] = None
+        end_dt: Optional[datetime] = None
+        try:
+            start_dt = parse_spacedos_utc_iso_z(start_raw)
+        except ValueError as exc:
+            errors.append(
+                {
+                    "row": idx,
+                    "code": "INVALID_TIMESTAMP",
+                    "message": f"Row {idx} start_utc invalid: {exc}",
+                }
+            )
+        try:
+            end_dt = parse_spacedos_utc_iso_z(end_raw)
+        except ValueError as exc:
+            errors.append(
+                {
+                    "row": idx,
+                    "code": "INVALID_TIMESTAMP",
+                    "message": f"Row {idx} end_utc invalid: {exc}",
+                }
+            )
+
+        if start_dt is None or end_dt is None:
+            continue
+
+        dur_s = (end_dt - start_dt).total_seconds()
+        if dur_s <= 0.0:
+            errors.append(
+                {
+                    "row": idx,
+                    "code": "NON_POSITIVE_DURATION",
+                    "message": (
+                        f"Row {idx} has non-positive duration ({dur_s:.3f}s): "
+                        f"end_utc '{end_raw}' must be strictly after start_utc '{start_raw}'."
+                    ),
+                }
+            )
+        else:
+            total_duration_s += dur_s
+
+        if prev_start_dt is not None:
+            if start_dt < prev_start_dt:
+                errors.append(
+                    {
+                        "row": idx,
+                        "code": "UNSORTED_INTERVALS",
+                        "message": (
+                            f"Row {idx} start_utc '{start_raw}' is earlier than row {prev_row_num} "
+                            f"start_utc '{format_utc_iso_z(prev_start_dt.timestamp())}'."
+                        ),
+                    }
+                )
+            elif start_dt == prev_start_dt:
+                errors.append(
+                    {
+                        "row": idx,
+                        "code": "DUPLICATE_START_UTC",
+                        "message": (
+                            f"Row {idx} start_utc '{start_raw}' duplicates row {prev_row_num} "
+                            f"(intervals must be strictly sorted by start_utc)."
+                        ),
+                    }
+                )
+            elif max_end_dt is not None and start_dt < max_end_dt:
+                overlap_s = (max_end_dt - start_dt).total_seconds()
+                errors.append(
+                    {
+                        "row": idx,
+                        "code": "OVERLAPPING_INTERVALS",
+                        "message": (
+                            f"Row {idx} overlaps row {max_end_row_num} by {overlap_s:.3f}s under [start, end): "
+                            f"start_utc '{start_raw}' < previous end_utc '{format_utc_iso_z(max_end_dt.timestamp())}'."
+                        ),
+                    }
+                )
+
+        prev_start_dt = start_dt
+        prev_row_num = idx
+        if max_end_dt is None or end_dt > max_end_dt:
+            max_end_dt = end_dt
+            max_end_row_num = idx
+
+        intervals.append(
+            {
+                "id": id_raw,
+                "start_utc": start_raw,
+                "end_utc": end_raw,
+                "start_s": float(start_dt.timestamp()),
+                "end_s": float(end_dt.timestamp()),
+                "duration_s": round(dur_s, 3),
+            }
+        )
+
+    return {
+        "valid": len(errors) == 0,
+        "kind": kind,
+        "header": header,
+        "intervals": intervals,
+        "model_ids": seen_ids if kind == "spacedos_prediction" else [],
+        "row_count": len(data_rows),
+        "total_duration_s": round(total_duration_s, 3),
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def score_spacedos_intervals_text(
+    reference_csv_text: str,
+    prediction_csv_text: str,
+    *,
+    window_start_utc: Optional[str] = None,
+    window_end_utc: Optional[str] = None,
+    observed_days: Optional[float] = None,
+    bootstrap_resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
+    seed: int = DEFAULT_SEED,
+    expected_model_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    """
+    Directly score a SPACEDOS interval submission CSV (`model_id,start_utc,end_utc`) against a
+    reference pass list CSV (`pass_id,start_utc,end_utc`, e.g. Martin's 209-pass file).
+
+    Uses 1-to-1 greedy maximum-overlap matching under half-open `[start, end)` UTC intervals and
+    reports exact lag-parity metrics, raw FA counts + FA/day, IoU, split/merge diagnostics, and
+    seeded event-level bootstrap 95% CIs.
+    """
+    ref_parsed = parse_interval_csv_text(reference_csv_text, expected_kind="auto")
+    if not ref_parsed["valid"]:
+        msgs = "; ".join(e["message"] for e in ref_parsed["errors"][:3])
+        raise ValueError(f"Reference interval CSV failed validation: {msgs}")
+
+    pred_parsed = parse_interval_csv_text(
+        prediction_csv_text,
+        expected_kind="auto",
+        expected_model_id=expected_model_id,
+    )
+    if not pred_parsed["valid"]:
+        msgs = "; ".join(e["message"] for e in pred_parsed["errors"][:3])
+        raise ValueError(f"Prediction interval CSV failed validation: {msgs}")
+
+    win_start_s = parse_spacedos_utc_iso_z(window_start_utc).timestamp() if window_start_utc else None
+    win_end_s = parse_spacedos_utc_iso_z(window_end_utc).timestamp() if window_end_utc else None
+    if win_start_s is not None and win_end_s is not None and win_end_s <= win_start_s:
+        raise ValueError("window_end_utc must be strictly after window_start_utc.")
+
+    def _in_window(iv: Dict[str, Any]) -> bool:
+        if win_start_s is not None and iv["end_s"] <= win_start_s:
+            return False
+        if win_end_s is not None and iv["start_s"] >= win_end_s:
+            return False
+        return True
+
+    ref_ivs = [iv for iv in ref_parsed["intervals"] if _in_window(iv)]
+    pred_ivs = [iv for iv in pred_parsed["intervals"] if _in_window(iv)]
+
+    pairs: List[Tuple[float, int, int]] = []
+    ref_overlap_counts = [0] * len(ref_ivs)
+    pred_overlap_counts = [0] * len(pred_ivs)
+
+    for ri, r in enumerate(ref_ivs):
+        for pi, p in enumerate(pred_ivs):
+            ov = max(0.0, min(r["end_s"], p["end_s"]) - max(r["start_s"], p["start_s"]))
+            if ov > 0.0:
+                pairs.append((ov, ri, pi))
+                ref_overlap_counts[ri] += 1
+                pred_overlap_counts[pi] += 1
+
+    pairs.sort(key=lambda x: (-x[0], x[1], x[2]))
+
+    matched_r = set()
+    matched_p = set()
+    matched_pairs: List[Dict[str, Any]] = []
+    entry_lags_s: List[float] = []   # pred_start - ref_start (positive = late)
+    exit_lags_s: List[float] = []    # pred_end - ref_end (positive = late exit)
+    ious: List[float] = []
+
+    for ov, ri, pi in pairs:
+        if ri in matched_r or pi in matched_p:
+            continue
+        matched_r.add(ri)
+        matched_p.add(pi)
+        r = ref_ivs[ri]
+        p = pred_ivs[pi]
+        union = max(r["end_s"], p["end_s"]) - min(r["start_s"], p["start_s"])
+        iou = (ov / union) if union > 0.0 else 1.0
+        entry_lag_s = float(p["start_s"] - r["start_s"])
+        exit_lag_s = float(p["end_s"] - r["end_s"])
+        entry_lags_s.append(entry_lag_s)
+        exit_lags_s.append(exit_lag_s)
+        ious.append(iou)
+        matched_pairs.append(
+            {
+                "pass_id": r["id"],
+                "model_id": p["id"],
+                "ref_start_utc": r["start_utc"],
+                "ref_end_utc": r["end_utc"],
+                "pred_start_utc": p["start_utc"],
+                "pred_end_utc": p["end_utc"],
+                "overlap_s": _round2(ov),
+                "iou": _round4(iou),
+                "entry_lead_s": _round2(-entry_lag_s),
+                "exit_lag_s": _round2(exit_lag_s),
+            }
+        )
+
+    matched_pairs.sort(key=lambda item: item["ref_start_utc"])
+    missed_passes = [
+        {
+            "pass_id": r["id"],
+            "start_utc": r["start_utc"],
+            "end_utc": r["end_utc"],
+            "duration_s": r["duration_s"],
+        }
+        for ri, r in enumerate(ref_ivs)
+        if ri not in matched_r
+    ]
+    false_alarms = [
+        {
+            "model_id": p["id"],
+            "start_utc": p["start_utc"],
+            "end_utc": p["end_utc"],
+            "duration_s": p["duration_s"],
+        }
+        for pi, p in enumerate(pred_ivs)
+        if pi not in matched_p
+    ]
+
+    tp = len(matched_r)
+    fp = len(false_alarms)
+    fn = len(missed_passes)
+    prec, rec, f1 = _compute_prf(tp, fp, fn)
+
+    # Event-level bootstrap over evaluation units (each reference pass + each unmatched FA)
+    unit_counts: List[Tuple[int, int, int]] = []
+    for ri in range(len(ref_ivs)):
+        unit_counts.append((1, 0, 0) if ri in matched_r else (0, 0, 1))
+    for _ in false_alarms:
+        unit_counts.append((0, 1, 0))
+    ci_95, _ = _pass_bootstrap_ci(unit_counts, n_boot=bootstrap_resamples, seed=seed)
+
+    # Active calendar span for FA/day
+    if observed_days is not None and float(observed_days) > 0.0:
+        span_days = float(observed_days)
+        span_source = "explicit_observed_days"
+    elif win_start_s is not None and win_end_s is not None:
+        span_days = max((win_end_s - win_start_s) / 86400.0, 1.0 / 1440.0)
+        span_source = "evaluation_window"
+    else:
+        all_ivs = ref_ivs + pred_ivs
+        if all_ivs:
+            span_s = max(iv["end_s"] for iv in all_ivs) - min(iv["start_s"] for iv in all_ivs)
+            span_days = max(span_s / 86400.0, 1.0 / 1440.0)
+        else:
+            span_days = 1.0
+        span_source = "interval_calendar_span"
+
+    mean_entry_lag_s = float(np.mean(entry_lags_s)) if entry_lags_s else None
+    mean_exit_lag_s = float(np.mean(exit_lags_s)) if exit_lags_s else None
+    median_entry_lead_s = float(np.median([-x for x in entry_lags_s])) if entry_lags_s else None
+    median_exit_lag_s = float(np.median(exit_lags_s)) if exit_lags_s else None
+    mean_iou = float(np.mean(ious)) if ious else None
+    median_iou = float(np.median(ious)) if ious else None
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "mode": "direct_interval_scoring",
+        "reference_schema": ",".join(ref_parsed["header"]),
+        "prediction_schema": ",".join(pred_parsed["header"]),
+        "model_ids": pred_parsed["model_ids"] or ([pred_ivs[0]["id"]] if pred_ivs else []),
+        "window": {
+            "start_utc": window_start_utc,
+            "end_utc": window_end_utc,
+            "observed_days": _round4(span_days),
+            "span_source": span_source,
+        },
+        "counts": {
+            "reference_passes": len(ref_ivs),
+            "predicted_intervals": len(pred_ivs),
+            "tp": tp,
+            "fp": fp,
+            "fn": fn,
+            "split_reference_passes": sum(1 for c in ref_overlap_counts if c >= 2),
+            "merged_prediction_intervals": sum(1 for c in pred_overlap_counts if c >= 2),
+        },
+        "metrics": {
+            "precision": _round4(prec),
+            "recall": _round4(rec),
+            "f1": _round4(f1),
+            "ci_95": ci_95,
+            "mean_iou": _round4(mean_iou),
+            "median_iou": _round4(median_iou),
+            "entry_lead_lag_min": _round2(mean_entry_lag_s / 60.0) if mean_entry_lag_s is not None else None,
+            "exit_lag_min": _round2(mean_exit_lag_s / 60.0) if mean_exit_lag_s is not None else None,
+            "mean_entry_lead_s": _round2(-mean_entry_lag_s) if mean_entry_lag_s is not None else None,
+            "mean_exit_lag_s": _round2(mean_exit_lag_s) if mean_exit_lag_s is not None else None,
+            "median_entry_lead_s": _round2(median_entry_lead_s),
+            "median_exit_lag_s": _round2(median_exit_lag_s),
+            "false_alarms_raw": fp,
+            "false_alarms_per_day": _round3(fp / span_days),
+        },
+        "lag_sign_conventions": LAG_SIGN_CONVENTIONS,
+        "ground_truth_scope": GROUND_TRUTH_SCOPE,
+        "matched_pairs": matched_pairs,
+        "missed_passes": missed_passes,
+        "false_alarms": false_alarms,
+    }
+
+
+def score_spacedos_intervals_files(
+    reference_path: Path,
+    prediction_path: Path,
+    *,
+    window_start_utc: Optional[str] = None,
+    window_end_utc: Optional[str] = None,
+    observed_days: Optional[float] = None,
+    bootstrap_resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES,
+    seed: int = DEFAULT_SEED,
+    expected_model_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    return score_spacedos_intervals_text(
+        reference_path.read_text(encoding="utf-8-sig"),
+        prediction_path.read_text(encoding="utf-8-sig"),
+        window_start_utc=window_start_utc,
+        window_end_utc=window_end_utc,
+        observed_days=observed_days,
+        bootstrap_resamples=bootstrap_resamples,
+        seed=seed,
+        expected_model_id=expected_model_id,
+    )
+
+
+def format_interval_score_summary(report: Dict[str, Any]) -> str:
+    """Format a compact CLI summary table for direct interval-vs-interval scoring."""
+    c = report["counts"]
+    m = report["metrics"]
+    w = report["window"]
+    model_str = ", ".join(report.get("model_ids") or ["prediction"])
+    mel = f"{m['median_entry_lead_s']:+.1f}s" if m["median_entry_lead_s"] is not None else "N/A"
+    mxl = f"{m['median_exit_lag_s']:+.1f}s" if m["median_exit_lag_s"] is not None else "N/A"
+    me = f"{m['entry_lead_lag_min']:+.2f}m" if m["entry_lead_lag_min"] is not None else "N/A"
+    mx = f"{m['exit_lag_min']:+.2f}m" if m["exit_lag_min"] is not None else "N/A"
+    iou = f"{m['mean_iou']:.3f}" if m["mean_iou"] is not None else "N/A"
+    ci = m["ci_95"]["f1"]
+    lines = [
+        f"SPACEDOS Direct Interval Scoring (v{report['schema_version']} | model={model_str})",
+        f"Reference ({report['reference_schema']}): {c['reference_passes']} passes | Prediction ({report['prediction_schema']}): {c['predicted_intervals']} intervals | Span: {w['observed_days']:.2f}d",
+        f"Event F1: {m['f1']:.4f} (95% CI [{ci[0]:.3f}, {ci[1]:.3f}]) | Precision: {m['precision']:.4f} | Recall: {m['recall']:.4f} | Mean IoU: {iou}",
+        f"Counts  : TP={c['tp']} | FP(FA)={c['fp']} ({m['false_alarms_per_day']:.2f}/d) | FN(missed)={c['fn']} | Splits={c['split_reference_passes']} | Merges={c['merged_prediction_intervals']}",
+        f"Timing  : Med Entry Lead={mel} (pos=earlier) | Med Exit Lag={mxl} (pos=late) | Mean Entry={me} | Mean Exit={mx}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def format_cli_summary(payload: Dict[str, Any], rule: Optional[str] = None) -> str:
     """Format a compact CLI summary showing lag-parity sign conventions and raw FA counts."""
     resolved_rule = rule or payload["summary"].get("default_rule", DEFAULT_RULE)
@@ -1910,15 +2469,16 @@ def write_demo_csv(out_path: Path) -> None:
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Frozen pass-level evaluator (v1.2.0) for LEO Dosimetry SAA/GCR separation "
-            "(NASA OSDR AWG Thread #3665) and SPACEDOS Collaborative Model Comparison CSV exporter/validator."
+            "Frozen pass-level evaluator (v1.3.0) for LEO Dosimetry SAA/GCR separation "
+            "(NASA OSDR AWG Thread #3665), SPACEDOS Collaborative Model Comparison CSV exporter/validator, "
+            "and direct interval scorer against pass_id,start_utc,end_utc reference marks."
         )
     )
     parser.add_argument(
         "--input",
         type=Path,
         default=None,
-        help="Path to LEO radiation pass CSV/TSV (`time_min` or `timestamp_utc`, `flux`, optional `b_field`, `l_shell`, `nasa_flag`, `model_a`, `model_b`, `human_label`, `pass_id`).",
+        help="Path to LEO radiation pass CSV/TSV (`time_min` or `timestamp_utc`, `flux`, optional `b_field`, `l_shell`, `nasa_flag`, `model_a`, `model_b`, `human_label` or `martin_saa`, `pass_id`).",
     )
     parser.add_argument("--out", type=Path, default=None, help="Output JSON path (stdout if omitted).")
     parser.add_argument("--dataset-label", default=None, help="Human-readable dataset label.")
@@ -2003,7 +2563,35 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--expected-model-id",
         default=None,
-        help="Optional expected model_id enforced by --validate-spacedos-csv.",
+        help="Optional expected model_id enforced by --validate-spacedos-csv or --score-intervals.",
+    )
+    parser.add_argument(
+        "--reference-intervals",
+        type=Path,
+        default=None,
+        help="Reference pass list CSV (`pass_id,start_utc,end_utc`, e.g. Martin's 209-pass file) for direct interval scoring.",
+    )
+    parser.add_argument(
+        "--score-intervals",
+        type=Path,
+        default=None,
+        help="Prediction interval CSV (`model_id,start_utc,end_utc`) to score directly against --reference-intervals.",
+    )
+    parser.add_argument(
+        "--window-start-utc",
+        default=None,
+        help="Optional ISO 8601 UTC window start ending in 'Z' for --score-intervals (e.g. 2020-11-04T00:00:00Z).",
+    )
+    parser.add_argument(
+        "--window-end-utc",
+        default=None,
+        help="Optional ISO 8601 UTC window end ending in 'Z' for --score-intervals (e.g. 2020-11-08T00:00:00Z).",
+    )
+    parser.add_argument(
+        "--observed-days",
+        type=float,
+        default=None,
+        help="Optional explicit active observed days denominator for FA/day in --score-intervals.",
     )
     parser.add_argument(
         "--print-summary",
@@ -2023,6 +2611,29 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 
+    if args.score_intervals is not None:
+        if args.reference_intervals is None:
+            parser.error("--score-intervals requires --reference-intervals (pass_id,start_utc,end_utc).")
+        report = score_spacedos_intervals_files(
+            args.reference_intervals,
+            args.score_intervals,
+            window_start_utc=args.window_start_utc,
+            window_end_utc=args.window_end_utc,
+            observed_days=args.observed_days,
+            bootstrap_resamples=args.bootstrap,
+            seed=args.seed,
+            expected_model_id=args.expected_model_id,
+        )
+        if args.print_summary:
+            sys.stderr.write(format_interval_score_summary(report))
+        serialized = json.dumps(report, indent=2) + "\n"
+        if args.out is not None:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(serialized, encoding="utf-8")
+        else:
+            sys.stdout.write(serialized)
+        return 0
+
     if args.validate_spacedos_csv is not None:
         report = validate_spacedos_csv_file(
             args.validate_spacedos_csv,
@@ -2037,7 +2648,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return 0
 
     if args.input is None:
-        parser.error("--input is required unless --generate-demo-csv or --validate-spacedos-csv is specified.")
+        parser.error(
+            "--input is required unless --generate-demo-csv, --validate-spacedos-csv, or --score-intervals is specified."
+        )
 
     payload = evaluate_leo_file(
         args.input,
@@ -2054,7 +2667,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         min_duration_min=args.min_duration_min,
     )
 
-    if args.export_spacedos_csv is not None:
+    if args.export_spacedos_csv is not None or args.reference_intervals is not None:
         model_id = args.model_id or f"gasman_{args.spacedos_detector}_{args.rule}"
         csv_text = export_spacedos_intervals_csv(
             payload,
@@ -2067,8 +2680,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if not validation["valid"]:
             sys.stderr.write(f"Exported SPACEDOS CSV failed self-validation: {json.dumps(validation)}\n")
             return 1
-        args.export_spacedos_csv.parent.mkdir(parents=True, exist_ok=True)
-        args.export_spacedos_csv.write_text(csv_text, encoding="utf-8", newline="")
+        if args.export_spacedos_csv is not None:
+            args.export_spacedos_csv.parent.mkdir(parents=True, exist_ok=True)
+            args.export_spacedos_csv.write_text(csv_text, encoding="utf-8", newline="")
+        if args.reference_intervals is not None:
+            interval_score = score_spacedos_intervals_text(
+                args.reference_intervals.read_text(encoding="utf-8-sig"),
+                csv_text,
+                window_start_utc=args.window_start_utc,
+                window_end_utc=args.window_end_utc,
+                observed_days=args.observed_days,
+                bootstrap_resamples=args.bootstrap,
+                seed=args.seed,
+                expected_model_id=model_id,
+            )
+            payload["interval_scoring"] = interval_score
+            if args.print_summary:
+                sys.stderr.write(format_interval_score_summary(interval_score))
 
     if args.print_summary:
         sys.stderr.write(format_cli_summary(payload, rule=args.rule))

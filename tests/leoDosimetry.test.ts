@@ -14,7 +14,9 @@ import {
   generateIllustrativeLeoDemoRows,
   generateLeoSvgSnapshot,
   getLeoProvenanceBadgeText,
+  parseIntervalCsvText,
   runHybridArmAndConfirm,
+  scoreSpacedosIntervalsText,
   serializeDiscrepanciesToCsv,
   validateLeoEvalJson,
   validateSpacedosCsvText,
@@ -330,7 +332,7 @@ function runLeoDosimetryTests() {
       bootstrapResamples: 400,
       seed: 42,
     });
-    assert.strictEqual(jsSigned.schema_version, "1.2.0");
+    assert.strictEqual(jsSigned.schema_version, "1.3.0");
     assert.strictEqual(jsSigned.summary.default_rule, "merge");
     assert.strictEqual(jsSigned.summary.score_mode, "signed");
     assert.strictEqual(jsSigned.summary.detected_score_mode, "signed");
@@ -445,7 +447,7 @@ function runLeoDosimetryTests() {
   {
     assert.strictEqual(DEFAULT_LEO_RULE, "merge", "Default LEO rule must be untuned baseline ('merge')");
     const demo = buildLeoDemoDataset();
-    assert.strictEqual(demo.schema_version, "1.2.0");
+    assert.strictEqual(demo.schema_version, "1.3.0");
     assert.strictEqual(demo.summary.default_rule, "merge");
     assert.strictEqual(demo.rules.merge.parameters.is_exploratory, false);
     assert.strictEqual(demo.rules.hysteresis.parameters.is_exploratory, true);
@@ -528,6 +530,123 @@ function runLeoDosimetryTests() {
     assert.ok(badMid.errors.some((e: any) => e.code === "MODEL_ID_MISMATCH"));
 
     console.log("  ✔ v1.2 lag parity, raw FA, Martin Dec 8 defaults, Exploratory badge & SPACEDOS CSV validator verified");
+  }
+
+  // 8. v1.3 martin_saa Auto-Detection, Quiet Orbit Splitting & Direct Interval Scoring Parity
+  console.log("\nTest 8: v1.3 martin_saa Auto-Detection & Direct Interval Scoring (pass_id,start_utc,end_utc)");
+  {
+    const lines = ["timestamp_utc,flux,b_field,l_shell,martin_saa"];
+    const baseMs = Date.parse("2020-11-04T00:00:00Z");
+    for (let m = 0; m < 120; m += 1) {
+      const ts = new Date(baseMs + m * 60000).toISOString().replace(/\.000Z$/, "Z");
+      const inSaa = m >= 88 && m <= 96;
+      lines.push(`${ts},${inSaa ? 4.5 : 0.08},${inSaa ? 20.5 : 36.0},${inSaa ? 1.45 : 3.8},${inSaa ? 1 : 0}`);
+    }
+    const tsEval = evaluateLeoCsvText(`${lines.join("\n")}\n`, {
+      filename: "martin_ts.csv",
+      bootstrapResamples: 100,
+      seed: 42,
+    });
+    const exportedHuman = exportSpacedosIntervalsCsv(tsEval, {
+      modelId: "martin_saa_check",
+      detector: "human",
+      rule: "merge",
+    });
+    const exportedRows = exportedHuman.trim().split("\n").slice(1);
+    assert.strictEqual(
+      exportedRows.length,
+      1,
+      `martin_saa pass straddling 92-min boundary must stay intact (got ${exportedRows.length})`
+    );
+    assert.strictEqual(exportedRows[0], "martin_saa_check,2020-11-04T01:28:00Z,2020-11-04T01:36:00Z");
+
+    const refCsv =
+      "pass_id,start_utc,end_utc\n" +
+      "1,2020-11-03T10:00:00Z,2020-11-03T10:10:00Z\n" +
+      "2,2020-11-04T01:28:00Z,2020-11-04T01:36:00Z\n" +
+      "3,2020-11-04T05:00:00Z,2020-11-04T05:10:00Z\n" +
+      "4,2020-11-04T08:00:00Z,2020-11-04T08:10:00Z\n";
+    const predCsv =
+      "model_id,start_utc,end_utc\n" +
+      "svm_bl,2020-11-03T09:59:30Z,2020-11-03T10:11:00Z\n" +
+      "svm_bl,2020-11-04T01:27:00Z,2020-11-04T01:37:00Z\n" +
+      "svm_bl,2020-11-04T05:01:00Z,2020-11-04T05:04:00Z\n" +
+      "svm_bl,2020-11-04T05:05:00Z,2020-11-04T05:11:00Z\n" +
+      "svm_bl,2020-11-04T12:00:00Z,2020-11-04T12:08:00Z\n";
+
+    const refParsed = parseIntervalCsvText(refCsv, { expectedKind: "reference_marks" });
+    assert.strictEqual(refParsed.valid, true);
+    assert.strictEqual(refParsed.row_count, 4);
+
+    const jsScore = scoreSpacedosIntervalsText(refCsv, predCsv, {
+      bootstrapResamples: 200,
+      seed: 42,
+    });
+    assert.strictEqual(jsScore.counts.reference_passes, 4);
+    assert.strictEqual(jsScore.counts.tp, 3);
+    assert.strictEqual(jsScore.counts.fp, 2);
+    assert.strictEqual(jsScore.counts.fn, 1);
+    assert.strictEqual(jsScore.counts.split_reference_passes, 1);
+    assert.strictEqual(jsScore.metrics.false_alarms_raw, 2);
+
+    const jsNov4 = scoreSpacedosIntervalsText(refCsv, predCsv, {
+      windowStartUtc: "2020-11-04T00:00:00Z",
+      windowEndUtc: "2020-11-08T00:00:00Z",
+      bootstrapResamples: 200,
+      seed: 42,
+    });
+    assert.strictEqual(jsNov4.counts.reference_passes, 3);
+    assert.strictEqual(jsNov4.counts.tp, 2);
+    assert.strictEqual(jsNov4.window.observed_days, 4);
+
+    // Check Explorer UI includes Direct Interval Scorer panel
+    const explorerSrc = fs.readFileSync(
+      path.join(process.cwd(), "src/components/leo/LeoDosimetryExplorer.jsx"),
+      "utf-8"
+    );
+    assert.ok(explorerSrc.includes("leo-interval-scorer"), "Explorer must render Direct Interval Scorer panel");
+    assert.ok(explorerSrc.includes("v1.3.0"), "Explorer footer must reflect v1.3.0");
+
+    // Cross-check Python CLI interval scoring parity when numpy is available
+    const venvPy = path.join(process.cwd(), ".venv/bin/python");
+    const pyBin = fs.existsSync(venvPy) ? venvPy : "python3";
+    const pyCheck = spawnSync(pyBin, ["-c", "import numpy"], { stdio: "ignore" });
+    if (pyCheck.status === 0) {
+      const tmpRef = path.join(process.cwd(), ".tmp_v13_ref.csv");
+      const tmpPred = path.join(process.cwd(), ".tmp_v13_pred.csv");
+      try {
+        fs.writeFileSync(tmpRef, refCsv, "utf-8");
+        fs.writeFileSync(tmpPred, predCsv, "utf-8");
+        const pyOut = execFileSync(
+          pyBin,
+          [
+            path.join(process.cwd(), "scripts/leo_saa_eval.py"),
+            "--reference-intervals",
+            tmpRef,
+            "--score-intervals",
+            tmpPred,
+            "--bootstrap",
+            "200",
+            "--seed",
+            "42",
+          ],
+          { encoding: "utf-8" }
+        );
+        const pyScore = JSON.parse(pyOut);
+        assert.strictEqual(pyScore.counts.tp, jsScore.counts.tp);
+        assert.strictEqual(pyScore.counts.fp, jsScore.counts.fp);
+        assert.strictEqual(pyScore.counts.fn, jsScore.counts.fn);
+        assert.strictEqual(pyScore.counts.split_reference_passes, jsScore.counts.split_reference_passes);
+        assert.ok(Math.abs(pyScore.metrics.f1 - jsScore.metrics.f1) < 1e-4);
+        assert.ok(Math.abs(pyScore.metrics.mean_iou - jsScore.metrics.mean_iou) < 1e-4);
+        assert.ok(Math.abs(pyScore.metrics.median_entry_lead_s - jsScore.metrics.median_entry_lead_s) < 1e-2);
+        assert.ok(Math.abs(pyScore.metrics.median_exit_lag_s - jsScore.metrics.median_exit_lag_s) < 1e-2);
+      } finally {
+        if (fs.existsSync(tmpRef)) fs.unlinkSync(tmpRef);
+        if (fs.existsSync(tmpPred)) fs.unlinkSync(tmpPred);
+      }
+    }
+    console.log("  ✔ v1.3 martin_saa auto-detection, quiet orbit splitting & direct interval scoring parity verified");
   }
 
   console.log("\n============================================================");

@@ -1,23 +1,25 @@
 /**
- * LEO Dosimetry - SAA/GCR Separation & Pass-Audit Client-Side Parity Engine (v1.2.0)
+ * LEO Dosimetry - SAA/GCR Separation & Pass-Audit Client-Side Parity Engine (v1.3.0)
  * Author: Gaston Dana (@GasMan), Volunteer Open-Science Contributor to NASA OSDR AWG.
  *
  * Mathematically mirrors `scripts/leo_saa_eval.py` for NASA OSDR AWG Thread #3665
  * ("LEO Dosimetry - SAA/GCR Separation Using ML"):
  *   - Default untuned 0.00 boundary baseline (Merge, gap=2.0 min; 0.50 in [0, 1] probability mode)
  *   - Toggleable Exploratory Hysteresis preset (+0.20 / -0.10 signed, 0.65 / 0.35 probability; tuned on W1/W2)
+ *   - Auto-detection of `martin_saa` alongside `human_label` with quiet-background auto-orbit splitting
  *   - Hybrid "Arm-and-Confirm" two-stage trigger state machine (IDLE -> ARMED -> ACTIVE_SAA -> COOLDOWN)
  *   - Pass-level Precision / Recall / F1 + seeded pass-level bootstrap 95% CIs (1,000 resamples, seed=42)
  *   - Lag parity (#248): mean entry/exit lag (min, det - hum) + median entry lead (s, pos=earlier) & median exit lag (s)
  *   - Raw False Alarm (FA) counts alongside FA/observed day (#249) + SAA Dose Fraction (%)
- *   - SPACEDOS Collaborative Model Comparison CSV Exporter & Validator (Post #264 / Dec 10 Brief)
+ *   - SPACEDOS Collaborative Model Comparison CSV Exporter, Validator & Direct Interval Scorer (`pass_id,start_utc,end_utc`)
  *   - Automated Label Discrepancy Auditor & vector SVG publication snapshot generator
  */
 
-export const LEO_SCHEMA_VERSION = "1.2.0";
+export const LEO_SCHEMA_VERSION = "1.3.0";
 export const DEFAULT_LEO_RULE = "merge";
 export const DEFAULT_DEMO_ORIGIN_UTC = "2020-11-04T00:00:00Z";
 export const SPACEDOS_CSV_HEADER = ["model_id", "start_utc", "end_utc"];
+export const REFERENCE_MARKS_CSV_HEADER = ["pass_id", "start_utc", "end_utc"];
 
 export const LAG_SIGN_CONVENTIONS = {
   entry_lead_lag_min:
@@ -1283,6 +1285,7 @@ export function parseLeoCsvText(csvText, filename = "leo_passes.csv") {
   const mbCol = pick("model_b", "model_b_score", "sensor_bl_model", "ocsvm_b", "svm_b");
   const humanCol = pick(
     "human_label",
+    "martin_saa",
     "human_saa",
     "martins_marks",
     "martin_label",
@@ -1354,25 +1357,11 @@ export function parseLeoCsvText(csvText, filename = "leo_passes.csv") {
 
   const hasExplicitPass = parsed.some((r) => Boolean(r.pass_id));
   let autoPassIdx = 1;
+  let pendingOrbitSplit = false;
   const t0 = parsed[0].time_min;
 
   for (let i = 0; i < parsed.length; i += 1) {
     const row = parsed[i];
-    if (!hasExplicitPass) {
-      if (i > 0) {
-        const dt = row.time_min - parsed[i - 1].time_min;
-        if (
-          dt > HARD_GAP_MIN ||
-          Math.floor((row.time_min - t0) / 92) !== Math.floor((parsed[i - 1].time_min - t0) / 92)
-        ) {
-          autoPassIdx += 1;
-        }
-      }
-      row.pass_id = `PASS_${String(autoPassIdx).padStart(2, "0")}`;
-    } else if (!row.pass_id) {
-      row.pass_id = i > 0 ? parsed[i - 1].pass_id : "PASS_01";
-    }
-
     const bUt = row.b_field !== null ? row.b_field / bScale : null;
     const inStrictBox =
       bUt !== null &&
@@ -1398,6 +1387,34 @@ export function parseLeoCsvText(csvText, filename = "leo_passes.csv") {
     }
     if (row.human_label === null) {
       row.human_label = 0.0;
+    }
+
+    if (!hasExplicitPass) {
+      if (i > 0) {
+        const prevRow = parsed[i - 1];
+        const dt = row.time_min - prevRow.time_min;
+        if (dt > HARD_GAP_MIN) {
+          autoPassIdx += 1;
+          pendingOrbitSplit = false;
+        } else {
+          if (
+            Math.floor((row.time_min - t0) / 92) !== Math.floor((prevRow.time_min - t0) / 92)
+          ) {
+            pendingOrbitSplit = true;
+          }
+          if (pendingOrbitSplit) {
+            const curActive = row.human_label >= 0.5 || row.nasa_flag >= 0.5;
+            const prevActive = prevRow.human_label >= 0.5 || prevRow.nasa_flag >= 0.5;
+            if (!curActive && !prevActive) {
+              autoPassIdx += 1;
+              pendingOrbitSplit = false;
+            }
+          }
+        }
+      }
+      row.pass_id = `PASS_${String(autoPassIdx).padStart(2, "0")}`;
+    } else if (!row.pass_id) {
+      row.pass_id = i > 0 ? parsed[i - 1].pass_id : "PASS_01";
     }
   }
 
@@ -1977,6 +1994,474 @@ export function validateSpacedosCsvText(csvText, options = {}) {
     total_duration_s: round3(totalDurationS) || 0,
     errors,
     warnings,
+  };
+}
+
+/**
+ * Parse and validate an interval CSV in either:
+ *   - Reference pass list schema: `pass_id,start_utc,end_utc` (e.g. martin_reference_marks_*.csv)
+ *   - SPACEDOS prediction schema: `model_id,start_utc,end_utc` (Post #264 / Dec 10 Brief)
+ *
+ * Exact mathematical parity with `scripts/leo_saa_eval.py::parse_interval_csv_text`.
+ */
+export function parseIntervalCsvText(csvText, options = {}) {
+  const expectedKind = options.expectedKind || "auto";
+  const errors = [];
+  const warnings = [];
+  const cleaned = String(csvText ?? "").replace(/^\uFEFF/, "");
+  const rawLines = cleaned.split(/\r?\n/).filter((l) => l.trim() !== "");
+
+  if (!rawLines.length) {
+    errors.push({
+      row: null,
+      code: "EMPTY_FILE",
+      message:
+        "Interval CSV is empty. Expected header: pass_id,start_utc,end_utc or model_id,start_utc,end_utc.",
+    });
+    return {
+      valid: false,
+      kind: "unknown",
+      header: [],
+      intervals: [],
+      model_ids: [],
+      row_count: 0,
+      total_duration_s: 0,
+      errors,
+      warnings,
+    };
+  }
+
+  const header = parseCsvLineStrict(rawLines[0]).map((c) => c.trim());
+  const isRef =
+    header.length === REFERENCE_MARKS_CSV_HEADER.length &&
+    header.every((col, idx) => col === REFERENCE_MARKS_CSV_HEADER[idx]);
+  const isPred =
+    header.length === SPACEDOS_CSV_HEADER.length &&
+    header.every((col, idx) => col === SPACEDOS_CSV_HEADER[idx]);
+  const kind = isRef ? "reference_marks" : isPred ? "spacedos_prediction" : "unknown";
+
+  if (kind === "unknown") {
+    const expectedDesc =
+      expectedKind === "reference_marks"
+        ? "'pass_id,start_utc,end_utc'"
+        : expectedKind === "spacedos_prediction"
+          ? "'model_id,start_utc,end_utc'"
+          : "'pass_id,start_utc,end_utc' or 'model_id,start_utc,end_utc'";
+    errors.push({
+      row: 1,
+      code: "INVALID_HEADER",
+      message: `Header must be ${expectedDesc} (found: '${header.join(",")}').`,
+    });
+    return {
+      valid: false,
+      kind: "unknown",
+      header,
+      intervals: [],
+      model_ids: [],
+      row_count: Math.max(0, rawLines.length - 1),
+      total_duration_s: 0,
+      errors,
+      warnings,
+    };
+  }
+
+  if (
+    (expectedKind === "reference_marks" || expectedKind === "spacedos_prediction") &&
+    kind !== expectedKind
+  ) {
+    const expectedHdr =
+      expectedKind === "reference_marks"
+        ? REFERENCE_MARKS_CSV_HEADER.join(",")
+        : SPACEDOS_CSV_HEADER.join(",");
+    errors.push({
+      row: 1,
+      code: "INVALID_HEADER",
+      message: `Header must be exactly '${expectedHdr}' (found: '${header.join(",")}').`,
+    });
+    return {
+      valid: false,
+      kind,
+      header,
+      intervals: [],
+      model_ids: [],
+      row_count: Math.max(0, rawLines.length - 1),
+      total_duration_s: 0,
+      errors,
+      warnings,
+    };
+  }
+
+  const idColName = header[0];
+  const dataLines = rawLines.slice(1);
+  if (!dataLines.length) {
+    warnings.push({
+      row: null,
+      code: "NO_INTERVAL_ROWS",
+      message: "Header is valid, but file contains 0 interval rows.",
+    });
+  }
+
+  const expectedMid =
+    options.expectedModelId !== undefined &&
+    options.expectedModelId !== null &&
+    String(options.expectedModelId).trim() !== ""
+      ? String(options.expectedModelId).trim()
+      : null;
+  const allowMultipleModels = Boolean(options.allowMultipleModels);
+  const seenIds = [];
+  const seenIdSet = new Set();
+  let firstModelId = null;
+  let prevStartMs = null;
+  let prevRowNum = null;
+  let maxEndMs = null;
+  let maxEndRowNum = null;
+  let totalDurationS = 0;
+  const intervals = [];
+
+  for (let i = 0; i < dataLines.length; i += 1) {
+    const rowNum = i + 2;
+    const cols = parseCsvLineStrict(dataLines[i]);
+    if (cols.length !== 3) {
+      errors.push({
+        row: rowNum,
+        code: "INVALID_COLUMN_COUNT",
+        message: `Row ${rowNum} has ${cols.length} columns; expected exactly 3 (${header.join(",")}).`,
+      });
+      continue;
+    }
+
+    const idRaw = cols[0].trim();
+    const startRaw = cols[1].trim();
+    const endRaw = cols[2].trim();
+
+    if (!idRaw) {
+      errors.push({
+        row: rowNum,
+        code: "EMPTY_ID",
+        message: `Row ${rowNum} has an empty ${idColName}.`,
+      });
+    } else if (kind === "reference_marks") {
+      if (seenIdSet.has(idRaw)) {
+        errors.push({
+          row: rowNum,
+          code: "DUPLICATE_PASS_ID",
+          message: `Row ${rowNum} duplicates pass_id '${idRaw}'.`,
+        });
+      } else {
+        seenIdSet.add(idRaw);
+        seenIds.push(idRaw);
+      }
+    } else {
+      if (!seenIdSet.has(idRaw)) {
+        seenIdSet.add(idRaw);
+        seenIds.push(idRaw);
+      }
+      if (expectedMid !== null && idRaw !== expectedMid) {
+        errors.push({
+          row: rowNum,
+          code: "MODEL_ID_MISMATCH",
+          message: `Row ${rowNum} model_id '${idRaw}' does not match expected '${expectedMid}'.`,
+        });
+      }
+      if (firstModelId === null) {
+        firstModelId = idRaw;
+      } else if (!allowMultipleModels && idRaw !== firstModelId) {
+        errors.push({
+          row: rowNum,
+          code: "INCONSISTENT_MODEL_ID",
+          message: `Row ${rowNum} model_id '${idRaw}' differs from first row model_id '${firstModelId}'.`,
+        });
+      }
+    }
+
+    let startMs = null;
+    let endMs = null;
+    try {
+      startMs = parseSpacedosUtcIsoZ(startRaw);
+    } catch (err) {
+      errors.push({
+        row: rowNum,
+        code: "INVALID_TIMESTAMP",
+        message: `Row ${rowNum} start_utc invalid: ${err.message}`,
+      });
+    }
+    try {
+      endMs = parseSpacedosUtcIsoZ(endRaw);
+    } catch (err) {
+      errors.push({
+        row: rowNum,
+        code: "INVALID_TIMESTAMP",
+        message: `Row ${rowNum} end_utc invalid: ${err.message}`,
+      });
+    }
+    if (startMs === null || endMs === null) continue;
+
+    const durS = (endMs - startMs) / 1000.0;
+    if (durS <= 0) {
+      errors.push({
+        row: rowNum,
+        code: "NON_POSITIVE_DURATION",
+        message: `Row ${rowNum} has non-positive duration (${durS.toFixed(3)}s): end_utc '${endRaw}' must be strictly after start_utc '${startRaw}'.`,
+      });
+    } else {
+      totalDurationS += durS;
+    }
+
+    if (prevStartMs !== null) {
+      if (startMs < prevStartMs) {
+        errors.push({
+          row: rowNum,
+          code: "UNSORTED_INTERVALS",
+          message: `Row ${rowNum} start_utc '${startRaw}' is earlier than row ${prevRowNum} start_utc '${formatUtcIsoZ(prevStartMs)}'.`,
+        });
+      } else if (startMs === prevStartMs) {
+        errors.push({
+          row: rowNum,
+          code: "DUPLICATE_START_UTC",
+          message: `Row ${rowNum} start_utc '${startRaw}' duplicates row ${prevRowNum} (intervals must be strictly sorted by start_utc).`,
+        });
+      } else if (maxEndMs !== null && startMs < maxEndMs) {
+        const overlapS = (maxEndMs - startMs) / 1000.0;
+        errors.push({
+          row: rowNum,
+          code: "OVERLAPPING_INTERVALS",
+          message: `Row ${rowNum} overlaps row ${maxEndRowNum} by ${overlapS.toFixed(3)}s under [start, end): start_utc '${startRaw}' < previous end_utc '${formatUtcIsoZ(maxEndMs)}'.`,
+        });
+      }
+    }
+
+    prevStartMs = startMs;
+    prevRowNum = rowNum;
+    if (maxEndMs === null || endMs > maxEndMs) {
+      maxEndMs = endMs;
+      maxEndRowNum = rowNum;
+    }
+
+    intervals.push({
+      id: idRaw,
+      start_utc: startRaw,
+      end_utc: endRaw,
+      start_s: startMs / 1000.0,
+      end_s: endMs / 1000.0,
+      duration_s: round3(durS) || 0,
+    });
+  }
+
+  return {
+    valid: errors.length === 0,
+    kind,
+    header,
+    intervals,
+    model_ids: kind === "spacedos_prediction" ? seenIds : [],
+    row_count: dataLines.length,
+    total_duration_s: round3(totalDurationS) || 0,
+    errors,
+    warnings,
+  };
+}
+
+/**
+ * Directly score a SPACEDOS interval submission CSV (`model_id,start_utc,end_utc`) against a
+ * reference pass list CSV (`pass_id,start_utc,end_utc`, e.g. Martin's 209-pass file).
+ *
+ * Exact mathematical parity with `scripts/leo_saa_eval.py::score_spacedos_intervals_text`.
+ */
+export function scoreSpacedosIntervalsText(referenceCsvText, predictionCsvText, options = {}) {
+  const refParsed = parseIntervalCsvText(referenceCsvText, { expectedKind: "auto" });
+  if (!refParsed.valid) {
+    const msgs = refParsed.errors.slice(0, 3).map((e) => e.message).join("; ");
+    throw new Error(`Reference interval CSV failed validation: ${msgs}`);
+  }
+  const predParsed = parseIntervalCsvText(predictionCsvText, {
+    expectedKind: "auto",
+    expectedModelId: options.expectedModelId,
+  });
+  if (!predParsed.valid) {
+    const msgs = predParsed.errors.slice(0, 3).map((e) => e.message).join("; ");
+    throw new Error(`Prediction interval CSV failed validation: ${msgs}`);
+  }
+
+  const winStartUtc = options.windowStartUtc ? String(options.windowStartUtc).trim() : null;
+  const winEndUtc = options.windowEndUtc ? String(options.windowEndUtc).trim() : null;
+  const winStartS = winStartUtc ? parseSpacedosUtcIsoZ(winStartUtc) / 1000.0 : null;
+  const winEndS = winEndUtc ? parseSpacedosUtcIsoZ(winEndUtc) / 1000.0 : null;
+  if (winStartS !== null && winEndS !== null && winEndS <= winStartS) {
+    throw new Error("windowEndUtc must be strictly after windowStartUtc.");
+  }
+
+  const inWindow = (iv) => {
+    if (winStartS !== null && iv.end_s <= winStartS) return false;
+    if (winEndS !== null && iv.start_s >= winEndS) return false;
+    return true;
+  };
+
+  const refIvs = refParsed.intervals.filter(inWindow);
+  const predIvs = predParsed.intervals.filter(inWindow);
+
+  const pairs = [];
+  const refOverlapCounts = new Array(refIvs.length).fill(0);
+  const predOverlapCounts = new Array(predIvs.length).fill(0);
+
+  for (let ri = 0; ri < refIvs.length; ri += 1) {
+    for (let pi = 0; pi < predIvs.length; pi += 1) {
+      const ov = Math.max(
+        0,
+        Math.min(refIvs[ri].end_s, predIvs[pi].end_s) - Math.max(refIvs[ri].start_s, predIvs[pi].start_s)
+      );
+      if (ov > 0) {
+        pairs.push({ ov, ri, pi });
+        refOverlapCounts[ri] += 1;
+        predOverlapCounts[pi] += 1;
+      }
+    }
+  }
+
+  pairs.sort((a, b) => b.ov - a.ov || a.ri - b.ri || a.pi - b.pi);
+
+  const matchedR = new Set();
+  const matchedP = new Set();
+  const matchedPairs = [];
+  const entryLagsS = [];
+  const exitLagsS = [];
+  const ious = [];
+
+  for (const { ov, ri, pi } of pairs) {
+    if (matchedR.has(ri) || matchedP.has(pi)) continue;
+    matchedR.add(ri);
+    matchedP.add(pi);
+    const r = refIvs[ri];
+    const p = predIvs[pi];
+    const union = Math.max(r.end_s, p.end_s) - Math.min(r.start_s, p.start_s);
+    const iou = union > 0 ? ov / union : 1.0;
+    const entryLagS = p.start_s - r.start_s;
+    const exitLagS = p.end_s - r.end_s;
+    entryLagsS.push(entryLagS);
+    exitLagsS.push(exitLagS);
+    ious.push(iou);
+    matchedPairs.push({
+      pass_id: r.id,
+      model_id: p.id,
+      ref_start_utc: r.start_utc,
+      ref_end_utc: r.end_utc,
+      pred_start_utc: p.start_utc,
+      pred_end_utc: p.end_utc,
+      overlap_s: round2(ov),
+      iou: round4(iou),
+      entry_lead_s: round2(-entryLagS),
+      exit_lag_s: round2(exitLagS),
+    });
+  }
+
+  matchedPairs.sort((a, b) => a.ref_start_utc.localeCompare(b.ref_start_utc));
+  const missedPasses = refIvs
+    .filter((_, ri) => !matchedR.has(ri))
+    .map((r) => ({
+      pass_id: r.id,
+      start_utc: r.start_utc,
+      end_utc: r.end_utc,
+      duration_s: r.duration_s,
+    }));
+  const falseAlarms = predIvs
+    .filter((_, pi) => !matchedP.has(pi))
+    .map((p) => ({
+      model_id: p.id,
+      start_utc: p.start_utc,
+      end_utc: p.end_utc,
+      duration_s: p.duration_s,
+    }));
+
+  const tp = matchedR.size;
+  const fp = falseAlarms.length;
+  const fn = missedPasses.length;
+  const { prec, rec, f1 } = computePrf(tp, fp, fn);
+
+  const unitCounts = [];
+  for (let ri = 0; ri < refIvs.length; ri += 1) {
+    unitCounts.push(matchedR.has(ri) ? [1, 0, 0] : [0, 0, 1]);
+  }
+  for (let k = 0; k < falseAlarms.length; k += 1) {
+    unitCounts.push([0, 1, 0]);
+  }
+  const nBoot = options.bootstrapResamples ?? DEFAULT_BOOTSTRAP_RESAMPLES;
+  const seed = options.seed ?? DEFAULT_SEED;
+  const bootIdx = buildPassBootstrapIndices(unitCounts.length, nBoot, seed);
+  const { ci: ci95 } = passBootstrapCi(unitCounts, bootIdx);
+
+  let spanDays = 1.0;
+  let spanSource = "interval_calendar_span";
+  if (options.observedDays !== undefined && options.observedDays !== null && Number(options.observedDays) > 0) {
+    spanDays = Number(options.observedDays);
+    spanSource = "explicit_observed_days";
+  } else if (winStartS !== null && winEndS !== null) {
+    spanDays = Math.max((winEndS - winStartS) / 86400.0, 1.0 / 1440.0);
+    spanSource = "evaluation_window";
+  } else {
+    const allIvs = [...refIvs, ...predIvs];
+    if (allIvs.length) {
+      let minS = Infinity;
+      let maxE = -Infinity;
+      for (const iv of allIvs) {
+        if (iv.start_s < minS) minS = iv.start_s;
+        if (iv.end_s > maxE) maxE = iv.end_s;
+      }
+      spanDays = Math.max((maxE - minS) / 86400.0, 1.0 / 1440.0);
+    }
+  }
+
+  const meanVal = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
+  const meanEntryLagS = meanVal(entryLagsS);
+  const meanExitLagS = meanVal(exitLagsS);
+  const medianEntryLeadS = entryLagsS.length ? medianValue(entryLagsS.map((x) => -x)) : null;
+  const medianExitLagS = exitLagsS.length ? medianValue(exitLagsS) : null;
+  const meanIou = meanVal(ious);
+  const medianIou = ious.length ? medianValue(ious) : null;
+
+  return {
+    schema_version: LEO_SCHEMA_VERSION,
+    mode: "direct_interval_scoring",
+    reference_schema: refParsed.header.join(","),
+    prediction_schema: predParsed.header.join(","),
+    model_ids: predParsed.model_ids.length
+      ? predParsed.model_ids
+      : predIvs.length
+        ? [predIvs[0].id]
+        : [],
+    window: {
+      start_utc: winStartUtc,
+      end_utc: winEndUtc,
+      observed_days: round4(spanDays),
+      span_source: spanSource,
+    },
+    counts: {
+      reference_passes: refIvs.length,
+      predicted_intervals: predIvs.length,
+      tp,
+      fp,
+      fn,
+      split_reference_passes: refOverlapCounts.filter((c) => c >= 2).length,
+      merged_prediction_intervals: predOverlapCounts.filter((c) => c >= 2).length,
+    },
+    metrics: {
+      precision: round4(prec),
+      recall: round4(rec),
+      f1: round4(f1),
+      ci_95: ci95,
+      mean_iou: round4(meanIou),
+      median_iou: round4(medianIou),
+      entry_lead_lag_min: meanEntryLagS !== null ? round2(meanEntryLagS / 60.0) : null,
+      exit_lag_min: meanExitLagS !== null ? round2(meanExitLagS / 60.0) : null,
+      mean_entry_lead_s: meanEntryLagS !== null ? round2(-meanEntryLagS) : null,
+      mean_exit_lag_s: meanExitLagS !== null ? round2(meanExitLagS) : null,
+      median_entry_lead_s: round2(medianEntryLeadS),
+      median_exit_lag_s: round2(medianExitLagS),
+      false_alarms_raw: fp,
+      false_alarms_per_day: round3(fp / spanDays),
+    },
+    lag_sign_conventions: LAG_SIGN_CONVENTIONS,
+    ground_truth_scope: GROUND_TRUTH_SCOPE,
+    matched_pairs: matchedPairs,
+    missed_passes: missedPasses,
+    false_alarms: falseAlarms,
   };
 }
 

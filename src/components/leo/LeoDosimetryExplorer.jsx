@@ -28,6 +28,7 @@ import {
   generateLeoSvgSnapshot,
   getLeoProvenanceBadgeText,
   parseLeoCsvText,
+  scoreSpacedosIntervalsText,
   serializeDemoRowsToCsv,
   serializeDiscrepanciesToCsv,
   validateLeoEvalJson,
@@ -84,6 +85,8 @@ const LAYER_CONFIG = [
 export default function LeoDosimetryExplorer({ onBackToChat }) {
   const fileInputId = useId();
   const spacedosValInputId = useId();
+  const spacedosRefInputId = useId();
+  const spacedosPredInputId = useId();
   const spacedosModelId = useId();
   const spacedosDetId = useId();
   const spacedosOriginId = useId();
@@ -126,6 +129,11 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
   const [spacedosExpectedModel, setSpacedosExpectedModel] = useState("");
   const [spacedosValidation, setSpacedosValidation] = useState(null);
   const [spacedosExportError, setSpacedosExportError] = useState("");
+  const [intervalRefCsv, setIntervalRefCsv] = useState(null);
+  const [intervalPredCsv, setIntervalPredCsv] = useState(null);
+  const [intervalWindowPreset, setIntervalWindowPreset] = useState("full");
+  const [intervalScoreReport, setIntervalScoreReport] = useState(null);
+  const [intervalScoreError, setIntervalScoreError] = useState("");
   const scrubberRef = useRef(null);
 
   const isCustomThresholds =
@@ -199,7 +207,7 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
       note: sourceMeta.note,
       method: sourceMeta.isIllustrativeDemo
         ? sourceMeta.method
-        : "Pass-level SAA/GCR Eval - 0.00 Baseline (Merge) & Exploratory Hysteresis - Hybrid Arm-and-Confirm - Bootstrap 95% CI (local browser JS v1.2.0)",
+        : "Pass-level SAA/GCR Eval - 0.00 Baseline (Merge) & Exploratory Hysteresis - Hybrid Arm-and-Confirm - Bootstrap 95% CI (local browser JS v1.3.0)",
       bootstrapResamples: sourceMeta.bootstrapResamples ?? 1000,
       seed: sourceMeta.seed ?? 42,
       isIllustrativeDemo: Boolean(sourceMeta.isIllustrativeDemo),
@@ -463,6 +471,110 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
         err instanceof Error ? err.message : "Could not read SPACEDOS CSV file for validation."
       );
     }
+  };
+
+  const runDirectIntervalScoring = (refObj, predObj, presetKey = intervalWindowPreset) => {
+    if (!refObj?.text || !predObj?.text) return;
+    setIntervalScoreError("");
+    try {
+      const windowOpts =
+        presetKey === "test_nov4_7"
+          ? {
+              windowStartUtc: "2020-11-04T00:00:00Z",
+              windowEndUtc: "2020-11-08T00:00:00Z",
+            }
+          : {};
+      const report = scoreSpacedosIntervalsText(refObj.text, predObj.text, {
+        ...windowOpts,
+        bootstrapResamples: 1000,
+        seed: 42,
+      });
+      setIntervalScoreReport({
+        ...report,
+        referenceName: refObj.name,
+        predictionName: predObj.name,
+      });
+      setStatusAnnouncement(
+        `Scored ${predObj.name} against ${refObj.name}: Event F1 ${report.metrics.f1.toFixed(4)} (${report.counts.tp}/${report.counts.reference_passes} passes matched).`
+      );
+    } catch (err) {
+      setIntervalScoreReport(null);
+      setIntervalScoreError(
+        err instanceof Error ? err.message : "Failed to score interval CSV files."
+      );
+    }
+  };
+
+  const handleLoadReferenceMarksFile = async (file) => {
+    if (!file) return;
+    setIntervalScoreError("");
+    try {
+      const text = await file.text();
+      const refObj = { name: file.name, text };
+      setIntervalRefCsv(refObj);
+      if (intervalPredCsv?.text) {
+        runDirectIntervalScoring(refObj, intervalPredCsv, intervalWindowPreset);
+      } else {
+        setStatusAnnouncement(`Loaded reference marks CSV ${file.name}.`);
+      }
+    } catch (err) {
+      setIntervalScoreError(
+        err instanceof Error ? err.message : "Could not read reference marks CSV file."
+      );
+    }
+  };
+
+  const handleLoadPredictionIntervalsFile = async (file) => {
+    if (!file) return;
+    setIntervalScoreError("");
+    try {
+      const text = await file.text();
+      const predObj = { name: file.name, text };
+      setIntervalPredCsv(predObj);
+      if (intervalRefCsv?.text) {
+        runDirectIntervalScoring(intervalRefCsv, predObj, intervalWindowPreset);
+      } else {
+        setStatusAnnouncement(`Loaded prediction intervals CSV ${file.name}.`);
+      }
+    } catch (err) {
+      setIntervalScoreError(
+        err instanceof Error ? err.message : "Could not read prediction intervals CSV file."
+      );
+    }
+  };
+
+  const handleScoreActiveDetectorAgainstRef = () => {
+    setIntervalScoreError("");
+    if (!intervalRefCsv?.text) {
+      setIntervalScoreError(
+        "Load a reference marks CSV (pass_id,start_utc,end_utc) first before scoring the active detector."
+      );
+      return;
+    }
+    try {
+      const cleanModel = spacedosModelName.trim() || `gasman_${spacedosDetector}_${rule}`;
+      const csvText = exportSpacedosIntervalsCsv(dataset, {
+        modelId: cleanModel,
+        detector: spacedosDetector,
+        rule,
+        originUtc: effectiveOriginUtc,
+      });
+      const predObj = { name: `${cleanModel} (${rule}/${spacedosDetector})`, text: csvText };
+      setIntervalPredCsv(predObj);
+      runDirectIntervalScoring(intervalRefCsv, predObj, intervalWindowPreset);
+    } catch (err) {
+      setIntervalScoreError(
+        err instanceof Error ? err.message : "Could not export active detector intervals for scoring."
+      );
+    }
+  };
+
+  const handleDownloadIntervalScoreJson = () => {
+    if (!intervalScoreReport) return;
+    const blob = new Blob([JSON.stringify(intervalScoreReport, null, 2) + "\n"], {
+      type: "application/json;charset=utf-8",
+    });
+    downloadBlob(blob, "spacedos_interval_score.json");
   };
 
   const handleApplyBaselinePreset = () => {
@@ -1687,6 +1799,173 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
             )}
           </div>
         )}
+
+        {/* Direct Interval Scorer against Reference Marks (pass_id,start_utc,end_utc) - v1.3.0 */}
+        <div className="leo-interval-scorer" data-testid="leo-interval-scorer">
+          <div className="leo-interval-scorer-head">
+            <div>
+              <h3 className="leo-interval-scorer-title">
+                Direct Interval Scorer (<code>pass_id,start_utc,end_utc</code> vs{" "}
+                <code>model_id,start_utc,end_utc</code>)
+              </h3>
+              <p className="leo-spacedos-sub">
+                Score any SPACEDOS submission CSV (or the active detector) directly against Martin&apos;s reference
+                marks file (<code>pass_id,start_utc,end_utc</code>) locally in your browser - zero data leaves your
+                machine.
+              </p>
+            </div>
+            <div className="leo-interval-window-toggle" role="group" aria-label="Scoring UTC window">
+              <button
+                type="button"
+                className={`leo-rule-btn ${intervalWindowPreset === "full" ? "is-active" : ""}`}
+                onClick={() => {
+                  setIntervalWindowPreset("full");
+                  if (intervalRefCsv && intervalPredCsv) {
+                    runDirectIntervalScoring(intervalRefCsv, intervalPredCsv, "full");
+                  }
+                }}
+              >
+                Full File Span
+              </button>
+              <button
+                type="button"
+                className={`leo-rule-btn ${intervalWindowPreset === "test_nov4_7" ? "is-active" : ""}`}
+                onClick={() => {
+                  setIntervalWindowPreset("test_nov4_7");
+                  if (intervalRefCsv && intervalPredCsv) {
+                    runDirectIntervalScoring(intervalRefCsv, intervalPredCsv, "test_nov4_7");
+                  }
+                }}
+              >
+                Test Split (4 - 7 Nov)
+              </button>
+            </div>
+          </div>
+
+          <div className="leo-interval-scorer-controls">
+            <label htmlFor={spacedosRefInputId} className="brain-upload-label">
+              {intervalRefCsv ? `Ref: ${intervalRefCsv.name}` : "1. Load Reference Marks CSV"}
+            </label>
+            <input
+              id={spacedosRefInputId}
+              type="file"
+              accept=".csv,.txt"
+              className="visually-hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) handleLoadReferenceMarksFile(file);
+                e.target.value = "";
+              }}
+              data-testid="leo-interval-ref-input"
+            />
+
+            <label htmlFor={spacedosPredInputId} className="brain-upload-label">
+              {intervalPredCsv ? `Pred: ${intervalPredCsv.name}` : "2. Load Submission CSV"}
+            </label>
+            <input
+              id={spacedosPredInputId}
+              type="file"
+              accept=".csv,.txt"
+              className="visually-hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) handleLoadPredictionIntervalsFile(file);
+                e.target.value = "";
+              }}
+              data-testid="leo-interval-pred-input"
+            />
+
+            <button
+              type="button"
+              className="brain-action-btn"
+              onClick={handleScoreActiveDetectorAgainstRef}
+              disabled={!intervalRefCsv}
+              data-testid="leo-interval-score-active-btn"
+            >
+              Score Active Detector ({spacedosDetector})
+            </button>
+
+            {intervalScoreReport && (
+              <button
+                type="button"
+                className="brain-action-btn"
+                onClick={handleDownloadIntervalScoreJson}
+                data-testid="leo-interval-download-json"
+              >
+                <Download size={13} aria-hidden="true" />
+                <span>Download Score JSON</span>
+              </button>
+            )}
+          </div>
+
+          {intervalScoreError && (
+            <p className="brain-error-banner" role="alert" data-testid="leo-interval-error">
+              {intervalScoreError}
+            </p>
+          )}
+
+          {intervalScoreReport && (
+            <div className="leo-interval-scorecard" data-testid="leo-interval-scorecard" role="status">
+              <div className="leo-spacedos-report-head">
+                <strong>
+                  Event F1: {intervalScoreReport.metrics.f1.toFixed(4)} (95% CI [
+                  {intervalScoreReport.metrics.ci_95.f1[0].toFixed(3)},{" "}
+                  {intervalScoreReport.metrics.ci_95.f1[1].toFixed(3)}])
+                </strong>
+                <span>
+                  {intervalScoreReport.predictionName} vs {intervalScoreReport.referenceName} | Span{" "}
+                  {Number(intervalScoreReport.window.observed_days || 0).toFixed(2)}d
+                </span>
+              </div>
+              <div className="leo-interval-kpis">
+                <span>
+                  Precision: <strong>{intervalScoreReport.metrics.precision.toFixed(4)}</strong>
+                </span>
+                <span>
+                  Recall: <strong>{intervalScoreReport.metrics.recall.toFixed(4)}</strong>
+                </span>
+                <span>
+                  Matched (TP):{" "}
+                  <strong>
+                    {intervalScoreReport.counts.tp}/{intervalScoreReport.counts.reference_passes}
+                  </strong>
+                </span>
+                <span>
+                  FA (FP):{" "}
+                  <strong>
+                    {intervalScoreReport.counts.fp} ({intervalScoreReport.metrics.false_alarms_per_day.toFixed(2)}/d)
+                  </strong>
+                </span>
+                <span>
+                  Missed (FN): <strong>{intervalScoreReport.counts.fn}</strong>
+                </span>
+                <span>
+                  Mean IoU:{" "}
+                  <strong>
+                    {intervalScoreReport.metrics.mean_iou !== null
+                      ? intervalScoreReport.metrics.mean_iou.toFixed(3)
+                      : "N/A"}
+                  </strong>
+                </span>
+                <span>
+                  Med Entry Lead:{" "}
+                  <strong>{fmtSignedSec(intervalScoreReport.metrics.median_entry_lead_s)}</strong>
+                </span>
+                <span>
+                  Med Exit Lag:{" "}
+                  <strong>{fmtSignedSec(intervalScoreReport.metrics.median_exit_lag_s)}</strong>
+                </span>
+                <span>
+                  Splits / Merges:{" "}
+                  <strong>
+                    {intervalScoreReport.counts.split_reference_passes} /{" "}
+                    {intervalScoreReport.counts.merged_prediction_intervals}
+                  </strong>
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Static Footer with Attribution & Epistemic Guardrails */}
@@ -1695,18 +1974,21 @@ export default function LeoDosimetryExplorer({ onBackToChat }) {
           <strong>Method:</strong> {dataset.provenance?.method} |{" "}
           <strong>CLI Harness:</strong>{" "}
           <code>
-            python scripts/leo_saa_eval.py --input passes.csv --rule merge --export-spacedos-csv out_intervals.csv --out
-            leo_eval.json
+            python scripts/leo_saa_eval.py --input martin_timeseries.csv --rule merge --export-spacedos-csv
+            out_intervals.csv --out leo_eval.json
           </code>{" "}
           |{" "}
-          <strong>Validate CSV:</strong>{" "}
-          <code>python scripts/leo_saa_eval.py --validate-spacedos-csv out_intervals.csv</code>
+          <strong>Direct Interval Score:</strong>{" "}
+          <code>
+            python scripts/leo_saa_eval.py --reference-intervals martin_marks.csv --score-intervals out_intervals.csv
+            --print-summary
+          </code>
         </p>
         <p>
           <strong>Epistemic Integrity (NASA OSDR AWG Thread #3665):</strong> Built-in 12-pass dataset is strictly an
           illustrative synthetic simulation - never empirical RadLab, SPACEDOS, or ISS mission telemetry. | Built by
           Gaston Dana (@GasMan), Volunteer Open-Science Contributor to NASA OSDR AWG (not an official NASA product) |{" "}
-          <span className="brain-license-inline">MIT License | v1.2.0</span>
+          <span className="brain-license-inline">MIT License | v1.3.0</span>
         </p>
       </footer>
     </div>
