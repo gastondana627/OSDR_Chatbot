@@ -10055,7 +10055,7 @@ init_osdrClient();
 // server/radarSnapshot.json
 var radarSnapshot_default = {
   schemaVersion: "1.2.0",
-  generatedAt: "2026-12-25T21:00:17.352Z",
+  generatedAt: "2026-12-26T03:51:00.964Z",
   currentMonthLabel: "Last 30 Days",
   currentQuarterLabel: "2026-Q4",
   previousQuarterLabel: "2026-Q3",
@@ -10064,7 +10064,7 @@ var radarSnapshot_default = {
     orcidMode: "live_api",
     openalexMode: "live_api",
     europePmcMode: "bundled_snapshot",
-    ntrsMode: "bundled_snapshot",
+    ntrsMode: "live_api",
     crossrefMode: "live_api",
     pubmedMode: "live_api",
     googleScholarNote: "Powered by ORCID Public API, OpenAlex Verified-ORCID Works, Crossref ORCID, PubMed E-utilities, NASA NTRS, Europe PMC, and NASA OSDR Search API.",
@@ -10092,7 +10092,7 @@ var radarSnapshot_default = {
       inScopeCount: 15,
       preOsdrCount: 14,
       liveOsdrCount: 1,
-      filteredOutNonSpaceCount: 7
+      filteredOutNonSpaceCount: 6
     },
     {
       id: "lauren-sanders",
@@ -10235,8 +10235,8 @@ var radarSnapshot_default = {
         'AUTH:"Grigorev K"',
         'AUTH:"Kirill Grigorev"'
       ],
-      inScopeCount: 10,
-      preOsdrCount: 7,
+      inScopeCount: 12,
+      preOsdrCount: 9,
       liveOsdrCount: 3,
       filteredOutNonSpaceCount: 3
     },
@@ -10331,7 +10331,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-12-07",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10393,7 +10393,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-11-25",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10465,7 +10465,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-11-18",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10537,7 +10537,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-11-04",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10609,7 +10609,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-11-04",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10671,7 +10671,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-10-28",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10733,7 +10733,7 @@ var radarSnapshot_default = {
         managing_center: "Marshall Space Flight Center (MSFC)",
         release_date: "2026-10-21",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10795,7 +10795,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-10-21",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10857,7 +10857,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-09-28",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10929,7 +10929,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-09-21",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10991,7 +10991,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-09-17",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11053,7 +11053,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-08-14",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11126,7 +11126,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11199,7 +11199,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11272,7 +11272,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11344,7 +11344,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-06-16",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11406,7 +11406,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-06-09",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11478,7 +11478,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-27",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11540,7 +11540,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-05-21",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11602,7 +11602,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-05-20",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11674,7 +11674,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-19",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11746,7 +11746,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-15",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11808,7 +11808,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-05-11",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11880,7 +11880,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-08",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11952,7 +11952,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-04-29",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12014,7 +12014,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-04-28",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12086,7 +12086,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-03-03",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12158,7 +12158,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-03-03",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12230,7 +12230,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-02-26",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12302,7 +12302,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12374,7 +12374,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.695Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12446,7 +12446,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.695Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12518,7 +12518,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.694Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12590,7 +12590,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:17.855Z",
+        fetched_at: "2026-12-26T03:51:01.695Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12663,7 +12663,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-02-04",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.347Z",
+        fetched_at: "2026-12-26T03:51:02.360Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12725,12 +12725,53 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2025-12-22",
         file_count: 0,
-        fetched_at: "2026-12-25T21:00:18.273Z",
+        fetched_at: "2026-12-26T03:51:02.258Z",
         source_type: "cached_snapshot"
       }
     }
   ],
   leadSignals: [
+    {
+      id: "ryan-scott-exploringlifeinspacethenasaopensciencedatareposi",
+      leadId: "ryan-scott",
+      leadName: "Ryan T. Scott",
+      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
+      leadSubgroup: "ALSDA & OSDR",
+      leadOrcid: "0000-0003-0654-5661",
+      spotlight: true,
+      status: "pre_osdr_signal",
+      sourcePlatform: "NASA NTRS",
+      title: "Exploring Life in Space: The NASA Open Science Data Repository",
+      journal: "NASA NTRS (POSTER)",
+      publishedDate: "2026-12-18",
+      quarterLabel: "2026-Q4",
+      windowBucket: "month",
+      isRecentMonth: true,
+      isPreprint: false,
+      url: "https://ntrs.nasa.gov/citations/20260011428",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "spaceflight",
+        "NASA OSDR / GeneLab / ALSDA",
+        "space biology / life sciences"
+      ],
+      summarySnippet: "<b>Accelerating Space Bioscience Discovery</b> The NASA Open Science Data Repository (OSDR) accelerates space bioscience discovery by curating, standardizing, and sharing heterogeneous datasets from spaceflight and analog studies within a unified, FAIR-compliant data ecosystem. <b>Key Feat\u2026",
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
+          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Exploring Life in Space: The NASA Open Science Data Repository" (ALSDA & OSDR)?'
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
+          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI for new OSD-* deposition links in future weekly syncs.",
+          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
+        }
+      ]
+    },
     {
       id: "afshin-beheshti-10-64898-2026-12-11-772062",
       leadId: "afshin-beheshti",
@@ -12808,6 +12849,47 @@ var radarSnapshot_default = {
           title: "[ROADMAP] Animal Pre-OSDR Watch Alert Hook",
           detail: "Auto-watch Amber M. Paul's ORCID / bioRxiv DOI (10.64898/2026.12.11.772062) for new OSD-* deposition links in future weekly syncs.",
           extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
+        }
+      ]
+    },
+    {
+      id: "ryan-scott-afeasibilitystudyusingtabularfoundationmodelsfor",
+      leadId: "ryan-scott",
+      leadName: "Ryan T. Scott",
+      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
+      leadSubgroup: "ALSDA & OSDR",
+      leadOrcid: "0000-0003-0654-5661",
+      spotlight: true,
+      status: "pre_osdr_signal",
+      sourcePlatform: "NASA NTRS",
+      title: "A Feasibility Study Using Tabular Foundation Models For Health Predictions On NASA/UTMB Bed Rest Data",
+      journal: "NASA NTRS (ABSTRACT)",
+      publishedDate: "2026-12-03",
+      quarterLabel: "2026-Q4",
+      windowBucket: "month",
+      isRecentMonth: true,
+      isPreprint: true,
+      url: "https://ntrs.nasa.gov/citations/20260010025",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "spaceflight",
+        "NASA OSDR / GeneLab / ALSDA",
+        "Bed Rest Analog"
+      ],
+      summarySnippet: "Spaceflight alters most physiological systems, and differences in individual responses make it difficult to identify those who are most at risk. Although there is evidence in tabular health data collected from crews and ground analogs, such studies are too small (n = 25 to 80) to leverage\u2026",
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
+          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "A Feasibility Study Using Tabular Foundation Models For Health Predictions On NASA/UTMB..." (ALSDA & OSDR)?'
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] AI/ML AWG Benchmark & Schema Contract Hook",
+          detail: "Align ChatBot's Copy Schema Contract JSON (animal-disjoint folds & inner-fold scaling) with Ryan T. Scott's latest AI/ML methodology.",
+          extensionTarget: "server/awg.ts (recommendedCvStrategy)"
         }
       ]
     },
@@ -12969,6 +13051,45 @@ var radarSnapshot_default = {
           kind: "roadmap",
           title: "[ROADMAP] Female Reproduction Pre-OSDR Watch Alert Hook",
           detail: "Auto-watch Begum Aydogan Mathyk's ORCID / bioRxiv DOI (10.83095/ceurws_04303_006) for new OSD-* deposition links in future weekly syncs.",
+          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
+        }
+      ]
+    },
+    {
+      id: "ryan-scott-spacebiosciencesdataopenscienceandsuperintellige",
+      leadId: "ryan-scott",
+      leadName: "Ryan T. Scott",
+      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
+      leadSubgroup: "ALSDA & OSDR",
+      leadOrcid: "0000-0003-0654-5661",
+      spotlight: true,
+      status: "pre_osdr_signal",
+      sourcePlatform: "NASA NTRS",
+      title: "Space Biosciences Data, Open Science, and Super Intelligence Tools",
+      journal: "NASA NTRS (PRESENTATION)",
+      publishedDate: "2026-10-13",
+      quarterLabel: "2026-Q4",
+      windowBucket: "current_quarter",
+      isRecentMonth: false,
+      isPreprint: true,
+      url: "https://ntrs.nasa.gov/citations/20260009807",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "NASA OSDR / GeneLab / ALSDA",
+        "space biology / life sciences"
+      ],
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
+          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Space Biosciences Data, Open Science, and Super Intelligence Tools" (ALSDA & OSDR)?'
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
+          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI for new OSD-* deposition links in future weekly syncs.",
           extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
         }
       ]
@@ -13257,6 +13378,44 @@ var radarSnapshot_default = {
           kind: "roadmap",
           title: "[ROADMAP] Multi-Omics Pre-OSDR Watch Alert Hook",
           detail: "Auto-watch Afshin Beheshti's ORCID / bioRxiv DOI (10.20944/preprints202609.1073.v1) for new OSD-* deposition links in future weekly syncs.",
+          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
+        }
+      ]
+    },
+    {
+      id: "ryan-scott-nasasopensciencedatarepositoryandresourcesavaila",
+      leadId: "ryan-scott",
+      leadName: "Ryan T. Scott",
+      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
+      leadSubgroup: "ALSDA & OSDR",
+      leadOrcid: "0000-0003-0654-5661",
+      spotlight: true,
+      status: "pre_osdr_signal",
+      sourcePlatform: "NASA NTRS",
+      title: "NASA's Open Science Data Repository and Resources Available for Collaborative Efforts",
+      journal: "NASA NTRS (PRESENTATION)",
+      publishedDate: "2026-09-07",
+      quarterLabel: "2026-Q3",
+      windowBucket: "prev_quarter",
+      isRecentMonth: false,
+      isPreprint: true,
+      url: "https://ntrs.nasa.gov/citations/20260006361",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "NASA OSDR / GeneLab / ALSDA"
+      ],
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
+          prompt: `Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "NASA's Open Science Data Repository and Resources Available for Collaborative Efforts" (ALSDA & OSDR)?`
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
+          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI for new OSD-* deposition links in future weekly syncs.",
           extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
         }
       ]
@@ -14455,7 +14614,7 @@ var radarSnapshot_default = {
       quarterLabel: "2025-Q4",
       windowBucket: "archive",
       isRecentMonth: false,
-      isPreprint: false,
+      isPreprint: true,
       doi: "10.1111/nph.70662",
       url: "https://doi.org/10.1111/nph.70662",
       externalAccessions: [],
@@ -14597,6 +14756,124 @@ var radarSnapshot_default = {
           kind: "roadmap",
           title: "[ROADMAP] Animal Pre-OSDR Watch Alert Hook",
           detail: "Auto-watch Amber M. Paul's ORCID / bioRxiv DOI (10.1038/S41577-025-01226-6) for new OSD-* deposition links in future weekly syncs.",
+          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
+        }
+      ]
+    },
+    {
+      id: "ryan-scott-openscienceforlifeinspace",
+      leadId: "ryan-scott",
+      leadName: "Ryan T. Scott",
+      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
+      leadSubgroup: "ALSDA & OSDR",
+      leadOrcid: "0000-0003-0654-5661",
+      spotlight: true,
+      status: "pre_osdr_signal",
+      sourcePlatform: "NASA NTRS",
+      title: "Open Science for Life in Space",
+      journal: "NASA NTRS (PRESENTATION)",
+      publishedDate: "2025-09-25",
+      quarterLabel: "2025-Q3",
+      windowBucket: "archive",
+      isRecentMonth: false,
+      isPreprint: true,
+      url: "https://ntrs.nasa.gov/citations/20250009549",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "NASA OSDR / GeneLab / ALSDA",
+        "space biology / life sciences"
+      ],
+      summarySnippet: "The NASA Open Science Data Repository (OSDR) maximizes the value of space bioscience experiments by curating and publishing their data, and fostering communities dedicated to their analysis. OSDR users can discover and analyze results across molecular, cellular, phenotypic, and environment\u2026",
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
+          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Open Science for Life in Space" (ALSDA & OSDR)?'
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
+          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI for new OSD-* deposition links in future weekly syncs.",
+          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
+        }
+      ]
+    },
+    {
+      id: "kirill-grigorev-canineosteosarcomaasatranslationalmodelofaltcanc",
+      leadId: "kirill-grigorev",
+      leadName: "Kirill Grigorev",
+      leadRole: "RadLab AWG Chair",
+      leadSubgroup: "RadLab",
+      leadOrcid: "0000-0003-3628-0123",
+      spotlight: false,
+      status: "pre_osdr_signal",
+      sourcePlatform: "NASA NTRS",
+      title: "Canine Osteosarcoma as A Translational Model of ALT Cancers",
+      journal: "NASA NTRS (ABSTRACT)",
+      publishedDate: "2025-09-21",
+      quarterLabel: "2025-Q3",
+      windowBucket: "archive",
+      isRecentMonth: false,
+      isPreprint: true,
+      url: "https://ntrs.nasa.gov/citations/20250009040",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "NASA OSDR / GeneLab / ALSDA"
+      ],
+      summarySnippet: "Telomeres, protective caps at the ends of linear chromosomes, consist of tandem arrays of highly conserved repetitive G-rich sequence (TTAGGG in all vertebrates) bound by associated proteins that serve to prevent chromosomal termini from inappropriate degradation and loss. Telomeres also p\u2026",
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Kirill Grigorev's release.",
+          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Canine Osteosarcoma as A Translational Model of ALT Cancers" (RadLab)?'
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] RadLab Pre-OSDR Watch Alert Hook",
+          detail: "Auto-watch Kirill Grigorev's ORCID / bioRxiv DOI for new OSD-* deposition links in future weekly syncs.",
+          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
+        }
+      ]
+    },
+    {
+      id: "ryan-scott-moontomarsbiomedicallifesciencessixdiscoveryarea",
+      leadId: "ryan-scott",
+      leadName: "Ryan T. Scott",
+      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
+      leadSubgroup: "ALSDA & OSDR",
+      leadOrcid: "0000-0003-0654-5661",
+      spotlight: true,
+      status: "pre_osdr_signal",
+      sourcePlatform: "NASA NTRS",
+      title: "Moon to Mars Biomedical Life Sciences: Six Discovery Areas Contributed Through NASA's Open Science Data Repository",
+      journal: "NASA NTRS (ABSTRACT)",
+      publishedDate: "2025-09-03",
+      quarterLabel: "2025-Q3",
+      windowBucket: "archive",
+      isRecentMonth: false,
+      isPreprint: true,
+      url: "https://ntrs.nasa.gov/citations/20250007530",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "NASA OSDR / GeneLab / ALSDA"
+      ],
+      summarySnippet: "The re-use of biomedical life sciences data is essential for fundamental science, applied science, clinical support, and operational research and development to meet NASA\u2019s goals for the exploration of the Moon and Mars. The NASA Open Science Data Repository (OSDR; an extension of NASA Gen\u2026",
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
+          prompt: `Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Moon to Mars Biomedical Life Sciences: Six Discovery Areas Contributed Through NASA's O..." (ALSDA & OSDR)?`
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
+          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI for new OSD-* deposition links in future weekly syncs.",
           extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
         }
       ]
@@ -14928,6 +15205,47 @@ var radarSnapshot_default = {
       ]
     },
     {
+      id: "lauren-sanders-genelabforcollegesanduniversitiesgl4uondemandbio",
+      leadId: "lauren-sanders",
+      leadName: "Lauren M. Sanders",
+      leadRole: "AI/ML AWG Chair",
+      leadSubgroup: "AI/ML",
+      leadOrcid: "0000-0001-9393-0861",
+      spotlight: false,
+      status: "pre_osdr_signal",
+      sourcePlatform: "NASA NTRS",
+      title: "GeneLab for Colleges and Universities (GL4U): On-Demand Bioinformatics Training Using Space Biology Omics Data",
+      journal: "NASA NTRS (ABSTRACT)",
+      publishedDate: "2025-07-20",
+      quarterLabel: "2025-Q3",
+      windowBucket: "archive",
+      isRecentMonth: false,
+      isPreprint: true,
+      url: "https://ntrs.nasa.gov/citations/20250003888",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "spaceflight",
+        "NASA OSDR / GeneLab / ALSDA",
+        "space biology / life sciences"
+      ],
+      summarySnippet: "The NASA GeneLab project provides open access to space-relevant multi-omics data, hosted on the Open Science Data Repository (OSDR),which can be mined to understand the impacts of spaceflight on biological systems. To engage the scientific community with the Space Biology field and increas\u2026",
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Lauren M. Sanders's release.",
+          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "GeneLab for Colleges and Universities (GL4U): On-Demand Bioinformatics Training Using S..." (AI/ML)?'
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] AI/ML AWG Benchmark & Schema Contract Hook",
+          detail: "Align ChatBot's Copy Schema Contract JSON (animal-disjoint folds & inner-fold scaling) with Lauren M. Sanders's latest AI/ML methodology.",
+          extensionTarget: "server/awg.ts (recommendedCvStrategy)"
+        }
+      ]
+    },
+    {
       id: "richard-barker-10-1038-s41526-025-00490-z",
       leadId: "richard-barker",
       leadName: "Richard J. Barker",
@@ -15008,7 +15326,47 @@ var radarSnapshot_default = {
       ]
     },
     {
-      id: "ryan-scott-10-3390-cells14060417",
+      id: "lauren-sanders-democratizingmicrobialomicsanalysesmultiomicsdat",
+      leadId: "lauren-sanders",
+      leadName: "Lauren M. Sanders",
+      leadRole: "AI/ML AWG Chair",
+      leadSubgroup: "AI/ML",
+      leadOrcid: "0000-0001-9393-0861",
+      spotlight: false,
+      status: "pre_osdr_signal",
+      sourcePlatform: "NASA NTRS",
+      title: "Democratizing Microbial Omics Analyses: Multi-Omics Data Processing Platform with NASA GeneLab Standardized Bioinformatics Workflows for Space and Earth Research",
+      journal: "NASA NTRS (POSTER)",
+      publishedDate: "2025-06-20",
+      quarterLabel: "2025-Q2",
+      windowBucket: "archive",
+      isRecentMonth: false,
+      isPreprint: false,
+      url: "https://ntrs.nasa.gov/citations/20250006269",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "spaceflight",
+        "NASA OSDR / GeneLab / ALSDA"
+      ],
+      summarySnippet: "The NASA Open Science Data Repository (OSDR) provides access to microbial omics data from various spaceflight and analog studies. To enhance the accessibility and reusability of these data, GeneLab (part of OSDR) designs and implements standardized, community-driven, open-source bioinforma\u2026",
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Lauren M. Sanders's release.",
+          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Democratizing Microbial Omics Analyses: Multi-Omics Data Processing Platform with NASA ..." (AI/ML)?'
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] AI/ML AWG Benchmark & Schema Contract Hook",
+          detail: "Align ChatBot's Copy Schema Contract JSON (animal-disjoint folds & inner-fold scaling) with Lauren M. Sanders's latest AI/ML methodology.",
+          extensionTarget: "server/awg.ts (recommendedCvStrategy)"
+        }
+      ]
+    },
+    {
+      id: "ryan-scott-theawgcatalystsummitwelcomeoverviewsubgroupsscie",
       leadId: "ryan-scott",
       leadName: "Ryan T. Scott",
       leadRole: "OSDR Science Lead & ALSDA AWG Chair",
@@ -15016,37 +15374,109 @@ var radarSnapshot_default = {
       leadOrcid: "0000-0003-0654-5661",
       spotlight: true,
       status: "pre_osdr_signal",
-      sourcePlatform: "ORCID + OpenAlex",
-      title: "Effects of Space Flight on Inflammasome Activation in the Brain of Mice",
-      journal: "Cells",
-      publishedDate: "2025-03-12",
-      quarterLabel: "2025-Q1",
+      sourcePlatform: "NASA NTRS",
+      title: "The AWG Catalyst Summit: Welcome, Overview, Sub-Groups, Science",
+      journal: "NASA NTRS (PRESENTATION)",
+      publishedDate: "2025-04-30",
+      quarterLabel: "2025-Q2",
       windowBucket: "archive",
       isRecentMonth: false,
-      isPreprint: false,
-      doi: "10.3390/cells14060417",
-      pmid: "40136666",
-      pmcid: "PMC11941215",
-      url: "https://doi.org/10.3390/cells14060417",
+      isPreprint: true,
+      url: "https://ntrs.nasa.gov/citations/20250002391",
       externalAccessions: [],
       linkedOsdIds: [],
       scopeMatchedBy: [
-        "spaceflight",
-        "astronaut / crewed orbital",
-        "ISS"
+        "NASA OSDR / GeneLab / ALSDA"
       ],
-      summarySnippet: "Space flight exposes astronauts to stressors that alter the immune response, rendering them vulnerable to infections and diseases. In this study, we aimed to determine the levels of inflammasome activation in the brains of mice that were housed in the International Space Station (ISS) for\u2026",
       concepts: [
         {
           kind: "use_now",
           title: "Bridge Pre-OSDR Topic to Indexed Studies",
           detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
-          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Effects of Space Flight on Inflammasome Activation in the Brain of Mice" (ALSDA & OSDR)?'
+          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "The AWG Catalyst Summit: Welcome, Overview, Sub-Groups, Science" (ALSDA & OSDR)?'
         },
         {
           kind: "roadmap",
           title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
-          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI (10.3390/cells14060417) for new OSD-* deposition links in future weekly syncs.",
+          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI for new OSD-* deposition links in future weekly syncs.",
+          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
+        }
+      ]
+    },
+    {
+      id: "kirill-grigorev-openscienceforlifeinspace",
+      leadId: "kirill-grigorev",
+      leadName: "Kirill Grigorev",
+      leadRole: "RadLab AWG Chair",
+      leadSubgroup: "RadLab",
+      leadOrcid: "0000-0003-3628-0123",
+      spotlight: false,
+      status: "pre_osdr_signal",
+      sourcePlatform: "NASA NTRS",
+      title: "Open Science for Life In Space",
+      journal: "NASA NTRS (PRESENTATION)",
+      publishedDate: "2025-04-30",
+      quarterLabel: "2025-Q2",
+      windowBucket: "archive",
+      isRecentMonth: false,
+      isPreprint: true,
+      url: "https://ntrs.nasa.gov/citations/20250002395",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "NASA OSDR / GeneLab / ALSDA"
+      ],
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Kirill Grigorev's release.",
+          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Open Science for Life In Space" (RadLab)?'
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] RadLab Pre-OSDR Watch Alert Hook",
+          detail: "Auto-watch Kirill Grigorev's ORCID / bioRxiv DOI for new OSD-* deposition links in future weekly syncs.",
+          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
+        }
+      ]
+    },
+    {
+      id: "ryan-scott-beyondfairengagementdatausabilityandopencommunit",
+      leadId: "ryan-scott",
+      leadName: "Ryan T. Scott",
+      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
+      leadSubgroup: "ALSDA & OSDR",
+      leadOrcid: "0000-0003-0654-5661",
+      spotlight: true,
+      status: "pre_osdr_signal",
+      sourcePlatform: "NASA NTRS",
+      title: "Beyond Fair: Engagement, Data Usability, and Open Community Productivity through NASA Open Science Data Repository",
+      journal: "NASA NTRS (PRESENTATION)",
+      publishedDate: "2025-04-25",
+      quarterLabel: "2025-Q2",
+      windowBucket: "archive",
+      isRecentMonth: false,
+      isPreprint: true,
+      url: "https://ntrs.nasa.gov/citations/20250000895",
+      externalAccessions: [],
+      linkedOsdIds: [],
+      scopeMatchedBy: [
+        "NASA OSDR / GeneLab / ALSDA",
+        "space biology / life sciences"
+      ],
+      summarySnippet: "The FAIR principle (findable, accessible, interoperable, and reusable) governs the storage and sharing of NASA space biology and health data[1]. These guiding principles maximize reuse of data and the reproducibility of scientific findings. The NASA Open Science Data Repository (OSDR; an e\u2026",
+      concepts: [
+        {
+          kind: "use_now",
+          title: "Bridge Pre-OSDR Topic to Indexed Studies",
+          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
+          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Beyond Fair: Engagement, Data Usability, and Open Community Productivity through NASA O..." (ALSDA & OSDR)?'
+        },
+        {
+          kind: "roadmap",
+          title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
+          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI for new OSD-* deposition links in future weekly syncs.",
           extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
         }
       ]
@@ -15087,47 +15517,6 @@ var radarSnapshot_default = {
           title: "[ROADMAP] AI/ML AWG Benchmark & Schema Contract Hook",
           detail: "Align ChatBot's Copy Schema Contract JSON (animal-disjoint folds & inner-fold scaling) with Lauren M. Sanders's latest AI/ML methodology.",
           extensionTarget: "server/awg.ts (recommendedCvStrategy)"
-        }
-      ]
-    },
-    {
-      id: "ryan-scott-10-1101-2025-01-14-633017",
-      leadId: "ryan-scott",
-      leadName: "Ryan T. Scott",
-      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
-      leadSubgroup: "ALSDA & OSDR",
-      leadOrcid: "0000-0003-0654-5661",
-      spotlight: true,
-      status: "pre_osdr_signal",
-      sourcePlatform: "OpenAlex (Preprint)",
-      title: "Bridging Earth and Space: A Flexible and Resilient Federated Learning Framework Deployed on the International Space Station",
-      journal: "bioRxiv (Cold Spring Harbor Laboratory)",
-      publishedDate: "2025-01-19",
-      quarterLabel: "2025-Q1",
-      windowBucket: "archive",
-      isRecentMonth: false,
-      isPreprint: true,
-      doi: "10.1101/2025.01.14.633017",
-      url: "https://doi.org/10.1101/2025.01.14.633017",
-      externalAccessions: [],
-      linkedOsdIds: [],
-      scopeMatchedBy: [
-        "astronaut / crewed orbital",
-        "ISS"
-      ],
-      summarySnippet: "The public and commercial space industries are planning longer duration and more distant space missions, including the establishment of a habitable lunar base and crewed missions to Mars. To support Earth-independent scientific and medical operations, such missions can leverage artificial\u2026",
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Bridge Pre-OSDR Topic to Indexed Studies",
-          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
-          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Bridging Earth and Space: A Flexible and Resilient Federated Learning Framework Deploye..." (ALSDA & OSDR)?'
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
-          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI (10.1101/2025.01.14.633017) for new OSD-* deposition links in future weekly syncs.",
-          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
         }
       ]
     },
@@ -15203,170 +15592,6 @@ var radarSnapshot_default = {
           title: "Bridge Pre-OSDR Topic to Indexed Studies",
           detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Lauren M. Sanders's release.",
           prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Analyzing the relationship between gene expression and phenotype in space-flown mice us..." (AI/ML)?'
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] AI/ML AWG Benchmark & Schema Contract Hook",
-          detail: "Align ChatBot's Copy Schema Contract JSON (animal-disjoint folds & inner-fold scaling) with Lauren M. Sanders's latest AI/ML methodology.",
-          extensionTarget: "server/awg.ts (recommendedCvStrategy)"
-        }
-      ]
-    },
-    {
-      id: "ryan-scott-10-1093-nar-gkae1116",
-      leadId: "ryan-scott",
-      leadName: "Ryan T. Scott",
-      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
-      leadSubgroup: "ALSDA & OSDR",
-      leadOrcid: "0000-0003-0654-5661",
-      spotlight: true,
-      status: "pre_osdr_signal",
-      sourcePlatform: "ORCID + OpenAlex",
-      title: "NASA open science data repository: open science for life in space",
-      journal: "Nucleic Acids Research",
-      publishedDate: "2025-01-06",
-      quarterLabel: "2025-Q1",
-      windowBucket: "archive",
-      isRecentMonth: false,
-      isPreprint: false,
-      doi: "10.1093/nar/gkae1116",
-      pmid: "39558178",
-      pmcid: "PMC11701653",
-      url: "https://doi.org/10.1093/nar/gkae1116",
-      externalAccessions: [],
-      linkedOsdIds: [],
-      scopeMatchedBy: [
-        "NASA OSDR / GeneLab / ALSDA",
-        "space biology / life sciences",
-        "astronaut / crewed orbital"
-      ],
-      summarySnippet: "Space biology and health data are critical for the success of deep space missions and sustainable human presence off-world. At the core of effectively managing biomedical risks is the commitment to open science principles, which ensure that data are findable, accessible, interoperable, reu\u2026",
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Bridge Pre-OSDR Topic to Indexed Studies",
-          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
-          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "NASA open science data repository: open science for life in space" (ALSDA & OSDR)?'
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
-          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI (10.1093/nar/gkae1116) for new OSD-* deposition links in future weekly syncs.",
-          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
-        }
-      ]
-    },
-    {
-      id: "lauren-sanders-10-1093-nar-gkae1116",
-      leadId: "lauren-sanders",
-      leadName: "Lauren M. Sanders",
-      leadRole: "AI/ML AWG Chair",
-      leadSubgroup: "AI/ML",
-      leadOrcid: "0000-0001-9393-0861",
-      spotlight: false,
-      status: "pre_osdr_signal",
-      sourcePlatform: "ORCID + OpenAlex",
-      title: "NASA open science data repository: open science for life in space",
-      journal: "Nucleic Acids Research",
-      publishedDate: "2025-01-06",
-      quarterLabel: "2025-Q1",
-      windowBucket: "archive",
-      isRecentMonth: false,
-      isPreprint: false,
-      doi: "10.1093/nar/gkae1116",
-      url: "https://doi.org/10.1093/nar/gkae1116",
-      externalAccessions: [],
-      linkedOsdIds: [],
-      scopeMatchedBy: [
-        "NASA OSDR / GeneLab / ALSDA",
-        "space biology / life sciences",
-        "astronaut / crewed orbital"
-      ],
-      summarySnippet: "Space biology and health data are critical for the success of deep space missions and sustainable human presence off-world. At the core of effectively managing biomedical risks is the commitment to open science principles, which ensure that data are findable, accessible, interoperable, reu\u2026",
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Bridge Pre-OSDR Topic to Indexed Studies",
-          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Lauren M. Sanders's release.",
-          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "NASA open science data repository: open science for life in space" (AI/ML)?'
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] AI/ML AWG Benchmark & Schema Contract Hook",
-          detail: "Align ChatBot's Copy Schema Contract JSON (animal-disjoint folds & inner-fold scaling) with Lauren M. Sanders's latest AI/ML methodology.",
-          extensionTarget: "server/awg.ts (recommendedCvStrategy)"
-        }
-      ]
-    },
-    {
-      id: "ryan-scott-10-1016-B978-0-443-15728-8-00012-4",
-      leadId: "ryan-scott",
-      leadName: "Ryan T. Scott",
-      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
-      leadSubgroup: "ALSDA & OSDR",
-      leadOrcid: "0000-0003-0654-5661",
-      spotlight: true,
-      status: "pre_osdr_signal",
-      sourcePlatform: "ORCID + OpenAlex",
-      title: "Artificial intelligence in precision space health",
-      journal: "Elsevier eBooks",
-      publishedDate: "2025-01-01",
-      quarterLabel: "2025-Q1",
-      windowBucket: "archive",
-      isRecentMonth: false,
-      isPreprint: false,
-      doi: "10.1016/B978-0-443-15728-8.00012-4",
-      url: "https://doi.org/10.1016/b978-0-443-15728-8.00012-4",
-      externalAccessions: [],
-      linkedOsdIds: [],
-      scopeMatchedBy: [
-        "space biology / life sciences"
-      ],
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Bridge Pre-OSDR Topic to Indexed Studies",
-          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
-          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Artificial intelligence in precision space health" (ALSDA & OSDR)?'
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
-          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI (10.1016/B978-0-443-15728-8.00012-4) for new OSD-* deposition links in future weekly syncs.",
-          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
-        }
-      ]
-    },
-    {
-      id: "lauren-sanders-10-1016-B978-0-443-15728-8-00012-4",
-      leadId: "lauren-sanders",
-      leadName: "Lauren M. Sanders",
-      leadRole: "AI/ML AWG Chair",
-      leadSubgroup: "AI/ML",
-      leadOrcid: "0000-0001-9393-0861",
-      spotlight: false,
-      status: "pre_osdr_signal",
-      sourcePlatform: "ORCID + OpenAlex",
-      title: "Artificial intelligence in precision space health",
-      journal: "Elsevier eBooks",
-      publishedDate: "2025-01-01",
-      quarterLabel: "2025-Q1",
-      windowBucket: "archive",
-      isRecentMonth: false,
-      isPreprint: false,
-      doi: "10.1016/B978-0-443-15728-8.00012-4",
-      url: "https://doi.org/10.1016/b978-0-443-15728-8.00012-4",
-      externalAccessions: [],
-      linkedOsdIds: [],
-      scopeMatchedBy: [
-        "space biology / life sciences"
-      ],
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Bridge Pre-OSDR Topic to Indexed Studies",
-          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Lauren M. Sanders's release.",
-          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Artificial intelligence in precision space health" (AI/ML)?'
         },
         {
           kind: "roadmap",
@@ -15696,50 +15921,6 @@ var radarSnapshot_default = {
       ]
     },
     {
-      id: "ryan-scott-10-1038-s42003-024-06944-6",
-      leadId: "ryan-scott",
-      leadName: "Ryan T. Scott",
-      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
-      leadSubgroup: "ALSDA & OSDR",
-      leadOrcid: "0000-0003-0654-5661",
-      spotlight: true,
-      status: "pre_osdr_signal",
-      sourcePlatform: "ORCID + OpenAlex",
-      title: "To boldly go where no microRNAs have gone before: spaceflight impact on risk for small-for-gestational-age infants",
-      journal: "Communications Biology",
-      publishedDate: "2024-10-05",
-      quarterLabel: "2024-Q4",
-      windowBucket: "archive",
-      isRecentMonth: false,
-      isPreprint: true,
-      doi: "10.1038/s42003-024-06944-6",
-      pmid: "39369042",
-      pmcid: "PMC11455966",
-      url: "https://doi.org/10.1038/s42003-024-06944-6",
-      externalAccessions: [],
-      linkedOsdIds: [],
-      scopeMatchedBy: [
-        "spaceflight",
-        "space biology / life sciences",
-        "astronaut / crewed orbital"
-      ],
-      summarySnippet: "In the era of renewed space exploration, comprehending the effects of the space environment on human health, particularly for deep space missions, is crucial. While extensive research exists on the impacts of spaceflight, there is a gap regarding female reproductive risks. We hypothesize t\u2026",
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Bridge Pre-OSDR Topic to Indexed Studies",
-          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
-          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "To boldly go where no microRNAs have gone before: spaceflight impact on risk for small-..." (ALSDA & OSDR)?'
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
-          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI (10.1038/s42003-024-06944-6) for new OSD-* deposition links in future weekly syncs.",
-          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
-        }
-      ]
-    },
-    {
       id: "amber-paul-10-1038-S42003-024-06944-6",
       leadId: "amber-paul",
       leadName: "Amber M. Paul",
@@ -15782,89 +15963,6 @@ var radarSnapshot_default = {
       ]
     },
     {
-      id: "ryan-scott-10-1002-em-22631",
-      leadId: "ryan-scott",
-      leadName: "Ryan T. Scott",
-      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
-      leadSubgroup: "ALSDA & OSDR",
-      leadOrcid: "0000-0003-0654-5661",
-      spotlight: true,
-      status: "pre_osdr_signal",
-      sourcePlatform: "ORCID + OpenAlex",
-      title: "AOP Report: Development of an adverse outcome pathway for deposition of energy leading to bone loss",
-      journal: "Environmental and Molecular Mutagenesis",
-      publishedDate: "2024-10-01",
-      quarterLabel: "2024-Q4",
-      windowBucket: "archive",
-      isRecentMonth: false,
-      isPreprint: false,
-      doi: "10.1002/em.22631",
-      pmid: "39387375",
-      url: "https://doi.org/10.1002/em.22631",
-      externalAccessions: [],
-      linkedOsdIds: [],
-      scopeMatchedBy: [
-        "astronaut / crewed orbital"
-      ],
-      summarySnippet: "Bone loss, commonly seen in osteoporosis, is a condition that entails a progressive decline of bone mineral density and microarchitecture, often seen in post-menopausal women. Bone loss has also been widely reported in astronauts exposed to a plethora of stressors and in patients with oste\u2026",
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Bridge Pre-OSDR Topic to Indexed Studies",
-          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
-          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "AOP Report: Development of an adverse outcome pathway for deposition of energy leading ..." (ALSDA & OSDR)?'
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
-          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI (10.1002/em.22631) for new OSD-* deposition links in future weekly syncs.",
-          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
-        }
-      ]
-    },
-    {
-      id: "ryan-scott-10-1038-s41586-024-07639-y",
-      leadId: "ryan-scott",
-      leadName: "Ryan T. Scott",
-      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
-      leadSubgroup: "ALSDA & OSDR",
-      leadOrcid: "0000-0003-0654-5661",
-      spotlight: true,
-      status: "pre_osdr_signal",
-      sourcePlatform: "ORCID",
-      title: "The Space Omics and Medical Atlas (SOMA) and international astronaut biobank",
-      journal: "Nature",
-      publishedDate: "2024-08-29",
-      quarterLabel: "2024-Q3",
-      windowBucket: "archive",
-      isRecentMonth: false,
-      isPreprint: false,
-      doi: "10.1038/s41586-024-07639-y",
-      url: "https://doi.org/10.1038/s41586-024-07639-y",
-      externalAccessions: [],
-      linkedOsdIds: [],
-      scopeMatchedBy: [
-        "space biology / life sciences",
-        "SOMA / Inspiration4 / Polaris",
-        "SOMA",
-        "astronaut / crewed orbital"
-      ],
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Bridge Pre-OSDR Topic to Indexed Studies",
-          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
-          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "The Space Omics and Medical Atlas (SOMA) and international astronaut biobank" (ALSDA & OSDR)?'
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
-          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI (10.1038/s41586-024-07639-y) for new OSD-* deposition links in future weekly syncs.",
-          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
-        }
-      ]
-    },
-    {
       id: "daniela-bezdan-10-1038-s41522-024-00545-1",
       leadId: "daniela-bezdan",
       leadName: "Daniela Bezdan",
@@ -15901,46 +15999,6 @@ var radarSnapshot_default = {
           kind: "roadmap",
           title: "[ROADMAP] Microbes Pre-OSDR Watch Alert Hook",
           detail: "Auto-watch Daniela Bezdan's ORCID / bioRxiv DOI (10.1038/s41522-024-00545-1) for new OSD-* deposition links in future weekly syncs.",
-          extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
-        }
-      ]
-    },
-    {
-      id: "ryan-scott-10-5334-cstp-687",
-      leadId: "ryan-scott",
-      leadName: "Ryan T. Scott",
-      leadRole: "OSDR Science Lead & ALSDA AWG Chair",
-      leadSubgroup: "ALSDA & OSDR",
-      leadOrcid: "0000-0003-0654-5661",
-      spotlight: true,
-      status: "pre_osdr_signal",
-      sourcePlatform: "ORCID + OpenAlex",
-      title: "Citizen Science Approach for Searching and Curating Literature on the Effects of Spaceflight on Cardiovascular Outcomes in Rodents and Humans",
-      journal: "Citizen Science: Theory and Practice",
-      publishedDate: "2024-08-26",
-      quarterLabel: "2024-Q3",
-      windowBucket: "archive",
-      isRecentMonth: false,
-      isPreprint: false,
-      doi: "10.5334/cstp.687",
-      url: "https://doi.org/10.5334/cstp.687",
-      externalAccessions: [],
-      linkedOsdIds: [],
-      scopeMatchedBy: [
-        "spaceflight"
-      ],
-      summarySnippet: "The spaceflight environment affects the structure and function of the cardiovascular system, including fluid redistribution, alterations in blood pressure, and changes in cardiac output. The goal of this project is to quantitatively synthesize the data on the effects of actual or simulated\u2026",
-      concepts: [
-        {
-          kind: "use_now",
-          title: "Bridge Pre-OSDR Topic to Indexed Studies",
-          detail: "Query OSDR_Chatbot for existing datasets sharing mechanisms or assays with Ryan T. Scott's release.",
-          prompt: 'Which indexed NASA OSDR studies share biological pathways, tissues, or analytical methods with "Citizen Science Approach for Searching and Curating Literature on the Effects of Spacef..." (ALSDA & OSDR)?'
-        },
-        {
-          kind: "roadmap",
-          title: "[ROADMAP] ALSDA & OSDR Pre-OSDR Watch Alert Hook",
-          detail: "Auto-watch Ryan T. Scott's ORCID / bioRxiv DOI (10.5334/cstp.687) for new OSD-* deposition links in future weekly syncs.",
           extensionTarget: ".github/workflows/radar-sync.yml + scripts/syncRadarSnapshot.ts"
         }
       ]
@@ -16793,9 +16851,9 @@ var radarSnapshot_default = {
     }
   ],
   scopeAudit: {
-    totalWorksScanned: 332,
-    inScopeCount: 98,
-    filteredOutNonSpaceCount: 63,
+    totalWorksScanned: 326,
+    inScopeCount: 100,
+    filteredOutNonSpaceCount: 62,
     filterDescription: "Strictly scoped to NASA OSDR, GeneLab AWG, Space Biology, microgravity, space radiation, SOMA, and SANS domains."
   }
 };
