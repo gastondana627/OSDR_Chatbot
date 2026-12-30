@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.2.0",
-  "generatedAt": "2026-12-30T15:40:40.958Z",
+  "generatedAt": "2026-12-30T21:44:29.244Z",
   "currentMonthLabel": "Last 30 Days",
   "currentQuarterLabel": "2026-Q4",
   "previousQuarterLabel": "2026-Q3",
@@ -162,7 +162,7 @@
       "inScopeCount": 12,
       "preOsdrCount": 12,
       "liveOsdrCount": 0,
-      "filteredOutNonSpaceCount": 8
+      "filteredOutNonSpaceCount": 7
     },
     {
       "id": "kirill-grigorev",
@@ -208,6 +208,68 @@
     }
   ],
   "osdrReleases": [
+    {
+      "studyId": "OSD-1064",
+      "title": "Elemental composition (ICP-OES) of crops grown in lunar and Martian regolith simulants compared to agricultural soil",
+      "organism": "Gossypium hirsutum     Beta vulgaris subsp. vulgaris     Phaseolus vulgaris     Solanum lycopersicum     Brassica oleracea     Triticum aestivum     Medicago sativa     Sorghum bicolor     Lactuca sativa     Amaranthus hypochondriacus x Amaranthus hybridus",
+      "materialType": "Biological Specimen",
+      "assayMeasurement": "Spectrochemical Analysis",
+      "assayPlatform": "iCAP 7000 Plus",
+      "studyFactor": "soil environment exposure",
+      "mission": "Ground Study",
+      "sourceSystem": "alsda",
+      "releaseDate": "2026-12-30",
+      "quarterLabel": "2026-Q4",
+      "windowBucket": "month",
+      "isRecentMonth": true,
+      "subgroup": "Plant",
+      "sansRelevant": false,
+      "osdrUrl": "https://osdr.nasa.gov/bio/repo/data/studies/OSD-1064",
+      "scopeVerified": true,
+      "scopeMatchedBy": [
+        "NASA OSDR (alsda)"
+      ],
+      "concepts": [
+        {
+          "kind": "use_now",
+          "title": "Inspect Non-Mammalian / Plant Release (OSD-1064)",
+          "detail": "Review assay architecture and factor schema directly (non-mammalian studies are intentionally excluded from retinal SANS compatibility scoring).",
+          "command": "/awg analyze OSD-1064"
+        },
+        {
+          "kind": "use_now",
+          "title": "Inspect Metadata & Experimental Factors for OSD-1064",
+          "detail": "Ask the RAG assistant to summarize organism, tissue scope, assay platform, and sample constraints grounded strictly in OSD-1064.",
+          "prompt": "Summarize the verified metadata, organism, tissues, assays, and experimental design for OSD-1064, and note whether it relates to retinal or SANS spaceflight mechanisms."
+        },
+        {
+          "kind": "roadmap",
+          "title": "[ROADMAP] Add ALSDA Physiological Telemetry Adapter",
+          "detail": "Map ALSDA behavioral/physiological assay columns from OSD-1064 into typed ingestion contracts beyond bulk RNA-seq.",
+          "extensionTarget": "server/osdrClient.ts + server/awg.ts"
+        }
+      ],
+      "studyRecord": {
+        "study_id": "OSD-1064",
+        "title": "Elemental composition (ICP-OES) of crops grown in lunar and Martian regolith simulants compared to agricultural soil",
+        "description": "Sustained human presence on the Moon and Mars will require reliable food production, and regolith is a potential in situ resource for plant growth. Lunar and Martian regolith lack organic matter and are sources of potentially toxic elements, both of which can affect plant growth and the nutritional quality and safety of edible crops. This study examined how growth in lunar and Martian regolith simulants affects elemental composition across multiple crop species. Elemental abundance in plant tissues was measured by inductively coupled plasma optical emission spectroscopy (ICP-OES). These data provide a resource for comparing nutrient and metal uptake among crop species and growth substrates, and for identifying candidate crops and nutritional considerations for lunar and Martian agriculture.",
+        "organism": "Gossypium hirsutum     Beta vulgaris subsp. vulgaris     Phaseolus vulgaris     Solanum lycopersicum     Brassica oleracea     Triticum aestivum     Medicago sativa     Sorghum bicolor     Lactuca sativa     Amaranthus hypochondriacus x Amaranthus hybridus",
+        "material_type": "Biological Specimen",
+        "assay_measurement": "Spectrochemical Analysis",
+        "assay_platform": "iCAP 7000 Plus",
+        "assay_technology": "Inductively Coupled Plasma Optical Emission Spectroscopy",
+        "study_factor": "soil environment exposure",
+        "mission": "",
+        "flight_program": "Ground Study",
+        "publication_title": "",
+        "publication_authors": "Rachel Harrison Aenghus Borja Dorothy Julie Rivero Coker Denvir Barbero Barcenilla Shippen Howe",
+        "managing_center": "NASA Ames Research Center",
+        "release_date": "2026-12-30",
+        "file_count": 0,
+        "fetched_at": "2026-12-30T21:44:29.951Z",
+        "source_type": "cached_snapshot"
+      }
+    },
     {
       "studyId": "OSD-1042",
       "title": "Divergent DNA Damage and Morphological Responses of Immune Cells to High-LET Radiation (Peripheral Blood Mononuclear Cells, Microscopy)",
@@ -276,7 +338,7 @@
         "managing_center": "Ames Research Center (ARC)",
         "release_date": "2026-12-07",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:29.951Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -338,7 +400,7 @@
         "managing_center": "Kennedy Space Center (KSC)",
         "release_date": "2026-11-25",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.614Z",
+        "fetched_at": "2026-12-30T21:44:29.648Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -410,7 +472,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-11-18",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.614Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -482,7 +544,7 @@
         "managing_center": "Ames Research Center (ARC)",
         "release_date": "2026-11-04",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:29.951Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -554,7 +616,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-11-04",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.614Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -616,7 +678,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-10-28",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.614Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -678,7 +740,7 @@
         "managing_center": "Marshall Space Flight Center (MSFC)",
         "release_date": "2026-10-21",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.614Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -740,7 +802,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-10-21",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.614Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -802,7 +864,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-09-28",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:29.951Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -874,7 +936,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-09-21",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.614Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -936,7 +998,7 @@
         "managing_center": "Kennedy Space Center (KSC)",
         "release_date": "2026-09-17",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.614Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -998,7 +1060,7 @@
         "managing_center": "Kennedy Space Center (KSC)",
         "release_date": "2026-08-14",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.614Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1071,7 +1133,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-07-23",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:29.951Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1144,7 +1206,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-07-23",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:29.951Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1217,7 +1279,7 @@
         "managing_center": "Ames Research Center (ARC)",
         "release_date": "2026-07-23",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:29.951Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1289,7 +1351,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-06-16",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:29.951Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1351,7 +1413,7 @@
         "managing_center": "Kennedy Space Center (KSC)",
         "release_date": "2026-06-09",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.614Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1423,7 +1485,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-05-27",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:29.951Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1485,7 +1547,7 @@
         "managing_center": "Kennedy Space Center (KSC)",
         "release_date": "2026-05-21",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.615Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1547,7 +1609,7 @@
         "managing_center": "Ames Research Center (ARC)",
         "release_date": "2026-05-20",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:29.952Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1619,7 +1681,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-05-19",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:29.952Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1691,7 +1753,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-05-15",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.615Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1753,7 +1815,7 @@
         "managing_center": "Kennedy Space Center (KSC)",
         "release_date": "2026-05-11",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.615Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1825,7 +1887,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-05-08",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:29.952Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1897,7 +1959,7 @@
         "managing_center": "Ames Research Center (ARC)",
         "release_date": "2026-04-29",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:29.952Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -1959,7 +2021,7 @@
         "managing_center": "Kennedy Space Center (KSC)",
         "release_date": "2026-04-28",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.615Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -2031,7 +2093,7 @@
         "managing_center": "Ames Research Center (ARC)",
         "release_date": "2026-03-03",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.615Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -2103,7 +2165,7 @@
         "managing_center": "Ames Research Center (ARC)",
         "release_date": "2026-03-03",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.615Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -2175,7 +2237,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-02-26",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:29.952Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -2247,7 +2309,7 @@
         "managing_center": "Kennedy Space Center (KSC)",
         "release_date": "2026-02-13",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.615Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -2319,7 +2381,7 @@
         "managing_center": "Kennedy Space Center (KSC)",
         "release_date": "2026-02-13",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.615Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -2391,7 +2453,7 @@
         "managing_center": "Kennedy Space Center (KSC)",
         "release_date": "2026-02-13",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.615Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -2463,7 +2525,7 @@
         "managing_center": "Kennedy Space Center (KSC)",
         "release_date": "2026-02-13",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.615Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -2535,7 +2597,7 @@
         "managing_center": "Kennedy Space Center (KSC)",
         "release_date": "2026-02-13",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:41.615Z",
+        "fetched_at": "2026-12-30T21:44:29.649Z",
         "source_type": "cached_snapshot"
       }
     },
@@ -2608,69 +2670,7 @@
         "managing_center": "NASA Ames Research Center",
         "release_date": "2026-02-04",
         "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.199Z",
-        "source_type": "cached_snapshot"
-      }
-    },
-    {
-      "studyId": "OSD-780",
-      "title": "Pick-and-eat space crop production flight testing on the International Space Station (Plate Count Assay using Plant and Hardware Surface Microbes)",
-      "organism": "Microbiota",
-      "materialType": "Biological Specimen",
-      "assayMeasurement": "Microbiology Procedure     Microbiology Procedure",
-      "assayPlatform": "Tryptic Soy Agar     Inhibitory Mold Agar",
-      "studyFactor": "Light Color     Payload     Harvest     Organism Part     Spaceflight     Cleaning Treatment     Treatment",
-      "mission": "SpaceX-16  SpaceX-18",
-      "sourceSystem": "alsda",
-      "releaseDate": "2025-12-22",
-      "quarterLabel": "2025-Q4",
-      "windowBucket": "archive",
-      "isRecentMonth": false,
-      "subgroup": "Plant",
-      "sansRelevant": false,
-      "osdrUrl": "https://osdr.nasa.gov/bio/repo/data/studies/OSD-780",
-      "scopeVerified": true,
-      "scopeMatchedBy": [
-        "NASA OSDR (alsda)"
-      ],
-      "concepts": [
-        {
-          "kind": "use_now",
-          "title": "Inspect Non-Mammalian / Plant Release (OSD-780)",
-          "detail": "Review assay architecture and factor schema directly (non-mammalian studies are intentionally excluded from retinal SANS compatibility scoring).",
-          "command": "/awg analyze OSD-780"
-        },
-        {
-          "kind": "use_now",
-          "title": "Inspect Metadata & Experimental Factors for OSD-780",
-          "detail": "Ask the RAG assistant to summarize organism, tissue scope, assay platform, and sample constraints grounded strictly in OSD-780.",
-          "prompt": "Summarize the verified metadata, organism, tissues, assays, and experimental design for OSD-780, and note whether it relates to retinal or SANS spaceflight mechanisms."
-        },
-        {
-          "kind": "roadmap",
-          "title": "[ROADMAP] Add ALSDA Physiological Telemetry Adapter",
-          "detail": "Map ALSDA behavioral/physiological assay columns from OSD-780 into typed ingestion contracts beyond bulk RNA-seq.",
-          "extensionTarget": "server/osdrClient.ts + server/awg.ts"
-        }
-      ],
-      "studyRecord": {
-        "study_id": "OSD-780",
-        "title": "Pick-and-eat space crop production flight testing on the International Space Station (Plate Count Assay using Plant and Hardware Surface Microbes)",
-        "description": "Fresh, nutritious, palatable produce for crew consumption on long-duration spaceflight missions may provide health-promoting, bioavailable nutrients and enhance the dietary experience. VEG-04A and VEG-04B explored growing leafy greens on the International Space Station using the Veggie Vegetable Production System. Two flight tests with ground controls were conducted in 2019 growing mizuna mustard, where Veggie chambers were set to different red-to-blue-to-green light formulations. Light quality affects plant growth, nutrition, microbiology, and organoleptic characteristics on Earth, and we examined how these vary in microgravity and under different harvest scenarios. Astronauts harvested and weighed mizuna and completed organoleptic evaluations. Flight samples were returned to Earth for nutritional quality and microbial food safety analyses. Yield and chemistry differed between ground and flight samples and light treatments, and bacterial and fungal counts were lower in ground than in flight samples. This research helps increase our understanding of the requirements for growing high-quality crops in spaceflight. This study derives results from the Microbial Plate Count Assay using bacterial and fungal isolates from plant leaves and roots, as well as the plant growth hardware components.",
-        "organism": "Microbiota",
-        "material_type": "Biological Specimen",
-        "assay_measurement": "Microbiology Procedure     Microbiology Procedure",
-        "assay_platform": "Tryptic Soy Agar     Inhibitory Mold Agar",
-        "assay_technology": "Plate Count Assay     Plate Count Assay",
-        "study_factor": "Light Color     Payload     Harvest     Organism Part     Spaceflight     Cleaning Treatment     Treatment",
-        "mission": "SpaceX-16  SpaceX-18",
-        "flight_program": "International Space Station (ISS)",
-        "publication_title": "Pick-and-eat space crop production flight testing on the International Space Station",
-        "publication_authors": "Bunchek JM  Hummerick ME  Spencer LE  Romeyn MW  Young M  Morrow RC  Mitchell CA  Douglas GL  Wheeler RM  Massa GD.",
-        "managing_center": "Kennedy Space Center (KSC)",
-        "release_date": "2025-12-22",
-        "file_count": 0,
-        "fetched_at": "2026-12-30T15:40:42.109Z",
+        "fetched_at": "2026-12-30T21:44:30.013Z",
         "source_type": "cached_snapshot"
       }
     }
@@ -6798,7 +6798,7 @@
   "scopeAudit": {
     "totalWorksScanned": 346,
     "inScopeCount": 100,
-    "filteredOutNonSpaceCount": 64,
+    "filteredOutNonSpaceCount": 63,
     "filterDescription": "Strictly scoped to NASA OSDR, GeneLab AWG, Space Biology, microgravity, space radiation, SOMA, and SANS domains."
   }
 }
