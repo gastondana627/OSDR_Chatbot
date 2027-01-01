@@ -10055,10 +10055,10 @@ init_osdrClient();
 // server/radarSnapshot.json
 var radarSnapshot_default = {
   schemaVersion: "1.2.0",
-  generatedAt: "2026-12-31T21:39:31.289Z",
+  generatedAt: "2027-01-01T04:38:56.603Z",
   currentMonthLabel: "Last 30 Days",
-  currentQuarterLabel: "2026-Q4",
-  previousQuarterLabel: "2026-Q3",
+  currentQuarterLabel: "2027-Q1",
+  previousQuarterLabel: "2026-Q4",
   sourceStatus: {
     osdrMode: "live_api",
     orcidMode: "live_api",
@@ -10275,7 +10275,7 @@ var radarSnapshot_default = {
       sourceSystem: "alsda",
       releaseDate: "2026-12-30",
       quarterLabel: "2026-Q4",
-      windowBucket: "month",
+      windowBucket: "prev_quarter",
       isRecentMonth: true,
       subgroup: "Plant",
       sansRelevant: false,
@@ -10321,7 +10321,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-12-30",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.238Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10337,7 +10337,7 @@ var radarSnapshot_default = {
       sourceSystem: "alsda",
       releaseDate: "2026-12-07",
       quarterLabel: "2026-Q4",
-      windowBucket: "month",
+      windowBucket: "prev_quarter",
       isRecentMonth: true,
       subgroup: "Human",
       sansRelevant: false,
@@ -10393,7 +10393,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-12-07",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.238Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10409,7 +10409,7 @@ var radarSnapshot_default = {
       sourceSystem: "cgene",
       releaseDate: "2026-11-25",
       quarterLabel: "2026-Q4",
-      windowBucket: "current_quarter",
+      windowBucket: "prev_quarter",
       isRecentMonth: false,
       subgroup: "Plant",
       sansRelevant: false,
@@ -10455,7 +10455,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-11-25",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10471,7 +10471,7 @@ var radarSnapshot_default = {
       sourceSystem: "cgene",
       releaseDate: "2026-11-18",
       quarterLabel: "2026-Q4",
-      windowBucket: "current_quarter",
+      windowBucket: "prev_quarter",
       isRecentMonth: false,
       subgroup: "Animal",
       sansRelevant: false,
@@ -10527,7 +10527,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-11-18",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10543,7 +10543,7 @@ var radarSnapshot_default = {
       sourceSystem: "alsda",
       releaseDate: "2026-11-04",
       quarterLabel: "2026-Q4",
-      windowBucket: "current_quarter",
+      windowBucket: "prev_quarter",
       isRecentMonth: false,
       subgroup: "RadLab",
       sansRelevant: false,
@@ -10599,7 +10599,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-11-04",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.239Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10615,7 +10615,7 @@ var radarSnapshot_default = {
       sourceSystem: "cgene",
       releaseDate: "2026-11-04",
       quarterLabel: "2026-Q4",
-      windowBucket: "current_quarter",
+      windowBucket: "prev_quarter",
       isRecentMonth: false,
       subgroup: "Human",
       sansRelevant: false,
@@ -10671,7 +10671,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-11-04",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10687,7 +10687,7 @@ var radarSnapshot_default = {
       sourceSystem: "cgene",
       releaseDate: "2026-10-28",
       quarterLabel: "2026-Q4",
-      windowBucket: "current_quarter",
+      windowBucket: "prev_quarter",
       isRecentMonth: false,
       subgroup: "Plant",
       sansRelevant: false,
@@ -10733,7 +10733,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-10-28",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10749,7 +10749,7 @@ var radarSnapshot_default = {
       sourceSystem: "cgene",
       releaseDate: "2026-10-21",
       quarterLabel: "2026-Q4",
-      windowBucket: "current_quarter",
+      windowBucket: "prev_quarter",
       isRecentMonth: false,
       subgroup: "Microbes",
       sansRelevant: false,
@@ -10795,7 +10795,7 @@ var radarSnapshot_default = {
         managing_center: "Marshall Space Flight Center (MSFC)",
         release_date: "2026-10-21",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10811,7 +10811,7 @@ var radarSnapshot_default = {
       sourceSystem: "cgene",
       releaseDate: "2026-10-21",
       quarterLabel: "2026-Q4",
-      windowBucket: "current_quarter",
+      windowBucket: "prev_quarter",
       isRecentMonth: false,
       subgroup: "Microbes",
       sansRelevant: false,
@@ -10857,7 +10857,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-10-21",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10873,7 +10873,7 @@ var radarSnapshot_default = {
       sourceSystem: "alsda",
       releaseDate: "2026-09-28",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       subgroup: "Plant",
       sansRelevant: false,
@@ -10919,7 +10919,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-09-28",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.239Z",
         source_type: "cached_snapshot"
       }
     },
@@ -10935,7 +10935,7 @@ var radarSnapshot_default = {
       sourceSystem: "cgene",
       releaseDate: "2026-09-21",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       subgroup: "RadLab",
       sansRelevant: false,
@@ -10991,7 +10991,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-09-21",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11007,7 +11007,7 @@ var radarSnapshot_default = {
       sourceSystem: "cgene",
       releaseDate: "2026-09-17",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       subgroup: "Microbes",
       sansRelevant: false,
@@ -11053,7 +11053,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-09-17",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11069,7 +11069,7 @@ var radarSnapshot_default = {
       sourceSystem: "cgene",
       releaseDate: "2026-08-14",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       subgroup: "Microbes",
       sansRelevant: false,
@@ -11115,7 +11115,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-08-14",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11131,7 +11131,7 @@ var radarSnapshot_default = {
       sourceSystem: "alsda",
       releaseDate: "2026-07-23",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       subgroup: "SANS / Ocular",
       sansRelevant: true,
@@ -11188,7 +11188,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.239Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11204,7 +11204,7 @@ var radarSnapshot_default = {
       sourceSystem: "alsda",
       releaseDate: "2026-07-23",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       subgroup: "SANS / Ocular",
       sansRelevant: true,
@@ -11261,7 +11261,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.239Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11277,7 +11277,7 @@ var radarSnapshot_default = {
       sourceSystem: "alsda",
       releaseDate: "2026-07-23",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       subgroup: "SANS / Ocular",
       sansRelevant: true,
@@ -11334,7 +11334,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-07-23",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.239Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11406,7 +11406,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-06-16",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.239Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11468,7 +11468,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-06-09",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11540,7 +11540,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-27",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.239Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11602,7 +11602,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-05-21",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11664,7 +11664,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-05-20",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.239Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11736,7 +11736,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-19",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.239Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11808,7 +11808,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-15",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11870,7 +11870,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-05-11",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -11942,7 +11942,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-05-08",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.239Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12014,7 +12014,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-04-29",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.239Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12076,7 +12076,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-04-28",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12148,7 +12148,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-03-03",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12220,7 +12220,7 @@ var radarSnapshot_default = {
         managing_center: "Ames Research Center (ARC)",
         release_date: "2026-03-03",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12292,7 +12292,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-02-26",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.243Z",
+        fetched_at: "2027-01-01T04:38:57.239Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12364,7 +12364,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.808Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12436,7 +12436,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.809Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12508,7 +12508,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.809Z",
+        fetched_at: "2027-01-01T04:38:56.957Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12580,7 +12580,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.809Z",
+        fetched_at: "2027-01-01T04:38:56.956Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12652,7 +12652,7 @@ var radarSnapshot_default = {
         managing_center: "Kennedy Space Center (KSC)",
         release_date: "2026-02-13",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:31.809Z",
+        fetched_at: "2027-01-01T04:38:56.957Z",
         source_type: "cached_snapshot"
       }
     },
@@ -12725,7 +12725,7 @@ var radarSnapshot_default = {
         managing_center: "NASA Ames Research Center",
         release_date: "2026-02-04",
         file_count: 0,
-        fetched_at: "2026-12-31T21:39:32.316Z",
+        fetched_at: "2027-01-01T04:38:57.293Z",
         source_type: "cached_snapshot"
       }
     }
@@ -12745,7 +12745,7 @@ var radarSnapshot_default = {
       journal: "bioRxiv (Cold Spring Harbor Laboratory)",
       publishedDate: "2026-12-13",
       quarterLabel: "2026-Q4",
-      windowBucket: "month",
+      windowBucket: "prev_quarter",
       isRecentMonth: true,
       isPreprint: true,
       doi: "10.64898/2026.12.11.772062",
@@ -12785,7 +12785,7 @@ var radarSnapshot_default = {
       journal: "bioRxiv (Cold Spring Harbor Laboratory)",
       publishedDate: "2026-12-13",
       quarterLabel: "2026-Q4",
-      windowBucket: "month",
+      windowBucket: "prev_quarter",
       isRecentMonth: true,
       isPreprint: true,
       doi: "10.64898/2026.12.11.772062",
@@ -12825,7 +12825,7 @@ var radarSnapshot_default = {
       journal: "Metabolism",
       publishedDate: "2026-11-30",
       quarterLabel: "2026-Q4",
-      windowBucket: "month",
+      windowBucket: "prev_quarter",
       isRecentMonth: true,
       isPreprint: false,
       doi: "10.1016/j.metabol.2026.156861",
@@ -12864,7 +12864,7 @@ var radarSnapshot_default = {
       journal: "Zenodo (CERN European Organization for Nuclear Research)",
       publishedDate: "2026-11-19",
       quarterLabel: "2026-Q4",
-      windowBucket: "current_quarter",
+      windowBucket: "prev_quarter",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.5281/zenodo.24379003",
@@ -12905,7 +12905,7 @@ var radarSnapshot_default = {
       journal: "Biochemistry and Biophysics Reports",
       publishedDate: "2026-11-10",
       quarterLabel: "2026-Q4",
-      windowBucket: "current_quarter",
+      windowBucket: "prev_quarter",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.1016/j.bbrep.2026.102865",
@@ -12947,7 +12947,7 @@ var radarSnapshot_default = {
       journal: "CEUR Workshop Proceedings",
       publishedDate: "2026-10-26",
       quarterLabel: "2026-Q4",
-      windowBucket: "current_quarter",
+      windowBucket: "prev_quarter",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.83095/ceurws_04303_006",
@@ -12987,7 +12987,7 @@ var radarSnapshot_default = {
       journal: "Progress in Retinal and Eye Research",
       publishedDate: "2026-10-09",
       quarterLabel: "2026-Q4",
-      windowBucket: "current_quarter",
+      windowBucket: "prev_quarter",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.1016/j.preteyeres.2026.101535",
@@ -13026,7 +13026,7 @@ var radarSnapshot_default = {
       journal: "Clinics in Dermatology",
       publishedDate: "2026-10-01",
       quarterLabel: "2026-Q4",
-      windowBucket: "current_quarter",
+      windowBucket: "prev_quarter",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.1016/j.clindermatol.2026.10.011",
@@ -13068,7 +13068,7 @@ var radarSnapshot_default = {
       journal: "Precision Clinical Medicine",
       publishedDate: "2026-09-29",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.1093/pcmedi/pbag028",
@@ -13109,7 +13109,7 @@ var radarSnapshot_default = {
       journal: "Frontiers in Physiology",
       publishedDate: "2026-09-28",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.3389/fphys.2026.1878680",
@@ -13150,7 +13150,7 @@ var radarSnapshot_default = {
       journal: "Frontiers in Physiology",
       publishedDate: "2026-09-28",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.3389/fphys.2026.1878680",
@@ -13191,7 +13191,7 @@ var radarSnapshot_default = {
       journal: "Research Square",
       publishedDate: "2026-09-18",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: true,
       doi: "10.21203/rs.3.rs-10816632/v1",
@@ -13232,7 +13232,7 @@ var radarSnapshot_default = {
       journal: "Preprints.org",
       publishedDate: "2026-09-14",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: true,
       doi: "10.20944/preprints202609.1073.v1",
@@ -13275,7 +13275,7 @@ var radarSnapshot_default = {
       journal: "Frontiers in Physiology",
       publishedDate: "2026-09-07",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.3389/fphys.2026.1879838",
@@ -13316,7 +13316,7 @@ var radarSnapshot_default = {
       journal: "NASA Life Sciences Portal",
       publishedDate: "2026-08-23",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.83263/8m6y-ha87",
@@ -13355,7 +13355,7 @@ var radarSnapshot_default = {
       journal: "npj Microgravity",
       publishedDate: "2026-08-14",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.1038/s41526-026-00648-3",
@@ -13397,7 +13397,7 @@ var radarSnapshot_default = {
       journal: "bioRxiv (Cold Spring Harbor Laboratory)",
       publishedDate: "2026-07-14",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: true,
       doi: "10.64898/2026.07.13.737239",
@@ -13438,7 +13438,7 @@ var radarSnapshot_default = {
       journal: "International Conference on Environmental Systems (ICES)",
       publishedDate: "2026-07-12",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.32865/2346/108933",
@@ -13478,7 +13478,7 @@ var radarSnapshot_default = {
       journal: "Advanced Science",
       publishedDate: "2026-07-09",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.1002/advs.76477",
@@ -13520,7 +13520,7 @@ var radarSnapshot_default = {
       journal: "Life Sciences in Space Research",
       publishedDate: "2026-07-06",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.1016/j.lssr.2026.07.003",
@@ -13561,7 +13561,7 @@ var radarSnapshot_default = {
       journal: "npj Microgravity",
       publishedDate: "2026-07-03",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.1038/s41526-026-00625-w",
@@ -13605,7 +13605,7 @@ var radarSnapshot_default = {
       journal: "npj Microgravity",
       publishedDate: "2026-07-03",
       quarterLabel: "2026-Q3",
-      windowBucket: "prev_quarter",
+      windowBucket: "archive",
       isRecentMonth: false,
       isPreprint: false,
       doi: "10.1038/s41526-026-00625-w",
